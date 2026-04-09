@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+    <title>Seja nosso Mememaker</title>
+  </head>
+  <body id="formBackground">
+    <header>
+        <section>
+    <h1 id="formTitle">Seja nosso Mememaker</h1>
+    <p class="headerDescription"><!--Descrição da página-->
+      Crie sua conta para acessar a plataforma e contribuir com a wiki de vídeos e memes virais da internet.
+O cadastro é simples, mas a aprovação não é automática. Analisamos cada perfil para manter a qualidade do conteúdo e evitar spam.
+    </p>
+        <nav class="navegation"><ul>
+      <li><a href="index.html" class="navegation">Início</a></li>
+          <li>
+            <a href="posts.html" class="navegation">Posts</a>
+          </li>
+          <li><a href="terms.html" class="navegation">Termos</a></li></ul>
+    </nav>
+    </section>
+    </header>
+    <form action="" method="POST" class="form" >
+      
+      <label for="nomeCompleto">Nome completo:</label>
+      <input type="text" class="formData" name="nome" placeholder="Digite seu nome aqui"/>
+
+      <label for="email">Seu email:</label>
+      <input type="email" name="email" class="formData" placeholder="seu.email@email.com"/>
+
+      <label for="Senha">Senha:</label>
+      <input type="text" name="senha" class="formData" placeholder="Números, letras e/ou caracteres especiais."/>
+
+      <label for="mensagem">Mensagem</label>
+      <textarea placeholder="Digite sua mensagem" name="mensagem" rows="10" cols="40" class="formData"  ></textarea>
+      
+      <button class="sendForm">ENVIAR</button>
+    </form>
+  </body>
+</html>

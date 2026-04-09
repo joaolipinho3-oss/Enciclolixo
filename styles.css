@@ -251,3 +251,50 @@ textarea {
   }
 }
 /*Ajustes para mobile FECHA*/
+
+/*Página de Postagens ABRE*/
+.postsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.post {
+  background: #1e293b;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  transition: 0.3s;
+}
+
+.post:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+
+.postHeader {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.postAuthor {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.postDate {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.postContent {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+/*Página de Postagens FECHA*/

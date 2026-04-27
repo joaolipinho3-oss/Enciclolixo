@@ -1,0 +1,25 @@
+{
+  "profile": null,
+  "likes": {},
+  "comments": {},
+  "posts": [
+    {
+      "id": "post-0",
+      "author": "Usuário 1",
+      "date": "há 2 horas",
+      "content": "Este é o primeiro post da comunidade. Compartilhe suas ideias e experiências!"
+    },
+    {
+      "id": "post-1",
+      "author": "Usuário 2",
+      "date": "há 4 horas",
+      "content": "Adorei conhecer essa comunidade! Estou aprendendo muito com vocês."
+    },
+    {
+      "id": "post-2",
+      "author": "Usuário 3",
+      "date": "há 6 horas",
+      "content": "Alguém mais tem dúvidas sobre desenvolvimento web? Podemos discutir juntos!"
+    }
+  ]
+}

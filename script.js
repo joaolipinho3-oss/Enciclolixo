@@ -27,7 +27,8 @@ comments.forEach(btn => {
 function writeComment() {
     const comment = prompt('Escreva seu comentário até 200 caracteres:');
     if (comment && comment.length <= 200) {
-        alert('Comentário adicionado: ' + comment);
+        alert('Comentário adicionado: ' + comment)
+        innerHtml += `<p>${comment}</p>`;
     } else if (comment && comment.length > 200) {
         alert('O comentário excede o limite de 200 caracteres.');
     }

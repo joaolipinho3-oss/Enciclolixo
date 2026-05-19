@@ -395,8 +395,8 @@ textarea {
   line-height: 1.6;
   color: #ffffff;
 }
-
-.btn-like, .btn-comment{
+      /* Botões de ação */
+.btn-like, .btn-comment, .comment-section{
   padding: 5px;
   background: #3e438b;
   color: white;
@@ -408,6 +408,17 @@ textarea {
   transition: all 0.1s ease-in;
 }
 .btn-comment:hover{
+  cursor: pointer;
+  transform: scale(1.1);
+  transition: all 0.1s ease-in;
+}
+.comment-section {
+  padding: 5px;
+  background: #3e438b;
+  color: white;
+  border-radius: 10px;
+}
+.comment-section:hover {
   cursor: pointer;
   transform: scale(1.1);
   transition: all 0.1s ease-in;

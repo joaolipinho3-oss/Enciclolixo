@@ -28,18 +28,21 @@ function writeComment() {
     const comment = prompt('Escreva seu comentário até 200 caracteres:');
     if (comment && comment.length <= 200) {
         alert('Comentário adicionado: ' + comment)
-        innerHtml += `<p>${comment}</p>`;
+        let commentSection = document.querySelectorAll('.comment-section');
+        commentSection.forEach(section => {
+            section.innerHTML += `<p>${comment}</p>`;
+        });
     } else if (comment && comment.length > 200) {
         alert('O comentário excede o limite de 200 caracteres.');
     }
 }
-    commentSection = document.querySelectorAll('.comment-section');
+let commentSection = document.querySelectorAll('.comment-section');
 commentSection.forEach(btn => {
     btn.addEventListener('click', viewComments);
 });
 
 function viewComments() {
-    alert('Exibindo comentários... (Funcionalidade em desenvolvimento)');
+    alert('Desculpa está funcionalidade está  em desenvolvimento');
 }
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll('.card');
@@ -55,14 +58,14 @@ function openCard(card) {
         window.open(
             card.querySelector('video').src,
             '_blank',
-            'width=500,height=400'
+            'width=800,height=600'
         )
     }
     else if ((card.querySelector('img'))) {
         window.open(
             card.querySelector('img').src,
             '_blank',
-            'width=500,height=400'
+            'width=800,height=600'
         )
     }
 }

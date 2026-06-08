@@ -15,10 +15,12 @@ function toggleLike() {
         this.style.backgroundColor = '#3e438b';
         this.textContent = '❤️Curtir';
     }
-}
+};
 
 // Script para o botão de Comentar e de Ver comentários
 const comments = document.querySelectorAll('.btn-comment');
+commentSection = document.querySelectorAll('.comment-section')
+commentSection.style.display = 'none';
 
 comments.forEach(btn => {
     btn.addEventListener('click', writeComment);
@@ -32,15 +34,13 @@ function writeComment() {
     } else if (comment && comment.length > 200) {
         alert('O comentário excede o limite de 200 caracteres.');
     }
-}
-    commentSection = document.querySelectorAll('.comment-section');
-commentSection.forEach(btn => {
-    btn.addEventListener('click', viewComments);
+};
+openCommentSection = document.querySelectorAll('.btn-openComments');
+
+openCommentSection.addEventListener('click', () => {
+    commentSection.classList.toggle('hidden');
 });
 
-function viewComments() {
-    alert('Exibindo comentários... (Funcionalidade em desenvolvimento)');
-}
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll('.card');
 
@@ -65,4 +65,4 @@ function openCard(card) {
             'width=500,height=400'
         )
     }
-}
+};

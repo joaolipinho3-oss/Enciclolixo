@@ -396,7 +396,7 @@ textarea {
   color: #ffffff;
 }
       /* Botões de ação */
-.btn-like, .btn-comment, .comment-section{
+.btn-like, .btn-comment, .btn-openComments{
   padding: 5px;
   background: #3e438b;
   color: white;

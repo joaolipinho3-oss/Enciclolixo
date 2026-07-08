@@ -69,4 +69,4 @@ function openCard(card) {
 
 // Api Fetch
 
-fetch('https://')
+fetch('http://localhost:3000/api')

@@ -2,3 +2,21 @@
 SQL_BASICS.TXT
 /Movies
 /Icons
+/node_modules
+
+# ignore all files ending with .log
+*.log
+
+# ignore all files ending with .log in the logs directory
+logs/*.log
+
+# ignore all files ending with json in the logs directory
+logs/*.json
+
+# ignore all files ending with .log in the logs directory and its subdirectories
+logs/**/*.log
+
+# Dependências
+node_modules/
+
+#

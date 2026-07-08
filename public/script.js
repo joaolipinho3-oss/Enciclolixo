@@ -69,4 +69,13 @@ function openCard(card) {
 
 // Api Fetch
 
-fetch('http://localhost:3000/api')
+fetch("/api/posts", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    titulo: "Meu meme",
+    descricao: "Muito engraçado"
+  })
+});

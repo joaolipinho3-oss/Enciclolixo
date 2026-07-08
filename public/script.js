@@ -290,6 +290,7 @@ bioText.addEventListener("blur", () => {
   bioText.contentEditable = "false";
 });
 
+<<<<<<< HEAD
 /* Api Fetch (ESTUDAR)
 fetch("/api/posts", {
   method: "POST",
@@ -301,3 +302,17 @@ fetch("/api/posts", {
     descricao: "Muito engraçado",
   }),
 });*/
+=======
+// Api Fetch
+
+fetch("/api/posts", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    titulo: "Meu meme",
+    descricao: "Muito engraçado"
+  })
+});
+>>>>>>> 123b942 (	deleted:    public/comments.jsx)

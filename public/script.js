@@ -66,3 +66,7 @@ function openCard(card) {
         )
     }
 };
+
+// Api Fetch
+
+fetch('https://')

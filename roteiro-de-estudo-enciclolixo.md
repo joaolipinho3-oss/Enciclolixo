@@ -2,7 +2,101 @@
 
 Este guia não tem código pronto de propósito. A ideia é você estudar cada conceito, entender o "porquê" do bug, e escrever a correção com as próprias mãos. Vá na ordem — os bugs de front-end são mais rápidos de resolver e vão te dar confiança antes de partir pro back-end.
 
+<<<<<<< HEAD
 ### Implementando a API
+=======
+---
+
+## Parte 1 — Corrigindo os bugs
+
+### Bug 1: botão "👁️Comentários" não funciona (`createCommentSection` não existe)
+
+**Sintoma:** ao clicar, o console mostra algo como `createCommentSection is not defined`.
+
+**O que estudar:**
+- Diferença entre *declarar* uma função e *chamar* uma função em JavaScript.
+- Escopo de funções (por que uma função só pode ser chamada se existir com aquele nome exato no arquivo).
+
+**Perguntas pra você investigar:**
+- Existe alguma função no `script.js` que já faz (ou quase faz) o que você quer — criar um campo de texto dentro da seção de comentários?
+- Ela está sendo chamada em algum `addEventListener`? Em qual botão?
+- O nome da função que é chamada no clique de "👁️Comentários" é igual ao nome de alguma função declarada no arquivo?
+
+**Recurso:** MDN — "Functions" (developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions).
+
+---
+
+### Bug 2: `commentSection.createElement is not a function`
+
+**Sintoma:** ao tentar criar o campo de comentário, o console acusa esse erro.
+
+**O que estudar:**
+- A API do DOM: qual objeto é responsável por *criar* elementos novos (dica: não é qualquer elemento HTML, é um objeto específico e único na página).
+- Diferença entre `document` (representa a página inteira) e um elemento específico como uma `<div>`.
+
+**Pergunta pra você investigar:**
+- No seu código, você está chamando `.createElement()` a partir de uma variável que aponta pra uma `<div>`. Existe algum outro objeto no JavaScript que tem esse método de verdade?
+
+**Recurso:** MDN — `Document.createElement()`.
+
+---
+
+### Bug 3: senha aparece em texto puro no formulário de cadastro
+
+**Sintoma:** ao digitar a senha em `forms.html`, ela aparece legível, não escondida com pontinhos.
+
+**O que estudar:**
+- Tipos de `<input>` em HTML e o que cada `type` faz visualmente.
+
+**Pergunta pra você investigar:**
+- Qual atributo do `<input>` controla se o texto digitado aparece oculto?
+- Olhando os outros inputs do formulário (nome, email), você percebe algum padrão de como o `type` muda o comportamento do campo?
+
+**Recurso:** MDN — `<input type="password">`.
+
+---
+
+### Bug 4: seção de comentários do Post 3 quebra o layout
+
+**Sintoma:** o terceiro post em `posts.html` se comporta diferente dos outros dois — a estrutura parece "vazar" pro resto da página.
+
+**O que estudar:**
+- HTML bem formado: toda tag aberta precisa ser fechada, e tags precisam estar aninhadas corretamente.
+- Como usar o DevTools (aba *Elements*) pra comparar a estrutura de dois elementos parecidos.
+
+**Como investigar:**
+- Abra o DevTools no post 1 e no post 3, olhe a árvore de elementos (`Elements`) de cada `comment-section` lado a lado. Conte quantas tags de abertura e fechamento cada um tem.
+- Ferramenta extra: valide o HTML em validator.w3.org — ele aponta exatamente a linha com a tag não fechada.
+
+---
+
+### Bug 5: a sidebar fixa cobre o conteúdo principal
+
+**Sintoma:** em telas largas, o menu lateral (`.side-nav`) fica por cima do conteúdo dos cards.
+
+**O que estudar:**
+- `position: fixed` no CSS: o elemento sai do fluxo normal da página, então os outros elementos "não sabem" que ele existe e não abrem espaço automaticamente.
+- Como compensar isso manualmente (existe uma técnica comum envolvendo margin ou padding no elemento vizinho).
+
+**Pergunta pra você investigar:**
+- Olhe o `styles.css` — existe uma classe chamada `.main-wrapper` com uma propriedade que parece ter sido criada exatamente pra resolver esse problema. Ela está sendo usada em algum elemento do `index.html`?
+
+**Recurso:** MDN — CSS `position` (seção sobre `fixed`).
+
+---
+
+### Bugs extras de CSS pra você caçar sozinho
+
+Abra o DevTools, aba **Styles**, e procure por propriedades riscadas (isso significa que o navegador não entendeu o valor):
+- Uma propriedade `transform` que usa uma sintaxe errada pra mover um elemento no eixo vertical.
+- Uma propriedade `align-items` com um valor que não existe nessa propriedade (esse valor existe em `text-align`, mas não em `align-items`).
+
+**Recurso:** MDN — `transform` e `align-items`, pra comparar os valores válidos.
+
+---
+
+## Parte 2 — Implementando a API
+>>>>>>> 7d2ee90 (	new file:   roteiro-de-estudo-enciclolixo.md)
 
 Seu `api.js` hoje só sobe um servidor Express vazio — ele "escuta" a porta 3000 mas não sabe responder a nenhuma requisição. Isso explica por que o `fetch('/api/posts', ...)` no `script.js` não funciona: não existe rota pra receber.
 
@@ -55,6 +149,7 @@ Antes de conectar tudo ao HTML, teste suas rotas isoladamente com uma ferramenta
 
 Se você abrir o HTML direto no navegador (`file://` ou Live Server em uma porta) e o Express rodar na porta 3000, o navegador pode bloquear a requisição por política de segurança. Pesquise "CORS Express middleware" quando esse erro aparecer no console — não precisa estudar isso antes, só quando o erro surgir.
 
+<<<<<<< HEAD
 ## Parte 3 — Login sem banco de dados + conectar Perfil ↔ Posts
 
 Objetivo: alguém se cadastra e loga pelo `forms.html`, e essa informação passa a "existir" também em `index.html` (sidebar: `#profileName`, `#profileEmail`, `#profileAccount`, `#logoutButton`) e em `posts.html` (saber quem está logado pra, no futuro, associar posts a um autor real).
@@ -149,3 +244,15 @@ Teste cada rota isolada no Postman/Insomnia/Thunder Client antes de plugar no fr
 ## Referências pra estudar (conceitos usados nesta parte)
 
 Sem vídeos verificados no momento desta pesquisa — prefiro te indicar fontes que consegui confirmar de verdade a inventar um link de vídeo que pode não existir mais. Esses artigos e documentações cobrem exatamente os conceitos das Etapas 1 a 5:
+=======
+---
+
+## Ordem sugerida de execução
+
+1. Bugs 3, 4, 5 e os de CSS (rápidos, você já sabe onde olhar).
+2. Bug 1 e 2 (comentários) — juntos, porque um depende do outro.
+3. API: rota POST de posts + rota GET de posts + conectar no front-end.
+4. API: cadastro e login.
+
+Vá testando no navegador a cada mudança pequena — não tente corrigir tudo de uma vez. Se travar em algum ponto específico, me chama e eu te ajudo a entender só aquele pedaço (ainda sem te dar o código pronto, a menos que você peça o contrário).
+>>>>>>> 7d2ee90 (	new file:   roteiro-de-estudo-enciclolixo.md)

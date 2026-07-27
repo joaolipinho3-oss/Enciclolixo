@@ -648,6 +648,11 @@ textarea {
   background: #3e438b;
   color: #ffffff;
 }
+.btn-openComments:hover{
+  cursor: pointer;
+  transform: scale(1.1);
+  transition: all 0.1s ease-in;
+}
 .btn-like:hover, .btn-openComments:hover {
   background: #565dcc;
   transform: translateY(-2px);
@@ -716,43 +721,11 @@ textarea {
   color: #ffffff;
   outline: none;
 }
-.comment-form input:focus {
-  border-color: #247dfb;
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
-}
-.comment-form button {
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 14px;
-  background: #4b51aa;
-  color: #ffffff;
-  font-weight: 700;
+.comment-section:hover {
   cursor: pointer;
+  transform: scale(1.1);
+  transition: all 0.1s ease-in;
 }
-.comment-form button:hover {
-  background: #6269d7;
-}
-.comments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.comment {
-  background: #4b51aa;
-  padding: 12px;
-  border-radius: 8px;
-}
-.comment h4 {
-  margin-bottom: 4px;
-  font-size: 0.95rem;
-}
-.comment p {
-  line-height: 1.45;
-}
-      /*COMENTÁRIOS FECHA*/
 /*Página de Postagens FECHA*/
 
 /*Página de Perfil ABRE*/

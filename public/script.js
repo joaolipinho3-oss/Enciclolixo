@@ -1,4 +1,4 @@
-﻿// Script para o botão de menu (all pages)
+// Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
 
@@ -304,15 +304,14 @@ fetch("/api/posts", {
 });*/
 =======
 // Api Fetch
-
-fetch("/api/posts", {
-  method: "POST",
+fetch('/api/posts', {
+  method: 'POST',
   headers: {
-    "Content-Type": "application/json"
+    'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    titulo: "Meu meme",
-    descricao: "Muito engraçado"
+    titulo: 'Meu meme',
+    descricao: 'Muito engraçado'
   })
 });
 >>>>>>> 123b942 (	deleted:    public/comments.jsx)

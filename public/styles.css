@@ -402,6 +402,11 @@ textarea {
   color: white;
   border-radius: 10px;
 }
+.btn-openComments:hover{
+  cursor: pointer;
+  transform: scale(1.1);
+  transition: all 0.1s ease-in;
+}
 .btn-like:hover{
   cursor: pointer;
   transform: scale(1.1);
@@ -419,8 +424,25 @@ textarea {
   border-radius: 10px;
 }
 .comment-section:hover {
-  cursor: pointer;
-  transform: scale(1.1);
-  transition: all 0.1s ease-in;
+  transform: none;
+  transition: none;
+  cursor: default;
 }
+
+      /* COMENTÁRIOS */
+.comment-section:hover {
+  transform: none;
+  transition: none;
+  cursor: default;
+}
+.comment-section{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: #3e438b;
+  color: white;
+  border-radius: 10px;
+}
+
 /*Página de Postagens FECHA*/

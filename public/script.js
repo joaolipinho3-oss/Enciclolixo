@@ -1,5 +1,4 @@
-﻿
-// Script para o botão de Curtir
+﻿// Script para o botão de Curtir
 const buttons = document.querySelectorAll('.btn-like');
 
 buttons.forEach(btn => {
@@ -15,30 +14,33 @@ function toggleLike() {
         this.style.backgroundColor = '#3e438b';
         this.textContent = '❤️Curtir';
     }
-};
+}
 
-// Script para o botão de Comentar e de Ver comentários
-const comments = document.querySelectorAll('.btn-comment');
-commentSection = document.querySelectorAll('.comment-section')
-commentSection.style.display = 'none';
+// Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
+const openComments = document.querySelectorAll('.btn-openComments');
 
-comments.forEach(btn => {
-    btn.addEventListener('click', writeComment);
-});
+const btnWriteComment = document.querySelectorAll('.btn-comment');
 
 function writeComment() {
-    const comment = prompt('Escreva seu comentário até 200 caracteres:');
-    if (comment && comment.length <= 200) {
-        alert('Comentário adicionado: ' + comment)
-        innerHtml += `<p>${comment}</p>`;
-    } else if (comment && comment.length > 200) {
-        alert('O comentário excede o limite de 200 caracteres.');
-    }
-};
-openCommentSection = document.querySelectorAll('.btn-openComments');
+    const commentSection = document.getElementById(`comment-section`);
+    
+}
 
-openCommentSection.addEventListener('click', () => {
-    commentSection.classList.toggle('hidden');
+btnWriteComment.forEach(btn => {
+    btn.addEventListener('click', () => {
+    const postId = btn.getAttribute('data-post-id');
+    const commentSection = document.getElementById(`comment-section-${postId}`);
+    const comment = commentSection.createElement('textarea');
+    comment.placeholder = 'Escreva seu comentário...';
+    commentSection.appendChild(comment);
+    });
+});
+
+openComments.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const postId = btn.getAttribute('data-post-id');
+        createCommentSection(postId);
+    });
 });
 
 // Script para os cards da Memeflix (index.html)
@@ -56,26 +58,24 @@ function openCard(card) {
             card.querySelector('video').src,
             '_blank',
             'width=500,height=400'
-        )
-    }
-    else if ((card.querySelector('img'))) {
+        );
+    } else if (card.querySelector('img')) {
         window.open(
             card.querySelector('img').src,
             '_blank',
             'width=500,height=400'
-        )
+        );
     }
-};
+}
 
 // Api Fetch
-
-fetch("/api/posts", {
-  method: "POST",
+fetch('/api/posts', {
+  method: 'POST',
   headers: {
-    "Content-Type": "application/json"
+    'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    titulo: "Meu meme",
-    descricao: "Muito engraçado"
+    titulo: 'Meu meme',
+    descricao: 'Muito engraçado'
   })
 });

@@ -41,50 +41,6 @@ Este guia não tem código pronto de propósito. A ideia é você estudar cada c
 
 ---
 
-### Bug 3: senha aparece em texto puro no formulário de cadastro
-
-**Sintoma:** ao digitar a senha em `forms.html`, ela aparece legível, não escondida com pontinhos.
-
-**O que estudar:**
-- Tipos de `<input>` em HTML e o que cada `type` faz visualmente.
-
-**Pergunta pra você investigar:**
-- Qual atributo do `<input>` controla se o texto digitado aparece oculto?
-- Olhando os outros inputs do formulário (nome, email), você percebe algum padrão de como o `type` muda o comportamento do campo?
-
-**Recurso:** MDN — `<input type="password">`.
-
----
-
-### Bug 4: seção de comentários do Post 3 quebra o layout
-
-**Sintoma:** o terceiro post em `posts.html` se comporta diferente dos outros dois — a estrutura parece "vazar" pro resto da página.
-
-**O que estudar:**
-- HTML bem formado: toda tag aberta precisa ser fechada, e tags precisam estar aninhadas corretamente.
-- Como usar o DevTools (aba *Elements*) pra comparar a estrutura de dois elementos parecidos.
-
-**Como investigar:**
-- Abra o DevTools no post 1 e no post 3, olhe a árvore de elementos (`Elements`) de cada `comment-section` lado a lado. Conte quantas tags de abertura e fechamento cada um tem.
-- Ferramenta extra: valide o HTML em validator.w3.org — ele aponta exatamente a linha com a tag não fechada.
-
----
-
-### Bug 5: a sidebar fixa cobre o conteúdo principal
-
-**Sintoma:** em telas largas, o menu lateral (`.side-nav`) fica por cima do conteúdo dos cards.
-
-**O que estudar:**
-- `position: fixed` no CSS: o elemento sai do fluxo normal da página, então os outros elementos "não sabem" que ele existe e não abrem espaço automaticamente.
-- Como compensar isso manualmente (existe uma técnica comum envolvendo margin ou padding no elemento vizinho).
-
-**Pergunta pra você investigar:**
-- Olhe o `styles.css` — existe uma classe chamada `.main-wrapper` com uma propriedade que parece ter sido criada exatamente pra resolver esse problema. Ela está sendo usada em algum elemento do `index.html`?
-
-**Recurso:** MDN — CSS `position` (seção sobre `fixed`).
-
----
-
 ### Bugs extras de CSS pra você caçar sozinho
 
 Abra o DevTools, aba **Styles**, e procure por propriedades riscadas (isso significa que o navegador não entendeu o valor):

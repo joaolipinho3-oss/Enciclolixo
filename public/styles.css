@@ -225,16 +225,18 @@ h3{
 }
 .Modalactive{
   visibility: visible;
-  position: absolute;
-  left: 50%;
-  right: 50%;
-  float: left;
   border: 1px solid #4b51aa;
   border-radius: 20px;
   padding: 16px;
   color: #ffffff;
   background-color: rgba(51, 44, 153, 0.705);
-  animation: loginModalAnimation 0.5s ease-in-out;
+  animation: loginModalAnimation 0.3s ease-in-out;
+  background: rgba(56, 26, 167, 0.815);
+  position: absolute;
+  float: left;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%)
 }
 .loginForm{
   display: flex;

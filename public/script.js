@@ -1,81 +1,85 @@
-﻿// Script para o botão de Curtir
-const buttons = document.querySelectorAll('.btn-like');
+﻿// Script para o botão de menu
+const menuButton = document.getElementById("menuButton");
+const sideNav = document.querySelector(".side-nav");
 
-buttons.forEach(btn => {
-    btn.addEventListener('click', toggleLike);
+menuButton.addEventListener("click", () => {
+  sideNav.classList.toggle("active");
+  console.log("Botão de menu clicado");
+  document.addEventListener("click", (event) => {
+    if (!sideNav.contains(event.target) && event.target !== menuButton) {
+      sideNav.classList.remove("active");
+    }
+  });
+});
+
+// Script para o botão de Curtir
+const buttons = document.querySelectorAll(".btn-like");
+
+buttons.forEach((btn) => {
+  btn.addEventListener("click", toggleLike);
 });
 
 function toggleLike() {
-    this.classList.toggle('Curtido');
-    if (this.classList.contains('Curtido')) {
-        this.style.backgroundColor = 'green';
-        this.textContent = '✅Curtido';
-    } else {
-        this.style.backgroundColor = '#3e438b';
-        this.textContent = '❤️Curtir';
+  this.classList.toggle("Curtido");
+  if (this.classList.contains("Curtido")) {
+    this.style.backgroundColor = "green";
+    this.textContent = "✅Curtido";
+  } else {
+    this.style.backgroundColor = "#3e438b";
+    this.textContent = "❤️Curtir";
+  }
+}
+
+// Script para o botão de login
+const loginButton = document.getElementById("loginButton");
+const loginModal = document.getElementById("loginModal");
+
+loginButton.addEventListener("click", () => {
+  loginModal.classList.add("Modalactive");
+  console.log("Botão de login clicado");
+  document.addEventListener("click", (event) => {
+    if (!loginModal.contains(event.target) && event.target !== loginButton) {
+      loginModal.classList.remove("Modalactive");
     }
-}
-
+  });
+});
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
-const openComments = document.querySelectorAll('.btn-openComments');
 
-const btnWriteComment = document.querySelectorAll('.btn-comment');
-
-function writeComment() {
-    const commentSection = document.getElementById(`comment-section`);
-    
-}
-
-btnWriteComment.forEach(btn => {
-    btn.addEventListener('click', () => {
-    const postId = btn.getAttribute('data-post-id');
-    const commentSection = document.getElementById(`comment-section-${postId}`);
-    const comment = commentSection.createElement('textarea');
-    comment.placeholder = 'Escreva seu comentário...';
-    commentSection.appendChild(comment);
-    });
-});
-
-openComments.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const postId = btn.getAttribute('data-post-id');
-        createCommentSection(postId);
-    });
-});
+const openComment = document.querySelectorAll(".btn-openComments");
 
 // Script para os cards da Memeflix (index.html)
-const cards = document.querySelectorAll('.card');
+const cards = document.querySelectorAll(".card");
 
-cards.forEach(card => {
-    card.addEventListener('click', () => {
-        openCard(card);
-    });
+cards.forEach((card) => {
+  card.addEventListener("click", () => {
+    openCard(card);
+  });
 });
 
 function openCard(card) {
-    if (card.querySelector('video')) {
-        window.open(
-            card.querySelector('video').src,
-            '_blank',
-            'width=500,height=400'
-        );
-    } else if (card.querySelector('img')) {
-        window.open(
-            card.querySelector('img').src,
-            '_blank',
-            'width=500,height=400'
-        );
-    }
+  if (card.querySelector("video")) {
+    window.open(
+      card.querySelector("video").src,
+      "_blank",
+      "width=500,height=400",
+    );
+  } else if (card.querySelector("img")) {
+    window.open(
+      card.querySelector("img").src,
+      "_blank",
+      "width=500,height=400",
+    );
+  }
 }
 
 // Api Fetch
-fetch('/api/posts', {
-  method: 'POST',
+fetch("/api/posts", {
+  method: "POST",
   headers: {
-    'Content-Type': 'application/json'
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    titulo: 'Meu meme',
-    descricao: 'Muito engraçado'
-  })
+    titulo: "Meu meme",
+    descricao: "Muito engraçado",
+  }),
 });

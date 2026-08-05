@@ -4,6 +4,15 @@
   padding: 0;
   box-sizing: border-box;
 }
+header{
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  background-image: linear-gradient(to right, #282b5a, #4b51aa);;
+  border-radius: 30px;
+  padding: 20px;
+}
 body {
   font-family: "Inter", sans-serif;
   background-image: linear-gradient(to right, #282b5a, #4b51aa);
@@ -42,7 +51,18 @@ nav li:hover {
   transition: all 0.3s ease-in;
   box-shadow: 0 2px 4px #282b5a;
 }
-nav li {
+nav li button{
+  border: none;
+  font-size: 1rem;
+}
+nav li button:hover{
+  cursor: pointer;
+  transform: scale(1.25);
+  margin: 0;
+  transition: all 0.3s ease-in;
+  box-shadow: 0 2px 4px #282b5a;
+}
+nav li, button {
   list-style: none;
   border-radius: 15px;
   padding: 5px;
@@ -51,7 +71,8 @@ nav li {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
-} /* -- FECHA Barra de navegação -- */
+} 
+/* -- FECHA Barra de navegação -- */
 
 /* Configurações gerais FECHA */
 
@@ -65,7 +86,6 @@ h1 {
 h2 {
   text-align: center;
   font-weight: 400;
-  margin-bottom: 30px;
   font-size: 1.5rem;
   line-height: 1.5;
   color: #94a3b8;
@@ -92,8 +112,15 @@ h3{
   max-width: 1200px;
   align-items: flex-start;
 }
-.lay7out .side-nav {
+.layout .side-nav {
   flex-shrink: 0;
+}
+.side-nav{
+  visibility: hidden;
+}
+.active {
+  visibility: visible;
+  animation: entradaBarraAside 0.5s ease-in-out;
 }
 .side-nav h3 {
   margin-top: 20px;
@@ -143,12 +170,21 @@ h3{
   text-decoration: none;
   background: #334155;
 }
-
-/* Configurações do main-wrapper ABRE */
+@keyframes entradaBarraAside {
+  from {
+    opacity: 0%;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 100%;
+    transform: translateX(0);
+  }
+}
+  /* Configurações do main-wrapper ABRE */
 .main-wrapper {
   margin-left: 200px;
 }
-/* Configurações do main-wrapper FECHA */
+  /* Configurações do main-wrapper FECHA */
 
 .side-list li {
   padding: 10px;
@@ -177,7 +213,62 @@ h3{
   transform: scale(0.95);
   transition: all 0.3s ease-in;
 }
+.loginModal{
+  visibility: hidden;
+}
+#emailInput, #passwordInput{
+  min-width: 200px;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+.Modalactive{
+  visibility: visible;
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  float: left;
+  border: 1px solid #4b51aa;
+  border-radius: 20px;
+  padding: 16px;
+  color: #ffffff;
+  background-color: rgba(51, 44, 153, 0.705);
+  animation: loginModalAnimation 0.5s ease-in-out;
+}
+.loginForm{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.buttonsForms{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
 
+.buttonsForms button:hover{
+  cursor: pointer;
+  transform: scale(1.05);
+  transition: all 0.3s ease-in;
+}
+.loginForm button{
+  background: #4b51aa;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 18px;
+}
+@keyframes loginModalAnimation {
+  from {
+    opacity: 0%;
+    scale: 0.75;
+  }
+  to {
+    opacity: 100%;
+    scale: 1;
+  }
+} 
 /* Configurações da barra de navegação lateral FECHA */
 
 /* Configurações dos vídeos e fotos ABRE */
@@ -347,6 +438,18 @@ textarea {
     width: 100%;
   }
 }
+
+@media (max-height: 600px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+  body {
+    padding: 10px;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+}
 /*Ajustes para mobile FECHA*/
 
 /*Página de Postagens ABRE*/
@@ -365,6 +468,12 @@ textarea {
   padding: 20px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
   transition: 0.3s;
+}
+
+.post-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .post:hover {
@@ -444,5 +553,15 @@ textarea {
   color: white;
   border-radius: 10px;
 }
-
+.comments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.comment {
+  background: #4b51aa;
+  padding: 10px;
+  border-radius: 10px;
+}
+      /*COMENTÁRIOS FECHA*/
 /*Página de Postagens FECHA*/

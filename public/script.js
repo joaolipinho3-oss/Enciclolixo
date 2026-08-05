@@ -45,7 +45,7 @@ loginButton.addEventListener("click", () => {
 });
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
 
-const openComment = document.querySelectorAll(".btn-openComments");
+
 
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll(".card");

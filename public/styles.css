@@ -461,32 +461,28 @@ textarea {
   max-width: 800px;
   margin: 0 auto;
 }
-
 .post {
   background: #1e293b;
   border-radius: 15px;
   padding: 20px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
   transition: 0.3s;
+  width: 100%;
 }
-
 .post-actions {
   display: flex;
   gap: 10px;
   margin-top: 10px;
 }
-
 .post:hover {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
 }
-
 .post-header {
   display: flex;
   align-items: left;
   gap: 15px;
   margin-bottom: 15px;
 }
-
 .post-author {
   font-weight: bold;
   font-size: 1rem;
@@ -498,7 +494,6 @@ textarea {
   font-size: 0.85rem;
   color: #94a3b8;
 }
-
 .post-content {
   font-size: 1rem;
   line-height: 1.6;

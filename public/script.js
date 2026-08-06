@@ -50,8 +50,7 @@ closeLoginForm.addEventListener("click", () => {
   console.log("Botão de fechar login clicado");
 });
 
-// Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
-
+// Abrir e fechar modais de comentários
 
 
 // Script para os cards da Memeflix (index.html)

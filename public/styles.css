@@ -1,4 +1,13 @@
 /* Configurações gerais ABRE*/
+root {
+  --primary-color: #4b51aa;
+  --secondary-color: #282b5a;
+  --text-color: #ffffff;
+  --background-color: #1e293b;
+  --hover-color: #3e438b;
+  --border-radius: 15px;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -541,7 +550,8 @@ textarea {
   transition: none;
   cursor: default;
 }
-.comment-section{
+.active-comments {
+  visibility: visible;
   display: flex;
   flex-direction: column;
   gap: 10px;

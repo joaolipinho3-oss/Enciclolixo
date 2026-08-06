@@ -248,7 +248,15 @@ document.addEventListener("submit", (event) => {
   commentItem.append(comment);
   commentsList.append(commentItem);
 
-  commentForm.reset();
+    commentForm.reset();
+});
+const commentButtons = document.querySelectorAll(".btn-openComments");
+const modalComments = document.querySelectorAll(".modal-comments");
+
+commentButtons.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    modalComments[index].classList.add("active-comments");
+  });
 });
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll(".card");

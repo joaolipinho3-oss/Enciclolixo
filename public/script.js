@@ -51,8 +51,14 @@ closeLoginForm.addEventListener("click", () => {
 });
 
 // Abrir e fechar modais de comentários
+const commentButtons = document.querySelectorAll(".btn-openComments");
+const modalComments = document.querySelectorAll(".modal-comments");
 
-
+commentButtons.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    modalComments[index].classList.add("active-comments");
+  });
+});
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll(".card");
 

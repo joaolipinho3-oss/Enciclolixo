@@ -204,6 +204,7 @@ h3{
   background: #3e438b;
 }
 .create-post {
+  text-align: center;
   margin-top: 10px;
   font-family:"Inter", sans-serif ;
   border-radius: 10px;

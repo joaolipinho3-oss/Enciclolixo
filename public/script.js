@@ -56,7 +56,13 @@ const modalComments = document.querySelectorAll(".modal-comments");
 
 commentButtons.forEach((button, index) => {
   button.addEventListener("click", () => {
-    modalComments[index].classList.add("active-comments");
+    modalComments.forEach((modal, modalIndex) => {
+      if (index === modalIndex) {
+        modal.classList.add("Modalactive");
+      } else {
+        modal.classList.remove("Modalactive");
+      }
+    });
   });
 });
 // Script para os cards da Memeflix (index.html)

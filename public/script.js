@@ -57,8 +57,11 @@ if (closeLoginForm && loginModal) {
 }
 
 // Criar post (posts.html)
-const createPost = document.getElementById()
+const createPost = document.getElementById("create-post")
 
+function createPost() {
+  
+}
 
 // Abrir e fechar modais de comentários (posts.html)
 const commentButtons = document.querySelectorAll(".btn-openComments");

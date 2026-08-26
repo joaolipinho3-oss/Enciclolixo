@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perfil</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <header>
+    <h1>Página perfil</h1>
+  </header>
+  <nav class="navegation">
+    <ul>
+      <li>
+        <a href="forms.html" class="navegation">Cadastro</a>
+      </li>
+      <li>
+        <a href="index.html" class="navegation">Início</a>
+      </li>
+      <li>
+        <a href="posts.html" class="navegation">Posts</a>
+      </li>
+      <button id="sair" type="button">Sair</button>
+    </ul>
+  </nav>
+  <body>
+    <main class="posts-container">
+      <div class="infoAccount">
+        <image src="/public/Icons/3.jpg" class="profilePhoto"></image>
+        <div class="userInfos">
+          <h2 class="userName">Usuário 1</h2>
+          <h2 class="status">Humor<button class="editStatus">✏️</button></h2>
+          <p class="bio">Descreva você em uma frase</p>
+        </div>
+      </div>
+      <div class="postsProfile">
+        <article class="post">
+          <div class="post-header">
+            <h3 class="post-author">Usuário 1</h3>
+            <span class="post-date">há 2 horas</span>
+          </div>
+          <p class="post-content">
+            Este é o primeiro post da comunidade. Compartilhe suas ideias e
+            experiências!
+          </p>
+          <div class="post-actions">
+            <button class="btn-like" type="button">❤️Curtir</button>
+            <button class="btn-openComments" data-post-id="1" type="button">
+              👁️Comentários
+            </button>
+          </div>
+        </article>
+      </div>
+      <dialog class="comment-section" id="comment-section-1">
+        <h4>Comentários</h4>
+        <button class="closeComments" type="button">X</button>
+        <form class="comment-form">
+          <input
+            type="text"
+            name="comment"
+            placeholder="Escreva um comentário"
+            maxlength="300"
+            required
+          />
+          <button type="submit">Publicar</button>
+        </form>
+        <ul class="comments-list">
+          <li>
+            <div class="comment">
+              <h4>Usuário 1</h4>
+              <div class="comment-date">há 1 hora</div>
+              <p>Ótimo post! Estou ansioso para ver mais conteúdo.</p>
+            </div>
+          </li>
+        </ul>
+      </dialog>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

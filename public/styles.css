@@ -233,6 +233,15 @@ h3{
   border: none;
   outline: none;
 }
+.closeComments{
+  display: flex;
+  flex-direction: row;
+  border: none;
+  background-color: none;
+  cursor: pointer;
+  color: #000;
+  font-weight: bold;
+}
 .Modalactive{
   visibility: visible;
   border: 1px solid #4b51aa;
@@ -512,64 +521,191 @@ textarea {
   color: #ffffff;
 }
       /* Botões de ação */
-.btn-like, .btn-comment, .btn-openComments{
-  padding: 5px;
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.btn-like, .btn-comment, .btn-openComments {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 13px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn-like, .btn-openComments {
   background: #3e438b;
-  color: white;
-  border-radius: 10px;
 }
-.btn-openComments:hover{
-  cursor: pointer;
-  transform: scale(1.1);
-  transition: all 0.1s ease-in;
+.btn-comment {
+  background: #3e438b;
+  color: #ffffff;
 }
-.btn-like:hover{
-  cursor: pointer;
-  transform: scale(1.1);
-  transition: all 0.1s ease-in;
+.btn-like:hover, .btn-openComments:hover {
+  background: #565dcc;
+  transform: translateY(-2px);
 }
-.btn-comment:hover{
-  cursor: pointer;
-  transform: scale(1.1);
-  transition: all 0.1s ease-in;
+.btn-comment:hover {
+  background: #565dcc;
+  transform: translateY(-2px);
 }
 .comment-section {
-  padding: 5px;
+  position: relative;
+  border: 1px solid #5961c7;
+  padding: 24px;
+  background: #20254a;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.comment-section.Modalactive {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 500px);
+  max-height: 80vh;
+  transform: none;
+}
+.comment-section::backdrop {
+  background: rgba(8, 10, 30, 0.72);
+}
+.comment-section h4 {
+  margin-bottom: 14px;
+  color: #ffffff;
+}
+.closeComments {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.closeComments:hover {
   background: #3e438b;
-  color: white;
-  border-radius: 10px;
+  color: #ffffff;
 }
-.comment-section:hover {
-  transform: none;
-  transition: none;
-  cursor: default;
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
 }
-
-      /* COMENTÁRIOS */
-.comment-section:hover {
-  transform: none;
-  transition: none;
-  cursor: default;
+.comment-form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #5961c7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #11152e;
+  color: #ffffff;
+  outline: none;
 }
-.active-comments {
-  visibility: visible;
+.comment-form input:focus {
+  border-color: #247dfb;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+}
+.comment-form button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #4b51aa;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.comment-form button:hover {
+  background: #6269d7;
+}
+.comments-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 10px;
-  background: #3e438b;
-  color: white;
-  border-radius: 10px;
-}
-.comments-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 .comment {
   background: #4b51aa;
-  padding: 10px;
-  border-radius: 10px;
+  padding: 12px;
+  border-radius: 8px;
+}
+.comment h4 {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+.comment p {
+  line-height: 1.45;
 }
       /*COMENTÁRIOS FECHA*/
 /*Página de Postagens FECHA*/
+
+/*Página de Perfil ABRE*/
+#sair{
+  font-family: inter;
+  font-size: 1rem;
+  border: none;
+  color: #ffffff;
+  border-radius: 15px;
+  padding: 5px;
+  background: #4b51aa;
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+#sair:hover{
+  cursor: pointer;
+  transform: scale(1.25);
+  margin: 0;
+  transition: all 0.3s ease-in;
+  box-shadow: 0 2px 4px #282b5a;
+}
+.profilePhoto {
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  margin: 20px;
+  cursor: pointer;
+}
+.infoAccount {
+  display: flex;
+  flex-direction: flex-start;
+  position: sticky;
+  top: 0;
+  background-image: linear-gradient(to right, #282b5a, #4b51aa);;
+  border-radius: 30px;
+  padding: 20px;
+}
+.userInfos{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.userName{
+  color: #ffffff;
+  text-align: left;
+}
+.status {
+  display: flex;
+  gap: 10px;
+  opacity: 75%;
+  text-align: left;
+}
+.editStatus{
+  cursor: pointer;  
+}

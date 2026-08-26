@@ -1,18 +1,20 @@
-﻿// Script para o botão de menu
+﻿// Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
 
-menuButton.addEventListener("click", () => {
-  sideNav.classList.toggle("active");
-  console.log("Botão de menu clicado");
-  document.addEventListener("click", (event) => {
-    if (!sideNav.contains(event.target) && event.target !== menuButton) {
-      sideNav.classList.remove("active");
-    }
+if (menuButton && sideNav) {
+  menuButton.addEventListener("click", () => {
+    sideNav.classList.toggle("active");
+    console.log("Botão de menu clicado");
+    document.addEventListener("click", (event) => {
+      if (!sideNav.contains(event.target) && event.target !== menuButton) {
+        sideNav.classList.remove("active");
+      }
+    });
   });
-});
+}
 
-// Script para o botão de Curtir
+// Script para o botão de Curtir (posts.html)
 const buttons = document.querySelectorAll(".btn-like");
 
 buttons.forEach((btn) => {
@@ -30,39 +32,100 @@ function toggleLike() {
   }
 }
 
-// Script para o botão de login
+// Script para o botão de login (posts.html, index.html)
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
 
-loginButton.addEventListener("click", () => {
-  loginModal.classList.add("Modalactive");
-  console.log("Botão de login clicado");
-  document.addEventListener("click", (event) => {
-    if (!loginModal.contains(event.target) && event.target !== loginButton) {
-      loginModal.classList.remove("Modalactive");
-    }
+if (loginButton && loginModal) {
+  loginButton.addEventListener("click", () => {
+    loginModal.classList.add("Modalactive");
+    console.log("Botão de login clicado");
+    document.addEventListener("click", (event) => {
+      if (!loginModal.contains(event.target) && event.target !== loginButton) {
+        loginModal.classList.remove("Modalactive");
+      }
+    });
   });
-});
+}
 
 const closeLoginForm = document.getElementById("closeLoginForm");
-closeLoginForm.addEventListener("click", () => {
-  loginModal.classList.remove("Modalactive");
-  console.log("Botão de fechar login clicado");
-});
+if (closeLoginForm && loginModal) {
+  closeLoginForm.addEventListener("click", () => {
+    loginModal.classList.remove("Modalactive");
+    console.log("Botão de fechar login clicado");
+  });
+}
 
-// Abrir e fechar modais de comentários
+// Abrir e fechar modais de comentários (posts.html)
 const commentButtons = document.querySelectorAll(".btn-openComments");
-const modalComments = document.querySelectorAll(".modal-comments");
+const modalComments = document.querySelectorAll(".comment-section");
+const writeCommentButtons = document.querySelectorAll(".btn-comment");
+
+function openCommentModal(postId, focusInput = false) {
+  const modal = document.getElementById(`comment-section-${postId}`);
+
+  if (!modal) return;
+
+  modal.showModal();
+  modal.classList.add("Modalactive");
+
+  if (focusInput) {
+    modal.querySelector('input[name="comment"]').focus();
+  }
+}
 
 commentButtons.forEach((button, index) => {
   button.addEventListener("click", () => {
-    modalComments.forEach((modal, modalIndex) => {
-      if (index === modalIndex) {
-        modal.classList.add("Modalactive");
-      } else {
-        modal.classList.remove("Modalactive");
-      }
+    modalComments.forEach((modal) => {
+      modal.close();
+      modal.classList.remove("Modalactive");
     });
+    openCommentModal(button.dataset.postId || index + 1);
+    console.log("Botão comentário funcionando!")  
+  });
+});
+
+writeCommentButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    modalComments.forEach((modal) => {
+      modal.close();
+      modal.classList.remove("Modalactive");
+    });
+    openCommentModal(button.dataset.postId, true);
+  });
+});
+
+modalComments.forEach((modal) => {
+  const closeButton = modal.querySelector(".closeComments");
+  const commentForm = modal.querySelector(".comment-form");
+  const commentsList = modal.querySelector(".comments-list");
+
+  closeButton.addEventListener("click", () => {
+    modal.close();
+    modal.classList.remove("Modalactive");
+  });
+
+  commentForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const input = commentForm.elements.comment;
+    const commentText = input.value.trim();
+
+    if (!commentText) return;
+
+    const commentItem = document.createElement("li");
+    const comment = document.createElement("div");
+    const author = document.createElement("h4");
+    const text = document.createElement("p");
+
+    comment.className = "comment";
+    author.textContent = "Você";
+    text.textContent = commentText;
+    comment.append(author, text);
+    commentItem.append(comment);
+    commentsList.append(commentItem);
+
+    commentForm.reset();
   });
 });
 // Script para os cards da Memeflix (index.html)
@@ -90,7 +153,7 @@ function openCard(card) {
   }
 }
 
-// Api Fetch
+/* Api Fetch (ESTUDAR)
 fetch("/api/posts", {
   method: "POST",
   headers: {
@@ -100,4 +163,4 @@ fetch("/api/posts", {
     titulo: "Meu meme",
     descricao: "Muito engraçado",
   }),
-});
+});*/

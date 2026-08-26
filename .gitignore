@@ -3,6 +3,7 @@ SQL_BASICS.TXT
 /Movies
 /Icons
 /node_modules
+/userdata
 
 # ignore all files ending with .log
 *.log

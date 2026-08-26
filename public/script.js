@@ -56,6 +56,10 @@ if (closeLoginForm && loginModal) {
   });
 }
 
+// Criar post (posts.html)
+const createPost = document.getElementById()
+
+
 // Abrir e fechar modais de comentários (posts.html)
 const commentButtons = document.querySelectorAll(".btn-openComments");
 const modalComments = document.querySelectorAll(".comment-section");

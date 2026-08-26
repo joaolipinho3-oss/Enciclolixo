@@ -4,40 +4,6 @@ Este guia não tem código pronto de propósito. A ideia é você estudar cada c
 
 ---
 
-## Parte 1 — Corrigindo os bugs
-
-### Bug 1: botão "👁️Comentários" não funciona (`createCommentSection` não existe)
-
-**Sintoma:** ao clicar, o console mostra algo como `createCommentSection is not defined`.
-
-**O que estudar:**
-- Diferença entre *declarar* uma função e *chamar* uma função em JavaScript.
-- Escopo de funções (por que uma função só pode ser chamada se existir com aquele nome exato no arquivo).
-
-**Perguntas pra você investigar:**
-- Existe alguma função no `script.js` que já faz (ou quase faz) o que você quer — criar um campo de texto dentro da seção de comentários?
-- Ela está sendo chamada em algum `addEventListener`? Em qual botão?
-- O nome da função que é chamada no clique de "👁️Comentários" é igual ao nome de alguma função declarada no arquivo?
-
-**Recurso:** MDN — "Functions" (developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions).
-
----
-
-### Bug 2: `commentSection.createElement is not a function`
-
-**Sintoma:** ao tentar criar o campo de comentário, o console acusa esse erro.
-
-**O que estudar:**
-- A API do DOM: qual objeto é responsável por *criar* elementos novos (dica: não é qualquer elemento HTML, é um objeto específico e único na página).
-- Diferença entre `document` (representa a página inteira) e um elemento específico como uma `<div>`.
-
-**Pergunta pra você investigar:**
-- No seu código, você está chamando `.createElement()` a partir de uma variável que aponta pra uma `<div>`. Existe algum outro objeto no JavaScript que tem esse método de verdade?
-
-**Recurso:** MDN — `Document.createElement()`.
-
----
-
 ### Bugs extras de CSS pra você caçar sozinho
 
 Abra o DevTools, aba **Styles**, e procure por propriedades riscadas (isso significa que o navegador não entendeu o valor):

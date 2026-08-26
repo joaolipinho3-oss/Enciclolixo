@@ -57,11 +57,26 @@ if (closeLoginForm && loginModal) {
 }
 
 // Criar post (posts.html)
-const createPost = document.getElementById("create-post")
-
-function createPost() {
+  /* Detalhes da função principal:
   
-}
+    A função deve iniciar com um escutador de eventos para o submit do formulário que será aberto
+    pelo botão createPostButton mapeado pela constante
+    O submit irá continuar para uma arrowFunction async (params) => {}
+    onde irá receber os elementos internos do formulário como
+    indicado no bloco abaixo:
+
+      | 
+      const title = createPostForm.elements.createPostTitle.value;
+      [...]; 
+      |
+    
+    Logo mais, dentro da função conterá as ações para criar os elementos como mostra abaixo:
+
+      |
+      const titulo = ;
+      |
+  */
+
 
 // Abrir e fechar modais de comentários (posts.html)
 const commentButtons = document.querySelectorAll(".btn-openComments");
@@ -71,7 +86,9 @@ const writeCommentButtons = document.querySelectorAll(".btn-comment");
 function openCommentModal(postId, focusInput = false) {
   const modal = document.getElementById(`comment-section-${postId}`);
 
-  if (!modal) return;
+  if (!modal){
+    return
+  } ;
 
   modal.showModal();
   modal.classList.add("Modalactive");
@@ -118,7 +135,9 @@ modalComments.forEach((modal) => {
     const input = commentForm.elements.comment;
     const commentText = input.value.trim();
 
-    if (!commentText) return;
+    if (!commentText){
+      return
+    };
 
     const commentItem = document.createElement("li");
     const comment = document.createElement("div");

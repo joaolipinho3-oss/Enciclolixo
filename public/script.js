@@ -63,18 +63,24 @@ if (closeLoginForm && loginModal) {
     pelo botão createPostButton mapeado pela constante
     O submit irá continuar para uma arrowFunction async (params) => {}
     onde irá receber os elementos internos do formulário como
-    indicado no bloco abaixo:
+    indicado no exemplo abaixo:
 
       | 
       const title = createPostForm.elements.createPostTitle.value;
       [...]; 
       |
     
-    Logo mais, dentro da função conterá as ações para criar os elementos como mostra abaixo:
+    Logo mais, dentro da função conterá as ações para criar os elementos como mostra o exemplo abaixo:
 
       |
-      const titulo = ;
+      const titulo = createElement("h3");
+      titulo.textContent = title
       |
+    
+     Por fim, ao criar os elementos eles serão empurrados para suas respectivas classes pais:
+      |
+      post.appendChild(titulo);
+      | 
   */
 
 

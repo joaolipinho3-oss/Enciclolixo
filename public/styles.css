@@ -821,8 +821,19 @@ textarea {
   border: none;
   cursor: pointer;  
 }
-.editStatusButton:hover{
-  margin: 0;
-  transition: all 0.3s ease-in;
-  box-shadow: 1px 2px 4px #282b5a;
+.editProfileButton{
+  margin: 5px;
+  border: none;
+}
+.editProfileButton:hover{
+  cursor: pointer;
+  transition: all 0.2s ease-in;
+  box-shadow: 0 2px 4px #282b5a;
+}
+.editProfile{
+  align-items: center;
+  display: flex;
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }

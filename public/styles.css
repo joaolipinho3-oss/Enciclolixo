@@ -707,5 +707,13 @@ textarea {
   text-align: left;
 }
 .editStatus{
+  display: flex;
+  gap: 10px;
+  opacity: 75%;
+  text-align: left;
+}
+.editStatusButton{
+  display: flex;
+  border: none;
   cursor: pointer;  
 }

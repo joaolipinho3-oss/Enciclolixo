@@ -684,7 +684,6 @@ textarea {
 }
 .infoAccount {
   display: flex;
-  flex-direction: flex-start;
   position: sticky;
   top: 0;
   background-image: linear-gradient(to right, #282b5a, #4b51aa);;
@@ -707,13 +706,22 @@ textarea {
   text-align: left;
 }
 .editStatus{
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  justify-content: flex-end;
+  align-items: center;
   display: flex;
   gap: 10px;
   opacity: 75%;
-  text-align: left;
 }
 .editStatusButton{
   display: flex;
   border: none;
   cursor: pointer;  
+}
+.editStatusButton:hover{
+  margin: 0;
+  transition: all 0.3s ease-in;
+  box-shadow: 1px 2px 4px #282b5a;
 }

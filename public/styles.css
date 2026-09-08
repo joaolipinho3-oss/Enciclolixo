@@ -223,6 +223,22 @@ h3{
   transform: scale(0.95);
   transition: all 0.3s ease-in;
 }
+.createPostButton{
+  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inter;
+  font-size: 1rem;
+  font-weight: 600;
+  color: whitesmoke;
+  border: solid 1px whitesmoke;
+}
+.createPostButton:hover{
+  cursor: pointer;
+  box-shadow: 0px 5px #1d1f42;
+  transition: all 0.4s ease-in-out;
+}
 .loginModal{
   visibility: hidden;
 }

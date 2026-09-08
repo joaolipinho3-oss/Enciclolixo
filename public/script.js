@@ -38,10 +38,12 @@ const loginModal = document.getElementById("loginModal");
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
+    loginModal.showModal();
     loginModal.classList.add("Modalactive");
     console.log("Botão de login clicado");
     document.addEventListener("click", (event) => {
       if (!loginModal.contains(event.target) && event.target !== loginButton) {
+        loginModal.close();
         loginModal.classList.remove("Modalactive");
       }
     });
@@ -51,12 +53,18 @@ if (loginButton && loginModal) {
 const closeLoginForm = document.getElementById("closeLoginForm");
 if (closeLoginForm && loginModal) {
   closeLoginForm.addEventListener("click", () => {
+    loginModal.close();
     loginModal.classList.remove("Modalactive");
     console.log("Botão de fechar login clicado");
   });
 }
 
 // Criar post (posts.html)
+const createPostButton = document.getElementById("createPostButton");
+const createPostForm = document.getElementById("createPostForm");
+const postsContainer = document.getElementById("postsContainer");
+
+
   /* Detalhes da função principal:
   
     A função deve iniciar com um escutador de eventos para o submit do formulário que será aberto

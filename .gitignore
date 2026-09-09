@@ -4,7 +4,9 @@ SQL_BASICS.TXT
 /Icons
 /node_modules
 /userdata
-notas.txt
+
+# ignore all files ending with .json
+*.json
 
 # ignore all files ending with .log
 *.log

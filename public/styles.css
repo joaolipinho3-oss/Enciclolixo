@@ -735,6 +735,18 @@ textarea {
   transform: scale(1.1);
   transition: all 0.1s ease-in;
 }
+#submitComment {
+  background: #4b51aa;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: none;
+  cursor: pointer;
+}
+#submitComment:hover {
+  background: #565dcc;
+  transform: translateY(-2px);
+}
 /*Página de Postagens FECHA*/
 
 /*Página de Perfil ABRE*/

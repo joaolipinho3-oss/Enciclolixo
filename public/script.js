@@ -192,6 +192,26 @@ function openCard(card) {
     );
   }
 }
+// Script para editar BIO do perfil (profile.html)
+const editStatusButton = document.getElementById("editStatusButton");
+const bioText = document.querySelector(".bio");
+const bioInput = document.getElementById("editStatusButton");
+
+editStatusButton.addEventListener("click", () => {
+  bioText.contentEditable = "true";
+  bioText.focus();
+  document.execCommand("selectAll", false);
+});
+
+bioText.addEventListener("blur", () => {
+  const novaBio = bioText.textContent.trim();
+  if (novaBio === "") {
+    bioText.textContent = "Descreva você em uma frase";
+  } else {
+    bioText.textContent = novaBio;
+  }
+  bioText.contentEditable = "false";
+});
 
 /* Api Fetch (ESTUDAR)
 fetch("/api/posts", {

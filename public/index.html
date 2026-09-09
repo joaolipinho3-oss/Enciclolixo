@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
+    <title>ENCICLOLIXO NET</title>
+</head>
+<body>
+    <!--Aqui começa o cabeçalho do Enciclolixo --> 
+  <header>
+    <h1>ENCICLOLIXO DA INTERNET</h1>
+    <h2>MEMEFLIX</h2>
+    <nav class="navegation">
+        <ul>
+            <li>
+               <button class="navegation" id="menuButton">Menu</button>
+            </li>
+            <li>  
+                <a href="forms.html" class="navegation">Cadastro</a>
+            </li>
+            <li>
+                <a href="posts.html" class="navegation">Posts</a>
+            </li>
+            <li>
+                <a href="terms.html" class="navegation">Termos</a>
+            </li>
+            <li>
+                <button class="navegation" id="loginButton">Login</button>
+            </li>
+        </ul>
+    </nav>
+  </header>
+<!--Aqui acaba o cabeçalho do Enciclolixo -->
+<div class="layout">
+<!--Sidebar do Enciclolixo-->
+<aside class="side-nav" id="sideNav">
+    <hr />
+  <h3><a href="/public/profile.html">Perfil👤</a></h3>
+  <p id="profileName">Convidado</p>
+  <p id="profileEmail">Faça login para ver seu perfil.</p>
+  <p id="profileAccount"></p>
+  <button id="logoutButton" class="sendForm" type="button" style="display:none; margin-top:10px;">Sair</button>
+  <br /><br />
+  <hr />
+  <h3 class="side-nav-title">Categorias</h3>
+      <ul class="side-list">
+    <li>🔥 Trending</li>
+    <li>💀 Cursed</li>
+    <li>😂 Clássicos</li>
+    <li>🧠 Brainrot</li>
+      </ul>
+      <button class="create-post">Criar Post <span>+</span></button>
+    </aside>
+    <main>
+    <div class="modalBackdrop">
+        <dialog class="loginModal" id="loginModal">
+            <form class="loginForm" method="dialog">
+                <h2>Login</h2>
+                <label for="email">Email:</label>
+                <input type="email" id="emailInput" name="email" required>
+                <label for="password">Senha:</label>
+                <input type="password" id="passwordInput" name="password" required>
+                <div class="buttonsForms">
+                    <button type="submit">Entrar</button>
+                    <button type="button" id="closeLoginForm">Fechar</button>
+                </div>
+            </form>
+        </dialog>
+      <div class="container">
+        <div class="card">
+            <img src="Photos/quepro-que-pro-meme.gif" alt="que pro meme">
+            <p>“Que pro...” — reação clássica pra situações absurdas ou quando algo dá muito errado do nada.</p>
+        </div>
+
+        <div class="card">
+            <img src="Photos/Sem título.png" alt="FNF">
+            <p>Hum... sei como é 😏</p>
+        </div>
+        <div class="card">
+            <img src="Icons/10.jpg" alt="NosenseBird">
+            <p>...? Tá olhando o quê?</p>
+        </div>
+        <div class="card">
+            <img src="Icons/does-anyone-know-where-this-image-of-plankton-come-from-v0-pyhppn3djl1e1.webp" alt="plankton meme">
+            <p>Ahnn! 😩</p>
+        </div>
+
+        <div class="card">
+            <img src="Icons/rock-one-eyebrow-raised-rock-staring.gif" alt="The rock Meme">
+            <p>The rock levantando a sobramcelha class"SUS"</p>
+        </div>
+
+        <div class="card">
+            <img src="Icons/GADO meme.jpg" alt="FNF">
+            <p>Slk gado demais</p>
+        </div>
+        <div class="card">
+            <img src="Icons/3.jpg" alt="Gato emburrado">
+            <p>Num enche meu saco</p>
+        </div>
+        <div class="card">
+            <img src="Icons/Arnha.png" alt="Dona aranha e a chuva forte">
+            <p>A dona aranha subiu pela parede</p>
+        </div>
+        <div class="card">
+            <img src="Icons/mewing-cat.gif" alt="mewing cat">
+            <p>Silêncio, the cat está mewing</p>
+        </div>
+        <div class="card">
+            <img src="Icons/624d2e95.jpg" alt="FNF">
+            <p>Inventar informações e fake news é algo muito comun na NET</p>
+        </div>
+    </div>
+<section class="container">
+    <section class="card">
+        <video src="Movies/time_later.mp4"></video>
+        <p>Bob Esponka passagem de tempo...</p>
+    </section>
+        <section class="card"><video src="Movies/yoshi island.mp4">
+        </video>
+        <p>Just sleep my son, please don't cry at night</p>
+    </section>
+        <section class="card">
+        <video src="Movies/MEME DO DUENTE VERDE OLHANDO PRA CIMA.mp4"></video>
+        <p>Eu olhando pro gato do telhado após perceber que não está chovendo</p>
+    </section>
+        <section class="card">
+            <video src="Movies/what meme song.mp4"></video>
+            <p>Quê? - Se você teve essa reação em algum momento, pode usar este vídeo a vontade</p>
+        </section>
+    <section class="card">
+        <video src="Movies/William Afton Dancing.mp4"></video>
+        <p>O homem por trás do ruim, FNAF song : "its been so long" vibes chilling...</p>
+    </section>
+</section>
+</div>
+</div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

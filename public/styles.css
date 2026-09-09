@@ -278,6 +278,90 @@ h3{
   flex-direction: column;
   gap: 10px;
 }
+
+.createPostModal {
+  visibility: hidden;
+  border: 1px solid #5961c7;
+  padding: 24px;
+  background: #20254a;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.createPostModal.Modalactive {
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 500px);
+  max-height: 80vh;
+  transform: none;
+  border: 1px solid #4b51aa;
+  border-radius: 20px;
+  padding: 16px;
+  color: #ffffff;
+  background-color: rgba(51, 44, 153, 0.705);
+  animation: loginModalAnimation 0.3s ease-in-out;
+  background: rgba(56, 26, 167, 0.815);
+}
+
+.createPostModal::backdrop {
+  background: rgba(8, 10, 30, 0.72);
+}
+
+.createPostForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.createPostForm h2 {
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.createPostForm label {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.createPostForm input,
+.createPostForm textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  background: #282b5a;
+  color: #ffffff;
+}
+
+.createPostForm textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.createPostForm .buttonsForms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.createPostForm .buttonsForms button {
+  background: #4b51aa;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 18px;
+  border: none;
+}
+
+.createPostForm .closeCreatePostModal {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
 .buttonsForms{
   display: flex;
   flex-direction: row;
@@ -353,6 +437,7 @@ h3{
 /* Configurações vídeos e fotos FECHA */
 
 /*Configurações formulário ABRE*/
+
 #formTitle {
   display: flex;
   flex-direction: column;

@@ -76,6 +76,22 @@
           </div>
         </form>
       </dialog>
+
+      <dialog class="createPostModal" id="createPostModal">
+        <form class="createPostForm" id="createPostForm">
+          <h2>Criar Post</h2>
+          <label for="createPostAuthor">Autor:</label>
+          <input class="formData" type="text" id="createPostAuthor" name="author" required />
+          <label for="createPostTitle">Título:</label>
+          <input class="formData" type="text" id="createPostTitle" name="title" required />
+          <label for="createPostContent">Texto:</label>
+          <textarea id="createPostContent" name="content" required minlength="5"></textarea>
+          <div class="buttonsForms">
+            <button class="sendForm" type="submit">Publicar</button>
+            <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
+          </div>
+        </form>
+      </dialog>
       <article class="post">
         <div class="post-header">
           <h3 class="post-author">Usuário 1</h3>

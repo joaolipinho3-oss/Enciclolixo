@@ -58,13 +58,6 @@ if (closeLoginForm && loginModal) {
     console.log("Botão de fechar login clicado");
   });
 }
-
-// Criar post (posts.html)
-const createPostButton = document.getElementById("createPostButton");
-const createPostForm = document.getElementById("createPostForm");
-const postsContainer = document.getElementById("postsContainer");
-
-
   /* Detalhes da função principal:
   
     A função deve iniciar com um escutador de eventos para o submit do formulário que será aberto
@@ -90,7 +83,98 @@ const postsContainer = document.getElementById("postsContainer");
       post.appendChild(titulo);
       | 
   */
+// Criar post (posts.html)
+const createButtons = document.querySelectorAll(".createPostButton, .create-post");
+const createPostModal = document.getElementById("createPostModal");
+const closeCreatePostModal = document.getElementById("closeCreatePostModal");
+const createPostForm = document.getElementById("createPostForm");
 
+if (createButtons.length && createPostModal) {
+  createButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!createPostModal.open) {
+        createPostModal.showModal();
+      }
+      createPostModal.classList.add("Modalactive");
+    });
+  });
+}
+
+if (closeCreatePostModal && createPostModal) {
+  closeCreatePostModal.addEventListener("click", () => {
+    createPostModal.close();
+    createPostModal.classList.remove("Modalactive");
+  });
+}
+
+if (createPostForm && createPostModal) {
+  createPostForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const author = createPostForm.elements.author.value.trim();
+    const title = createPostForm.elements.title.value.trim();
+    const content = createPostForm.elements.content.value.trim();
+
+    if (!author || !title || !content) {
+      return;
+    }
+
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const postHeader = document.createElement("div");
+    postHeader.className = "post-header";
+
+    const authorName = document.createElement("h3");
+    authorName.className = "post-author";
+    authorName.textContent = author;
+
+    const postDate = document.createElement("span");
+    postDate.className = "post-date";
+    postDate.textContent = "agora";
+
+    const postTitle = document.createElement("h3");
+    postTitle.className = "post-title";
+    postTitle.textContent = title;
+
+    const postText = document.createElement("p");
+    postText.className = "post-content";
+    postText.textContent = content;
+
+    const postActions = document.createElement("div");
+    postActions.className = "post-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "btn-like";
+    likeButton.type = "button";
+    likeButton.textContent = "❤️Curtir";
+
+    const commentButton = document.createElement("button");
+    commentButton.className = "btn-comment";
+    commentButton.type = "button";
+    commentButton.dataset.postId = Date.now();
+    commentButton.textContent = "💬Comentar";
+
+    const commentsButton = document.createElement("button");
+    commentsButton.className = "btn-openComments";
+    commentsButton.type = "button";
+    commentsButton.dataset.postId = Date.now() + 1;
+    commentsButton.textContent = "👁️Comentários";
+
+    postHeader.append(authorName, postDate);
+    postActions.append(likeButton, commentButton, commentsButton);
+    article.append(postHeader, postTitle, postText, postActions);
+
+    const postsTarget = document.querySelector(".postsProfile") || document.querySelector(".posts-container");
+    if (postsTarget) {
+      postsTarget.appendChild(article);
+    }
+
+    createPostForm.reset();
+    createPostModal.close();
+    createPostModal.classList.remove("Modalactive");
+  });
+}
 
 // Abrir e fechar modais de comentários (posts.html)
 const commentButtons = document.querySelectorAll(".btn-openComments");

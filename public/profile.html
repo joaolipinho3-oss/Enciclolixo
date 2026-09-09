@@ -10,7 +10,25 @@
     <h1>Página perfil</h1>
   </header>
   <nav class="navegation">
-    <ul>
+    <ul>    <dialog id="createPostModal">
+      <form id="createPostForm">
+        <h2>Criar Post</h2>
+    
+        <label for="createPostAuthor">Autor</label>
+        <input type="text" id="createPostAuthor" name="author" required />
+    
+        <label for="createPostTitle">Título</label>
+        <input type="text" id="createPostTitle" name="title" required />
+    
+        <label for="createPostContent">Texto</label>
+        <textarea id="createPostContent" name="content" required></textarea>
+    
+        <div class="buttonsForms">
+          <button type="submit">Publicar</button>
+          <button type="button" id="closeCreatePostModal">Fechar</button>
+        </div>
+      </form>
+    </dialog>
       <li>
                <button class="navegation" id="menuButton">Menu</button>
             </li>
@@ -55,6 +73,22 @@
         </div>
         <p class="editStatus">Editar BIO <button class="editStatusButton" id="editStatusButton">✏️</button></p>
       </div>
+      <dialog class="createPostModal" id="createPostModal">
+        <form class="createPostForm" id="createPostForm">
+          <h2>Criar Post</h2>
+          <label for="createPostAuthor">Autor:</label>
+          <input class="formData" type="text" id="createPostAuthor" name="author" required />
+          <label for="createPostTitle">Título:</label>
+          <input class="formData" type="text" id="createPostTitle" name="title" required />
+          <label for="createPostContent">Texto:</label>
+          <textarea id="createPostContent" name="content" required minlength="5"></textarea>
+          <div class="buttonsForms">
+            <button class="sendForm" type="submit">Publicar</button>
+            <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
+          </div>
+        </form>
+      </dialog>
+
       <div class="postsProfile">
         <article class="post">
           <div class="post-header">

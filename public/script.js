@@ -211,6 +211,11 @@ document.addEventListener("click", (event) => {
   }
 });
 
+closeLoginForm.addEventListener("click", () => {
+  loginModal.classList.remove("Modalactive");
+  console.log("Botão de fechar login clicado");
+});
+// Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
 document.addEventListener("submit", (event) => {
   const commentForm = event.target.closest(".comment-form");
   if (!commentForm) {
@@ -243,7 +248,15 @@ document.addEventListener("submit", (event) => {
   commentItem.append(comment);
   commentsList.append(commentItem);
 
-  commentForm.reset();
+    commentForm.reset();
+});
+const commentButtons = document.querySelectorAll(".btn-openComments");
+const modalComments = document.querySelectorAll(".modal-comments");
+
+commentButtons.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    modalComments[index].classList.add("active-comments");
+  });
 });
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll(".card");
@@ -301,3 +314,4 @@ fetch("/api/posts", {
     descricao: "Muito engraçado",
   }),
 });*/
+

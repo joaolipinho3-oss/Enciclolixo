@@ -15,22 +15,22 @@ if (menuButton && sideNav) {
 }
 
 // Script para o botão de Curtir (posts.html)
-const buttons = document.querySelectorAll(".btn-like");
+document.addEventListener("click", (event) => {
+  const likeButton = event.target.closest(".btn-like");
 
-buttons.forEach((btn) => {
-  btn.addEventListener("click", toggleLike);
-});
-
-function toggleLike() {
-  this.classList.toggle("Curtido");
-  if (this.classList.contains("Curtido")) {
-    this.style.backgroundColor = "green";
-    this.textContent = "✅Curtido";
-  } else {
-    this.style.backgroundColor = "#3e438b";
-    this.textContent = "❤️Curtir";
+  if (!likeButton) {
+    return;
   }
-}
+
+  likeButton.classList.toggle("Curtido");
+  if (likeButton.classList.contains("Curtido")) {
+    likeButton.style.backgroundColor = "green";
+    likeButton.textContent = "✅Curtido";
+  } else {
+    likeButton.style.backgroundColor = "#3e438b";
+    likeButton.textContent = "❤️Curtir";
+  }
+});
 
 // Script para o botão de login (posts.html, index.html)
 const loginButton = document.getElementById("loginButton");
@@ -58,31 +58,6 @@ if (closeLoginForm && loginModal) {
     console.log("Botão de fechar login clicado");
   });
 }
-  /* Detalhes da função principal:
-  
-    A função deve iniciar com um escutador de eventos para o submit do formulário que será aberto
-    pelo botão createPostButton mapeado pela constante
-    O submit irá continuar para uma arrowFunction async (params) => {}
-    onde irá receber os elementos internos do formulário como
-    indicado no exemplo abaixo:
-
-      | 
-      const title = createPostForm.elements.createPostTitle.value;
-      [...]; 
-      |
-    
-    Logo mais, dentro da função conterá as ações para criar os elementos como mostra o exemplo abaixo:
-
-      |
-      const titulo = createElement("h3");
-      titulo.textContent = title
-      |
-    
-     Por fim, ao criar os elementos eles serão empurrados para suas respectivas classes pais:
-      |
-      post.appendChild(titulo);
-      | 
-  */
 // Criar post (posts.html)
 const createButtons = document.querySelectorAll(".createPostButton, .create-post");
 const createPostModal = document.getElementById("createPostModal");
@@ -119,6 +94,8 @@ if (createPostForm && createPostModal) {
       return;
     }
 
+    const postId = String(Date.now());
+
     const article = document.createElement("article");
     article.className = "post";
 
@@ -152,18 +129,31 @@ if (createPostForm && createPostModal) {
     const commentButton = document.createElement("button");
     commentButton.className = "btn-comment";
     commentButton.type = "button";
-    commentButton.dataset.postId = Date.now();
+    commentButton.dataset.postId = postId;
     commentButton.textContent = "💬Comentar";
 
     const commentsButton = document.createElement("button");
     commentsButton.className = "btn-openComments";
     commentsButton.type = "button";
-    commentsButton.dataset.postId = Date.now() + 1;
+    commentsButton.dataset.postId = postId;
     commentsButton.textContent = "👁️Comentários";
+
+    const commentModal = document.createElement("dialog");
+    commentModal.className = "comment-section";
+    commentModal.id = `comment-section-${postId}`;
+    commentModal.innerHTML = `
+      <h4>Comentários</h4>
+      <button class="closeComments" type="button">X</button>
+      <form class="comment-form">
+        <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
+        <button type="submit">Publicar</button>
+      </form>
+      <ul class="comments-list"></ul>
+    `;
 
     postHeader.append(authorName, postDate);
     postActions.append(likeButton, commentButton, commentsButton);
-    article.append(postHeader, postTitle, postText, postActions);
+    article.append(postHeader, postTitle, postText, postActions, commentModal);
 
     const postsTarget = document.querySelector(".postsProfile") || document.querySelector(".posts-container");
     if (postsTarget) {
@@ -177,80 +167,83 @@ if (createPostForm && createPostModal) {
 }
 
 // Abrir e fechar modais de comentários (posts.html)
-const commentButtons = document.querySelectorAll(".btn-openComments");
-const modalComments = document.querySelectorAll(".comment-section");
-const writeCommentButtons = document.querySelectorAll(".btn-comment");
-
 function openCommentModal(postId, focusInput = false) {
   const modal = document.getElementById(`comment-section-${postId}`);
 
-  if (!modal){
-    return
-  } ;
+  if (!modal) {
+    return;
+  }
 
-  modal.showModal();
+  if (!modal.open) {
+    modal.showModal();
+  }
+
   modal.classList.add("Modalactive");
 
   if (focusInput) {
-    modal.querySelector('input[name="comment"]').focus();
+    const input = modal.querySelector('input[name="comment"]');
+    if (input) {
+      input.focus();
+    }
   }
 }
 
-commentButtons.forEach((button, index) => {
-  button.addEventListener("click", () => {
-    modalComments.forEach((modal) => {
+document.addEventListener("click", (event) => {
+  const openCommentButton = event.target.closest(".btn-openComments");
+  if (openCommentButton) {
+    openCommentModal(openCommentButton.dataset.postId);
+    return;
+  }
+
+  const writeCommentButton = event.target.closest(".btn-comment");
+  if (writeCommentButton) {
+    openCommentModal(writeCommentButton.dataset.postId, true);
+    return;
+  }
+
+  const closeCommentButton = event.target.closest(".closeComments");
+  if (closeCommentButton) {
+    const modal = closeCommentButton.closest(".comment-section");
+    if (modal) {
       modal.close();
       modal.classList.remove("Modalactive");
-    });
-    openCommentModal(button.dataset.postId || index + 1);
-    console.log("Botão comentário funcionando!")  
-  });
+    }
+  }
 });
 
-writeCommentButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    modalComments.forEach((modal) => {
-      modal.close();
-      modal.classList.remove("Modalactive");
-    });
-    openCommentModal(button.dataset.postId, true);
-  });
-});
+document.addEventListener("submit", (event) => {
+  const commentForm = event.target.closest(".comment-form");
+  if (!commentForm) {
+    return;
+  }
 
-modalComments.forEach((modal) => {
-  const closeButton = modal.querySelector(".closeComments");
-  const commentForm = modal.querySelector(".comment-form");
-  const commentsList = modal.querySelector(".comments-list");
+  event.preventDefault();
 
-  closeButton.addEventListener("click", () => {
-    modal.close();
-    modal.classList.remove("Modalactive");
-  });
+  const input = commentForm.elements.comment;
+  const commentText = input.value.trim();
 
-  commentForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  if (!commentText) {
+    return;
+  }
 
-    const input = commentForm.elements.comment;
-    const commentText = input.value.trim();
+  const commentsList = commentForm.closest(".comment-section")?.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
 
-    if (!commentText){
-      return
-    };
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
 
-    const commentItem = document.createElement("li");
-    const comment = document.createElement("div");
-    const author = document.createElement("h4");
-    const text = document.createElement("p");
+  comment.className = "comment";
+  author.textContent = "Você";
+  text.textContent = commentText;
+  comment.append(author, text);
+  commentItem.append(comment);
+  commentsList.append(commentItem);
 
-    comment.className = "comment";
-    author.textContent = "Você";
-    text.textContent = commentText;
-    comment.append(author, text);
-    commentItem.append(comment);
-    commentsList.append(commentItem);
-
-    commentForm.reset();
-  });
+  commentForm.reset();
 });
 // Script para os cards da Memeflix (index.html)
 const cards = document.querySelectorAll(".card");

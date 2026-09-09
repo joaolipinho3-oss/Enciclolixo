@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+  <title>Perfil</title>
+</head>
+<body>
+  <aside class="side-nav" id="sideNav">
+    <hr />
+    <h3>Perfil👤</h3>
+    <p id="profileName">Convidado</p>
+    <p id="profileEmail">Faça login para ver seu perfil.</p>
+    <p id="profileAccount"></p>
+    <button id="logoutButton" class="sendForm" type="button" style="display: none; margin-top: 10px">
+      Sair
+    </button>
+    <br /><br />
+    <hr />
+    <h3 class="side-nav-title">Categorias</h3>
+    <ul class="side-list">
+      <li>🔥 Trending</li>
+      <li>💀 Cursed</li>
+      <li>😂 Clássicos</li>
+      <li>🧠 Brainrot</li>
+    </ul>
+    <button class="createPostButton">Criar Post <span>+</span></button>
+  </aside>
+
+  <header>
+    <h1>Perfil do Usuário</h1>
+    <h2>Seu espaço no Enciclolixo</h2>
+    <nav class="navegation">
+      <ul>
+        <li>
+          <button class="navegation" id="menuButton">Menu</button>
+        </li>
+        <li>
+          <a href="forms.html" class="navegation">Cadastro</a>
+        </li>
+        <li>
+          <a href="index.html" class="navegation">Início</a>
+        </li>
+        <li>
+          <a href="posts.html" class="navegation">Posts</a>
+        </li>
+        <li>
+          <a href="terms.html" class="navegation">Termos</a>
+        </li>
+        <li>
+          <button class="navegation" id="loginButton">Login</button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="posts-container">
+    <dialog class="loginModal" id="loginModal">
+      <form class="loginForm" method="dialog">
+        <h2>Login</h2>
+        <label for="email">Email:</label>
+        <input type="email" id="emailInput" name="email" required />
+        <label for="password">Senha:</label>
+        <input type="password" id="passwordInput" name="password" required />
+        <div class="buttonsForms">
+          <button type="submit">Entrar</button>
+          <button type="button" id="closeLoginForm">Fechar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="createPostModal" id="createPostModal">
+      <form class="createPostForm" id="createPostForm">
+        <h2>Criar Post</h2>
+        <label for="createPostAuthor">Autor:</label>
+        <input class="formData" type="text" id="createPostAuthor" name="author" required />
+        <label for="createPostTitle">Título:</label>
+        <input class="formData" type="text" id="createPostTitle" name="title" required />
+        <label for="createPostContent">Texto:</label>
+        <textarea id="createPostContent" name="content" required minlength="5"></textarea>
+        <div class="buttonsForms">
+          <button class="sendForm" type="submit">Publicar</button>
+          <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="infoAccount">
+      <img src="Icons/3.jpg" class="profilePhoto" alt="Foto de perfil" />
+      <div class="userInfos">
+        <h2 class="userName">Usuário 1</h2>
+        <h2 class="status">Humor</h2>
+        <p class="bio">Descreva você em uma frase</p>
+      </div>
+      <p class="editStatus">
+        Editar BIO
+        <button class="editStatusButton" id="editStatusButton">✏️</button>
+      </p>
+    </section>
+
+    <section class="postsProfile">
+      <article class="post">
+        <div class="post-header">
+          <h3 class="post-author">Usuário 1</h3>
+          <span class="post-date">há 2 horas</span>
+        </div>
+        <p class="post-content">
+          Este é o primeiro post da comunidade. Compartilhe suas ideias e experiências!
+        </p>
+        <div class="post-actions">
+          <button class="btn-like" type="button">❤️Curtir</button>
+          <button class="btn-openComments" data-post-id="1" type="button">
+            👁️Comentários
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <dialog class="comment-section" id="comment-section-1">
+      <h4>Comentários</h4>
+      <button class="closeComments" type="button">X</button>
+      <form class="comment-form">
+        <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
+        <button type="submit" id="submitComment">Publicar</button>
+      </form>
+      <ul class="comments-list">
+        <li>
+          <div class="comment">
+            <h4>Usuário 1</h4>
+            <div class="comment-date">há 1 hora</div>
+            <p>Ótimo post! Estou ansioso para ver mais conteúdo.</p>
+          </div>
+        </li>
+      </ul>
+    </dialog>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

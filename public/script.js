@@ -1,0 +1,303 @@
+﻿// Script para o botão de menu (all pages)
+const menuButton = document.getElementById("menuButton");
+const sideNav = document.querySelector(".side-nav");
+
+if (menuButton && sideNav) {
+  menuButton.addEventListener("click", () => {
+    sideNav.classList.toggle("active");
+    console.log("Botão de menu clicado");
+    document.addEventListener("click", (event) => {
+      if (!sideNav.contains(event.target) && event.target !== menuButton) {
+        sideNav.classList.remove("active");
+      }
+    });
+  });
+}
+
+// Script para o botão de Curtir (posts.html)
+document.addEventListener("click", (event) => {
+  const likeButton = event.target.closest(".btn-like");
+
+  if (!likeButton) {
+    return;
+  }
+
+  likeButton.classList.toggle("Curtido");
+  if (likeButton.classList.contains("Curtido")) {
+    likeButton.style.backgroundColor = "green";
+    likeButton.textContent = "✅Curtido";
+  } else {
+    likeButton.style.backgroundColor = "#3e438b";
+    likeButton.textContent = "❤️Curtir";
+  }
+});
+
+// Script para o botão de login (posts.html, index.html)
+const loginButton = document.getElementById("loginButton");
+const loginModal = document.getElementById("loginModal");
+
+if (loginButton && loginModal) {
+  loginButton.addEventListener("click", () => {
+    loginModal.showModal();
+    loginModal.classList.add("Modalactive");
+    console.log("Botão de login clicado");
+    document.addEventListener("click", (event) => {
+      if (!loginModal.contains(event.target) && event.target !== loginButton) {
+        loginModal.close();
+        loginModal.classList.remove("Modalactive");
+      }
+    });
+  });
+}
+
+const closeLoginForm = document.getElementById("closeLoginForm");
+if (closeLoginForm && loginModal) {
+  closeLoginForm.addEventListener("click", () => {
+    loginModal.close();
+    loginModal.classList.remove("Modalactive");
+    console.log("Botão de fechar login clicado");
+  });
+}
+// Criar post (posts.html)
+const createButtons = document.querySelectorAll(".createPostButton, .create-post");
+const createPostModal = document.getElementById("createPostModal");
+const closeCreatePostModal = document.getElementById("closeCreatePostModal");
+const createPostForm = document.getElementById("createPostForm");
+
+if (createButtons.length && createPostModal) {
+  createButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!createPostModal.open) {
+        createPostModal.showModal();
+      }
+      createPostModal.classList.add("Modalactive");
+    });
+  });
+}
+
+if (closeCreatePostModal && createPostModal) {
+  closeCreatePostModal.addEventListener("click", () => {
+    createPostModal.close();
+    createPostModal.classList.remove("Modalactive");
+  });
+}
+
+if (createPostForm && createPostModal) {
+  createPostForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const author = createPostForm.elements.author.value.trim();
+    const title = createPostForm.elements.title.value.trim();
+    const content = createPostForm.elements.content.value.trim();
+
+    if (!author || !title || !content) {
+      return;
+    }
+
+    const postId = String(Date.now());
+
+    const article = document.createElement("article");
+    article.className = "post";
+
+    const postHeader = document.createElement("div");
+    postHeader.className = "post-header";
+
+    const authorName = document.createElement("h3");
+    authorName.className = "post-author";
+    authorName.textContent = author;
+
+    const postDate = document.createElement("span");
+    postDate.className = "post-date";
+    postDate.textContent = "agora";
+
+    const postTitle = document.createElement("h3");
+    postTitle.className = "post-title";
+    postTitle.textContent = title;
+
+    const postText = document.createElement("p");
+    postText.className = "post-content";
+    postText.textContent = content;
+
+    const postActions = document.createElement("div");
+    postActions.className = "post-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "btn-like";
+    likeButton.type = "button";
+    likeButton.textContent = "❤️Curtir";
+
+    const commentButton = document.createElement("button");
+    commentButton.className = "btn-comment";
+    commentButton.type = "button";
+    commentButton.dataset.postId = postId;
+    commentButton.textContent = "💬Comentar";
+
+    const commentsButton = document.createElement("button");
+    commentsButton.className = "btn-openComments";
+    commentsButton.type = "button";
+    commentsButton.dataset.postId = postId;
+    commentsButton.textContent = "👁️Comentários";
+
+    const commentModal = document.createElement("dialog");
+    commentModal.className = "comment-section";
+    commentModal.id = `comment-section-${postId}`;
+    commentModal.innerHTML = `
+      <h4>Comentários</h4>
+      <button class="closeComments" type="button">X</button>
+      <form class="comment-form">
+        <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
+        <button type="submit">Publicar</button>
+      </form>
+      <ul class="comments-list"></ul>
+    `;
+
+    postHeader.append(authorName, postDate);
+    postActions.append(likeButton, commentButton, commentsButton);
+    article.append(postHeader, postTitle, postText, postActions, commentModal);
+
+    const postsTarget = document.querySelector(".postsProfile") || document.querySelector(".posts-container");
+    if (postsTarget) {
+      postsTarget.appendChild(article);
+    }
+
+    createPostForm.reset();
+    createPostModal.close();
+    createPostModal.classList.remove("Modalactive");
+  });
+}
+
+// Abrir e fechar modais de comentários (posts.html)
+function openCommentModal(postId, focusInput = false) {
+  const modal = document.getElementById(`comment-section-${postId}`);
+
+  if (!modal) {
+    return;
+  }
+
+  if (!modal.open) {
+    modal.showModal();
+  }
+
+  modal.classList.add("Modalactive");
+
+  if (focusInput) {
+    const input = modal.querySelector('input[name="comment"]');
+    if (input) {
+      input.focus();
+    }
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const openCommentButton = event.target.closest(".btn-openComments");
+  if (openCommentButton) {
+    openCommentModal(openCommentButton.dataset.postId);
+    return;
+  }
+
+  const writeCommentButton = event.target.closest(".btn-comment");
+  if (writeCommentButton) {
+    openCommentModal(writeCommentButton.dataset.postId, true);
+    return;
+  }
+
+  const closeCommentButton = event.target.closest(".closeComments");
+  if (closeCommentButton) {
+    const modal = closeCommentButton.closest(".comment-section");
+    if (modal) {
+      modal.close();
+      modal.classList.remove("Modalactive");
+    }
+  }
+});
+
+document.addEventListener("submit", (event) => {
+  const commentForm = event.target.closest(".comment-form");
+  if (!commentForm) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const input = commentForm.elements.comment;
+  const commentText = input.value.trim();
+
+  if (!commentText) {
+    return;
+  }
+
+  const commentsList = commentForm.closest(".comment-section")?.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
+
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
+
+  comment.className = "comment";
+  author.textContent = "Você";
+  text.textContent = commentText;
+  comment.append(author, text);
+  commentItem.append(comment);
+  commentsList.append(commentItem);
+
+  commentForm.reset();
+});
+// Script para os cards da Memeflix (index.html)
+const cards = document.querySelectorAll(".card");
+
+cards.forEach((card) => {
+  card.addEventListener("click", () => {
+    openCard(card);
+  });
+});
+
+function openCard(card) {
+  if (card.querySelector("video")) {
+    window.open(
+      card.querySelector("video").src,
+      "_blank",
+      "width=500,height=400",
+    );
+  } else if (card.querySelector("img")) {
+    window.open(
+      card.querySelector("img").src,
+      "_blank",
+      "width=500,height=400",
+    );
+  }
+}
+// Script para editar BIO do perfil (profile.html)
+const editStatusButton = document.getElementById("editStatusButton");
+const bioText = document.querySelector(".bio");
+const bioInput = document.getElementById("editStatusButton");
+
+editStatusButton.addEventListener("click", () => {
+  bioText.contentEditable = "true";
+  bioText.focus();
+  document.execCommand("selectAll", false);
+});
+
+bioText.addEventListener("blur", () => {
+  const novaBio = bioText.textContent.trim();
+  if (novaBio === "") {
+    bioText.textContent = "Descreva você em uma frase";
+  } else {
+    bioText.textContent = novaBio;
+  }
+  bioText.contentEditable = "false";
+});
+
+/* Api Fetch (ESTUDAR)
+fetch("/api/posts", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    titulo: "Meu meme",
+    descricao: "Muito engraçado",
+  }),
+});*/

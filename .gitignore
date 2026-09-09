@@ -5,6 +5,9 @@ SQL_BASICS.TXT
 /node_modules
 /userdata
 
+# ignore all files ending with .json
+*.json
+
 # ignore all files ending with .log
 *.log
 

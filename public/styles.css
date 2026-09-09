@@ -773,7 +773,8 @@ textarea {
   border-radius: 30px;
   padding: 20px;
 }
-.userInfos{
+.active-comments {
+  visibility: visible;
   display: flex;
   flex-direction: column;
   gap: 8px;

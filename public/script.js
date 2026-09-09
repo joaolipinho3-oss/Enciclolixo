@@ -210,18 +210,12 @@ document.addEventListener("click", (event) => {
     }
   }
 });
-<<<<<<< HEAD
-=======
 
-const closeLoginForm = document.getElementById("closeLoginForm");
 closeLoginForm.addEventListener("click", () => {
   loginModal.classList.remove("Modalactive");
   console.log("Botão de fechar login clicado");
 });
-
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
->>>>>>> 795827a (	modified:   public/index.html)
-
 document.addEventListener("submit", (event) => {
   const commentForm = event.target.closest(".comment-form");
   if (!commentForm) {

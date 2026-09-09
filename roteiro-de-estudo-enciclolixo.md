@@ -203,12 +203,20 @@ Sem vídeos verificados no momento desta pesquisa — prefiro te indicar fontes 
 =======
 ---
 
-## Ordem sugerida de execução
+### Antes de partir pro backend.
 
-1. Bugs 3, 4, 5 e os de CSS (rápidos, você já sabe onde olhar).
-2. Bug 1 e 2 (comentários) — juntos, porque um depende do outro.
-3. API: rota POST de posts + rota GET de posts + conectar no front-end.
-4. API: cadastro e login.
+Antes de criar uma API, vale conseguir fazer coisas como:
 
+<<<<<<< HEAD
 Vá testando no navegador a cada mudança pequena — não tente corrigir tudo de uma vez. Se travar em algum ponto específico, me chama e eu te ajudo a entender só aquele pedaço (ainda sem te dar o código pronto, a menos que você peça o contrário).
 >>>>>>> 7d2ee90 (	new file:   roteiro-de-estudo-enciclolixo.md)
+=======
+- Curtir
+- Comentar
+- Criar um post na tela
+- Abrir menus
+- Mostrar mensagens
+- Validar formulários
+
+Mesmo que tudo seja temporário.
+>>>>>>> 2e6634d (	new file:   public/Movies/time_later.mp4)

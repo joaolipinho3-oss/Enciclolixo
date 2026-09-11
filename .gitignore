@@ -4,6 +4,7 @@ SQL_BASICS.TXT
 /Icons
 /node_modules
 /userdata
+dataBase.js
 
 # ignore all files ending with .json
 *.json
@@ -23,3 +24,4 @@ logs/**/*.log
 # Dependências
 node_modules/
 # ignore all files ending with .md
+*.md

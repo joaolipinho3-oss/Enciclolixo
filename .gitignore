@@ -24,3 +24,4 @@ logs/**/*.log
 # Dependências
 node_modules/
 # ignore all files ending with .md
+*.md

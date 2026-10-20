@@ -5,7 +5,7 @@ SQL_BASICS.TXT
 /node_modules
 /userdata
 dataBase.js
-
+db.js
 # ignore all files ending with .json
 *.json
 

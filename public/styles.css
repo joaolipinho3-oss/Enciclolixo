@@ -212,6 +212,23 @@ h3{
   cursor: pointer;
   background: #3e438b;
 }
+.uploadSource{
+  text-align: center;
+  margin-top: 10px;
+  font-family:"Inter", sans-serif ;
+  border-radius: 10px;
+  background: #4b51aa;
+  color: rgb(255, 255, 255);
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid whitesmoke;
+}
+.uploadSource:hover{
+  cursor: pointer;
+  box-shadow: 0px 5px #1d1f42;
+  transform: scale(0.95);
+  transition: all 0.3s ease-in;
+}
 .create-post {
   text-align: center;
   margin-top: 10px;

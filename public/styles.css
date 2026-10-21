@@ -63,6 +63,10 @@ ul {
   gap: 15px;
   padding: 0;
 }
+nav ul {
+  flex-wrap: wrap;
+  justify-content: center;
+}
 nav li:hover {
   transform: scale(1.25);
   margin: 0;
@@ -878,6 +882,14 @@ textarea {
   top: 20px;
   right: 20px;
 }
+.profileSettings{
+  justify-content: flex-end;
+  align-items: center;
+  display: flex;
+  border-radius: 15px;
+  gap: 10px;
+  opacity: 75%;
+}
 
 .postsProfile {
   display: flex !important;
@@ -1121,7 +1133,7 @@ textarea {
   font-weight: 700;
   cursor: pointer;
 }
-
+Proteico morango 
 .settings-card button:hover:not(:disabled) {
   background: var(--hover-color);
 }

@@ -4,12 +4,12 @@
   "description": "Implementação da api para o servidor da Enciclolixo",
   "type": "module",
   "scripts": {
-    "start": "nodemon api.js"
+    "start": "node --watch server/src/api.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
     "express": "^5.2.1",
-    "mysql": "^2.18.1",
-    "nodemon": "^3.1.14"
+    "mysql2": "^3.24.6"
   }
 }

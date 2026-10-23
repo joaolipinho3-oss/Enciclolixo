@@ -303,15 +303,5 @@ bioText.addEventListener("blur", () => {
   bioText.contentEditable = "false";
 });
 
-/* Api Fetch (ESTUDAR)
-fetch("/api/posts", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    titulo: "Meu meme",
-    descricao: "Muito engraçado",
-  }),
-});*/
+// Api fetch para buscar usuários (profile.html)
 

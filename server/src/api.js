@@ -18,6 +18,6 @@ aplication.listen(3000, () => {
   console.log("Servidor rodando na porta 3000");
 });
 
-aplication.get("/", (req, res) => {
+aplication.get("/usuarios", (req, res) => {
   res.json(users);
 });

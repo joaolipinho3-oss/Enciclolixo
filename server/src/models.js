@@ -53,7 +53,19 @@ class user {
     }
 
     validateLogin(email, password) {
-        // Implementation for login validation
+        // Implementar futuramente a validação de login, possivelmente consultando um banco de dados ou outro método de autenticação.
+        return this.email === email && this.password === password;
+    }
+}
+
+class moderator extends user {
+    constructor(id, role, name, email, password, bio) {
+        super(id, role, name, email, password, bio);
+    }
+    // Métodos específicos para moderadores podem ser adicionados aqui
+    deletarPost(postId) {
+        // Implementar futuramente a lógica para deletar um post, possivelmente consultando um banco de dados ou outro método de gerenciamento de posts.
+        console.log(`Post com ID ${postId} deletado pelo moderador ${this.name}`);
     }
 }
 
@@ -146,5 +158,51 @@ class comment {
 
     setDate(date) {
         this.date = date;
+    }
+}
+
+class media {
+    constructor(id, title, description, filePath, createdAt) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.filePath = filePath;
+        this.createdAt = createdAt;
+    }
+
+    getId() {
+        return this.id;
+    }
+
+    getTitle() {
+        return this.title;
+    }
+
+    getDescription() {
+        return this.description;
+    }
+
+    getFilePath() {
+        return this.filePath;
+    }
+
+    getCreatedAt() {
+        return this.createdAt;
+    }
+
+    setTitle(title) {
+        this.title = title;
+    }
+
+    setDescription(description) {
+        this.description = description;
+    }
+
+    setFilePath(filePath) {
+        this.filePath = filePath;
+    }
+
+    setCreatedAt(createdAt) {
+        this.createdAt = createdAt;
     }
 }

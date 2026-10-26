@@ -32,20 +32,21 @@ O cadastro é simples, mas a aprovação não é automática. Analisamos cada pe
     </header>
     <form action="" method="POST" class="form" >
       
-      <label for="nomeCompleto">Nome de usuário:</label>
-      <input type="text" class="formData" name="nome" placeholder="Digite seu nome aqui"/>
+      <label for="usuario">Nome de usuário:</label>
+      <input type="text" class="formData" name="usuario" placeholder="Digite seu nome aqui"/>
 
       <label for="email">Seu email:</label>
       <input type="email" name="email" class="formData" placeholder="seu.email@email.com"/>
 
-      <label for="Senha">Senha:</label>
+      <label for="senha">Senha:</label>
       <input type="password" name="senha" class="formData" placeholder="Números, letras e/ou caracteres especiais."/>
 
-      <label for="mensagem">Mensagem</label>
-      <textarea placeholder="Digite sua mensagem" name="mensagem" rows="10" cols="40" class="formData"  ></textarea>
+      <label for="bio">Sua Bio</label>
+      <textarea placeholder="Digite sua bio" name="bio" rows="10" cols="40" class="formData"  ></textarea>
       
-  <button type="button" id="sendProfileEmailForm" class="sendForm">Enviar meus dados</button>
+  <button type="submit" id="sendProfileEmailForm" class="sendForm">Enviar meus dados</button>
   <button type="button" id="logoutButton" class="sendForm" style="display:none;">Sair</button>
     </form>
+    <script src="script.js" defer></script>
   </body>
 </html>

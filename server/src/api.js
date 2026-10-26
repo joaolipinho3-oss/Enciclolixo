@@ -30,7 +30,7 @@ aplication.get("/teste", (req, res) => {
 aplication.get("/usuarios", async (req, res) => {
   try {
     const [users] = await pool.execute(
-      "SELECT id, user_name AS userName, email FROM users"
+      "SELECT id, username, email FROM users"
     );
     return res.json(users);
   } catch (error) {
@@ -45,7 +45,7 @@ aplication.post("/usuarios", async (req, res) => {
     return res.status(400).json({ error: "Envie os dados do usuário em JSON." });
   }
 
-  const username = body.userName ?? body.name ?? body.nome;
+  const username = body.username ?? body.userName ?? body.usuario ?? body.name ?? body.nome;
   const email = body.email;
   const password = body.password ?? body.senha;
 
@@ -65,16 +65,16 @@ aplication.post("/usuarios", async (req, res) => {
 
   try {
     const senhaHash = await bcrypt.hash(password, 12);
-    const userName = username.trim();
+    const usernameNormalized = username.trim();
     const emailNormalizado = email.trim().toLowerCase();
     const [result] = await pool.execute(
-      "INSERT INTO users (user_name, email, senha_hash) VALUES (?, ?, ?)",
-      [userName, emailNormalizado, senhaHash]
+      "INSERT INTO users (username, email, senha_hash) VALUES (?, ?, ?)",
+      [usernameNormalized, emailNormalizado, senhaHash]
     );
 
     return res.status(201).json({
       id: result.insertId,
-      userName,
+      username: usernameNormalized,
       email: emailNormalizado
     });
   } catch (e) {

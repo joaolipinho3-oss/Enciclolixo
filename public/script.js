@@ -1,4 +1,6 @@
-﻿// Script para o botão de menu (all pages)
+﻿import { json } from "express";
+
+// Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
 
@@ -304,4 +306,31 @@ bioText.addEventListener("blur", () => {
 });
 
 // Api fetch para buscar usuários (profile.html)
+const formulario = document.querySelector("form")
+const sendFormButton = document.getElementById("sendProfileEmailForm")
 
+  formulario?.addEventListener("submit", async (event) =>{
+      event.preventDefault();
+      const formularioNormalizado = new FormData(formulario)
+      
+      try {
+        const dados = await fetch("http://localhost:3000/usuarios", {
+          method : "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            usuario: formularioNormalizado.get("usuario"),
+            email: formularioNormalizado.get("email"),
+            senha: formularioNormalizado.get("senha"),
+          })
+        })
+        const resposta = await dados.json();
+        if (!dados.ok) {
+          throw new Error("Não foi possível realizar o cadastro, ", resposta.error);
+        }
+        console.log("Cadastro realizado: ", resposta);
+      } catch (e) {
+        console.error("Erro no cadastro de usuário: ", e)
+      }
+  })

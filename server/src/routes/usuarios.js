@@ -1,11 +1,11 @@
-import pool from "./config/db.js";
+import pool from "../config/db.js";
 import bcrypt from 'bcrypt'
 import { Router } from "express";
 
 const routes = Router();
 
     //Mostra usuários cadastrados
-application.get("/usuarios", async (req, res) => {
+routes.get("/", async (req, res) => {
   try {
     const [users] = await pool.execute(
       "SELECT id, username, email FROM users"
@@ -18,7 +18,7 @@ application.get("/usuarios", async (req, res) => {
 });
 
     //Envia os dados do usuário para salvar no db.
-application.post("/usuarios", async (req, res) => {
+routes.post("/", async (req, res) => {
   const body = req.body; //O body não pode ser um array e sim JSON
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({ error: "Envie os dados do usuário em JSON." });
@@ -57,13 +57,13 @@ application.post("/usuarios", async (req, res) => {
       [usernameNormalized, emailNormalizado, bioNormalizada, senhaHash]
     );
 
-    return res.status(201).json({
+    return res.status(201).json({ //Status de retorno positivo
       id: result.insertId,
       username: usernameNormalized,
       email: emailNormalizado,
       bio: bioNormalizada
     });
-  } catch (e) {
+  } catch (e) { //Tratando erro de duplicidade.
     if (e.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ error: "Este nome de usuário ou email já está cadastrado." });
     }

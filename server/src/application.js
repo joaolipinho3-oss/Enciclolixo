@@ -1,0 +1,18 @@
+import cors from 'cors'
+import express from 'express'
+import userRoutes from './routes/usuarios.js';
+import mediaRoutes from './routes/medias.js';
+
+/* Importei o modulo express e o módulo cors e 
+criamos uma aplicação express que escuta na porta 3000.
+O cors é usado para permitir que o front-end
+acesse a api sem problemas de CORS.*/
+
+const application = express();
+application.use(cors());
+application.use(express.json());
+
+application.use("/usuarios", userRoutes);
+application.use("/medias", mediaRoutes);
+
+export default application;

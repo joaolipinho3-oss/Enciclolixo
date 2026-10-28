@@ -322,6 +322,7 @@ const sendFormButton = document.getElementById("sendProfileEmailForm")
           body: JSON.stringify({
             usuario: formularioNormalizado.get("usuario"),
             email: formularioNormalizado.get("email"),
+            bio: formularioNormalizado.get("bio"),
             senha: formularioNormalizado.get("senha"),
           })
         })

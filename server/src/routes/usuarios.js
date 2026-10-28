@@ -4,6 +4,8 @@ import { Router } from "express";
 
 const routes = Router();
 
+//Rotas METHOD : GET
+
     //Mostra usuários cadastrados
 routes.get("/", async (req, res) => {
   try {
@@ -17,13 +19,33 @@ routes.get("/", async (req, res) => {
   }
 });
 
+        //Procura e seleciona um usuário por id;
+    routes.get("/:id", async (req, res) => {
+  try {
+        const [users] = await pool.execute(
+          "SELECT id, username, email, bio FROM users WHERE id = ?",
+          [req.params.id]
+        );
+
+        if (users.length === 0) {
+          return res.status(404).json({ error: "Usuário não encontrado." });
+        }
+
+        return res.json(users[0]);
+      } catch (error) {
+        console.error("Houve um erro ao buscar usuário: ", error)
+        return res.status(500).json({ error: "Não foi possível consultar o usuário." });
+      }
+    });
+
+//Rotas METHOD : POST
+
     //Envia os dados do usuário para salvar no db.
 routes.post("/", async (req, res) => {
   const body = req.body; //O body não pode ser um array e sim JSON
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({ error: "Envie os dados do usuário em JSON." });
   }
-
             //Normalizando dados e verificando dados faltantes
   const username = body.username ?? body.userName ?? body.usuario ?? body.name ?? body.nome;
   const email = body.email;
@@ -56,7 +78,6 @@ routes.post("/", async (req, res) => {
       "INSERT INTO users (username, email, bio, senha_hash) VALUES (?, ?, ?, ?)",
       [usernameNormalized, emailNormalizado, bioNormalizada, senhaHash]
     );
-
     return res.status(201).json({ //Status de retorno positivo
       id: result.insertId,
       username: usernameNormalized,
@@ -73,4 +94,13 @@ routes.post("/", async (req, res) => {
   }
 });
 
+    //Envia dados para o login(ainda em desenvolvimento)
+routes.post("/", async (req, res) => {
+  const body = req.body
+
+  const email = body.email;
+  const password = body.password ?? body.senha;
+})
+
+//Rota METHOD : DELETE
 export default routes; //Exporta as rotas criadas.

@@ -16,8 +16,8 @@ routes.get("/", autenticacaoRequisicao, async (req, res) => {
                 post.created_at
             `
         )
-
         return res.json(postList)
+        
     } catch (e) {
         console.error("Erro ao listar posts:", error);
 

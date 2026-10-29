@@ -1,5 +1,3 @@
-﻿import { json } from "express";
-
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
@@ -37,10 +35,44 @@ document.addEventListener("click", (event) => {
 // Script para o botão de login (posts.html, index.html)
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
+const loginForm = document.querySelector(".loginForm");
+const logoutButton = document.getElementById("logoutButton");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const authStorageKey = "enciclolixoUser";
+
+function updateAuthUI(user) {
+  if (profileName) {
+    profileName.textContent = user?.username || "Convidado";
+  }
+  if (profileEmail) {
+    profileEmail.textContent = user?.email || "Faça login para ver seu perfil.";
+  }
+  if (loginButton) {
+    loginButton.style.display = user ? "none" : "";
+  }
+  if (logoutButton) {
+    logoutButton.style.display = user ? "" : "none";
+  }
+}
+
+let loggedUser = null;
+const storedUser = localStorage.getItem(authStorageKey);
+if (storedUser) {
+  try {
+    loggedUser = JSON.parse(storedUser);
+  } catch (error) {
+    localStorage.removeItem(authStorageKey);
+    console.error("Não foi possível restaurar o login salvo:", error);
+  }
+}
+updateAuthUI(loggedUser);
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
-    loginModal.showModal();
+    if (!loginModal.open) {
+      loginModal.showModal();
+    }
     loginModal.classList.add("Modalactive");
     console.log("Botão de login clicado");
     document.addEventListener("click", (event) => {
@@ -60,6 +92,44 @@ if (closeLoginForm && loginModal) {
     console.log("Botão de fechar login clicado");
   });
 }
+
+if (loginForm) {
+  loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const userLogin = new FormData(loginForm);
+   try {
+  const dados = await fetch("http://localhost:3000/usuarios/login", {
+        method : "POST",
+        headers: {"Content-Type":"application/json"},
+        body : JSON.stringify({
+          email: userLogin.get("email"),
+          senha: userLogin.get("senha")
+        }),
+    });
+    const resposta = await dados.json();
+    if (!dados.ok){
+      throw new Error("Não foi possível realizar o login, " + resposta.error)
+    }
+    loggedUser = resposta;
+    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
+    updateAuthUI(loggedUser);
+    loginForm.reset();
+    loginModal.close();
+    loginModal.classList.remove("Modalactive");
+} catch(error) {
+      console.error("Usuário não encontrado! ", error)
+}
+  });
+}
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", () => {
+    localStorage.removeItem(authStorageKey);
+    loggedUser = null;
+    updateAuthUI(null);
+  });
+}
+
 // Criar post (posts.html)
 const createButtons = document.querySelectorAll(".createPostButton, .create-post");
 const createPostModal = document.getElementById("createPostModal");
@@ -213,10 +283,6 @@ document.addEventListener("click", (event) => {
   }
 });
 
-closeLoginForm.addEventListener("click", () => {
-  loginModal.classList.remove("Modalactive");
-  console.log("Botão de fechar login clicado");
-});
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
 document.addEventListener("submit", (event) => {
   const commentForm = event.target.closest(".comment-form");
@@ -287,31 +353,35 @@ function openCard(card) {
 // Script para editar BIO do perfil (profile.html)
 const editStatusButton = document.getElementById("editStatusButton");
 const bioText = document.querySelector(".bio");
-const bioInput = document.getElementById("editStatusButton");
 
-editStatusButton.addEventListener("click", () => {
-  bioText.contentEditable = "true";
-  bioText.focus();
-  document.execCommand("selectAll", false);
-});
+if (editStatusButton && bioText) {
+  editStatusButton.addEventListener("click", () => {
+    bioText.contentEditable = "true";
+    bioText.focus();
+    document.execCommand("selectAll", false);
+  });
 
-bioText.addEventListener("blur", () => {
-  const novaBio = bioText.textContent.trim();
-  if (novaBio === "") {
-    bioText.textContent = "Descreva você em uma frase";
-  } else {
-    bioText.textContent = novaBio;
-  }
-  bioText.contentEditable = "false";
-});
+  bioText.addEventListener("blur", () => {
+    const novaBio = bioText.textContent.trim();
+    if (novaBio === "") {
+      bioText.textContent = "Descreva você em uma frase";
+    } else {
+      bioText.textContent = novaBio;
+    }
+    bioText.contentEditable = "false";
+  });
+}
 
 // Api fetch para buscar usuários (profile.html)
-const formulario = document.querySelector("form")
-const sendFormButton = document.getElementById("sendProfileEmailForm")
+const formulario = document.getElementById("registerForm");
+const registerMessage = document.getElementById("registerMessage");
 
-  formulario?.addEventListener("submit", async (event) =>{
+formulario?.addEventListener("submit", async (event) =>{
       event.preventDefault();
-      const formularioNormalizado = new FormData(formulario)
+      const formularioNormalizado = new FormData(formulario);
+      if (registerMessage) {
+        registerMessage.textContent = "Enviando cadastro...";
+      }
       
       try {
         const dados = await fetch("http://localhost:3000/usuarios", {
@@ -325,13 +395,20 @@ const sendFormButton = document.getElementById("sendProfileEmailForm")
             bio: formularioNormalizado.get("bio"),
             senha: formularioNormalizado.get("senha"),
           })
-        })
+        });
         const resposta = await dados.json();
         if (!dados.ok) {
-          throw new Error("Não foi possível realizar o cadastro, ", resposta.error);
+          throw new Error(resposta.error || "Não foi possível realizar o cadastro.");
+        }
+        if (registerMessage) {
+          registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
         }
         console.log("Cadastro realizado: ", resposta);
       } catch (e) {
-        console.error("Erro no cadastro de usuário: ", e)
+        if (registerMessage) {
+          registerMessage.textContent =
+            e instanceof Error ? e.message : "Não foi possível realizar o cadastro.";
+        }
+        console.error("Erro no cadastro de usuário:", e);
       }
-  })
+  });

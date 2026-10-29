@@ -94,13 +94,78 @@ routes.post("/", async (req, res) => {
   }
 });
 
-    //Envia dados para o login(ainda em desenvolvimento)
-routes.post("/", async (req, res) => {
-  const body = req.body
+    // Realiza o login do usuário.
+routes.post("/login", async (req, res) => {
+  const body = req.body;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return res.status(400).json({
+      error: "Aceitamos apenas envio em JSON."
+    });
+  }
 
   const email = body.email;
-  const password = body.password ?? body.senha;
+  const senha = body.senha ?? body.password;
+
+  if (typeof email !== "string" || !email.trim()) {
+    return res.status(400).json({
+      error: "Preencha com o seu email!"
+    });
+  }
+  if (!senha || typeof senha !== "string") {
+    return res.status(400).json({
+      error: "Preencha com a sua senha"
+    });
+  }
+
+  try {
+    const emailNormalizado = email.trim().toLowerCase();
+    const [users] = await pool.execute(
+      "SELECT id, username, email, bio, senha_hash FROM users WHERE email = ? LIMIT 1",
+      [emailNormalizado]
+    );
+
+    if (users.length === 0 || !(await bcrypt.compare(senha, users[0].senha_hash))) {
+      return res.status(401).json({
+         error: "Email ou senha inválidos." 
+        });
+    }
+    const user = users[0];
+    return res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      bio: user.bio
+    });
+  } catch (error) {
+    console.error("Erro ao realizar login:", error);
+    return res.status(500).json({
+       error: "Não foi possível realizar o login." 
+      });
+  }
 })
 
-//Rota METHOD : DELETE
+// Exclui um usuário pelo id.
+routes.delete("/:id", async (req, res) => {
+  const userId = Number(req.params.id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({ error: "ID de usuário inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM users WHERE id = ?",
+      [userId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Usuário não encontrado." });
+    }
+
+    return res.json({ message: "Usuário excluído com sucesso." });
+  } catch (error) {
+    console.error("Erro ao excluir usuário:", error);
+    return res.status(500).json({ error: "Não foi possível excluir o usuário." });
+  }
+});
 export default routes; //Exporta as rotas criadas.

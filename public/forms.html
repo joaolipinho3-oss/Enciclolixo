@@ -30,7 +30,7 @@ O cadastro é simples, mas a aprovação não é automática. Analisamos cada pe
     </nav>
     </section>
     </header>
-    <form action="" method="POST" class="form" >
+    <form action="" method="POST" class="form" id="registerForm">
       
       <label for="usuario">Nome de usuário:</label>
       <input type="text" class="formData" name="usuario" placeholder="Digite seu nome aqui"/>
@@ -46,6 +46,7 @@ O cadastro é simples, mas a aprovação não é automática. Analisamos cada pe
       
   <button type="submit" id="sendProfileEmailForm" class="sendForm">Enviar meus dados</button>
   <button type="button" id="logoutButton" class="sendForm" style="display:none;">Sair</button>
+  <p id="registerMessage" role="status" aria-live="polite"></p>
     </form>
     <script src="script.js" defer></script>
   </body>

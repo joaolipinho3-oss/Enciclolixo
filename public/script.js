@@ -36,6 +36,37 @@ document.addEventListener("click", (event) => {
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
 const loginForm = document.querySelector(".loginForm");
+const logoutButton = document.getElementById("logoutButton");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const authStorageKey = "enciclolixoUser";
+
+function updateAuthUI(user) {
+  if (profileName) {
+    profileName.textContent = user?.username || "Convidado";
+  }
+  if (profileEmail) {
+    profileEmail.textContent = user?.email || "Faça login para ver seu perfil.";
+  }
+  if (loginButton) {
+    loginButton.style.display = user ? "none" : "";
+  }
+  if (logoutButton) {
+    logoutButton.style.display = user ? "" : "none";
+  }
+}
+
+let loggedUser = null;
+const storedUser = localStorage.getItem(authStorageKey);
+if (storedUser) {
+  try {
+    loggedUser = JSON.parse(storedUser);
+  } catch (error) {
+    localStorage.removeItem(authStorageKey);
+    console.error("Não foi possível restaurar o login salvo:", error);
+  }
+}
+updateAuthUI(loggedUser);
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
@@ -79,9 +110,23 @@ if (loginForm) {
     if (!dados.ok){
       throw new Error("Não foi possível realizar o login, " + resposta.error)
     }
+    loggedUser = resposta;
+    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
+    updateAuthUI(loggedUser);
+    loginForm.reset();
+    loginModal.close();
+    loginModal.classList.remove("Modalactive");
 } catch(error) {
       console.error("Usuário não encontrado! ", error)
 }
+  });
+}
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", () => {
+    localStorage.removeItem(authStorageKey);
+    loggedUser = null;
+    updateAuthUI(null);
   });
 }
 
@@ -328,11 +373,15 @@ if (editStatusButton && bioText) {
 }
 
 // Api fetch para buscar usuários (profile.html)
-const formulario = document.querySelector("form.form");
+const formulario = document.getElementById("registerForm");
+const registerMessage = document.getElementById("registerMessage");
 
 formulario?.addEventListener("submit", async (event) =>{
       event.preventDefault();
-      const formularioNormalizado = new FormData(formulario)
+      const formularioNormalizado = new FormData(formulario);
+      if (registerMessage) {
+        registerMessage.textContent = "Enviando cadastro...";
+      }
       
       try {
         const dados = await fetch("http://localhost:3000/usuarios", {
@@ -346,13 +395,20 @@ formulario?.addEventListener("submit", async (event) =>{
             bio: formularioNormalizado.get("bio"),
             senha: formularioNormalizado.get("senha"),
           })
-        })
+        });
         const resposta = await dados.json();
         if (!dados.ok) {
-          throw new Error("Não foi possível realizar o cadastro, ", resposta.error);
+          throw new Error(resposta.error || "Não foi possível realizar o cadastro.");
+        }
+        if (registerMessage) {
+          registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
         }
         console.log("Cadastro realizado: ", resposta);
       } catch (e) {
-        console.error("Erro no cadastro de usuário: ", e)
+        if (registerMessage) {
+          registerMessage.textContent =
+            e instanceof Error ? e.message : "Não foi possível realizar o cadastro.";
+        }
+        console.error("Erro no cadastro de usuário:", e);
       }
-  })
+  });

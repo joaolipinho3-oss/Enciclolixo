@@ -97,14 +97,16 @@ routes.post("/", async (req, res) => {
     // Realiza o login do usuário.
 routes.post("/login", async (req, res) => {
   const body = req.body;
-  const email = body.email;
-  const senha = body.senha;
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({
       error: "Aceitamos apenas envio em JSON."
     });
   }
-  if (!email.trim() || typeof email !== "string") {
+
+  const email = body.email;
+  const senha = body.senha ?? body.password;
+
+  if (typeof email !== "string" || !email.trim()) {
     return res.status(400).json({
       error: "Preencha com o seu email!"
     });
@@ -122,7 +124,7 @@ routes.post("/login", async (req, res) => {
       [emailNormalizado]
     );
 
-    if (users.length === 0 || !(await bcrypt.compare(password, users[0].senha_hash))) {
+    if (users.length === 0 || !(await bcrypt.compare(senha, users[0].senha_hash))) {
       return res.status(401).json({
          error: "Email ou senha inválidos." 
         });
@@ -134,7 +136,7 @@ routes.post("/login", async (req, res) => {
       email: user.email,
       bio: user.bio
     });
-  } catch (e) {
+  } catch (error) {
     console.error("Erro ao realizar login:", error);
     return res.status(500).json({
        error: "Não foi possível realizar o login." 

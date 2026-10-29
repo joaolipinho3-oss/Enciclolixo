@@ -39,6 +39,9 @@ const loginForm = document.querySelector(".loginForm");
 const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const profileEmail = document.getElementById("profileEmail");
+const profilePhoto = document.querySelector(".profilePhoto");
+const profileUserName = document.querySelector(".userName");
+const profileBio = document.querySelector(".bio");
 const authStorageKey = "enciclolixoUser";
 
 function updateAuthUI(user) {
@@ -47,6 +50,15 @@ function updateAuthUI(user) {
   }
   if (profileEmail) {
     profileEmail.textContent = user?.email || "Faça login para ver seu perfil.";
+  }
+  if (profilePhoto && user?.profile_photo) {
+    profilePhoto.src = user.profile_photo;
+  }
+  if (profileUserName && user?.username) {
+    profileUserName.textContent = user.username;
+  }
+  if (profileBio && user?.bio) {
+    profileBio.textContent = user.bio;
   }
   if (loginButton) {
     loginButton.style.display = user ? "none" : "";

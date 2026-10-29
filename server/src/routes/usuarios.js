@@ -1,8 +1,29 @@
 import pool from "../config/db.js";
 import bcrypt from 'bcrypt'
 import { Router } from "express";
+import multer from "multer";
+import path from "node:path";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
 
 const routes = Router();
+const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));
+fs.mkdirSync(photosDirectory, { recursive: true });
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: photosDirectory,
+    filename: (_req, file, callback) => {
+      callback(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`);
+    }
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, callback) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    callback(null, allowedTypes.includes(file.mimetype));
+  }
+});
 
 //Rotas METHOD : GET
 
@@ -10,7 +31,7 @@ const routes = Router();
 routes.get("/", async (req, res) => {
   try {
     const [users] = await pool.execute(
-      "SELECT id, username, email FROM users"
+      "SELECT id, username, email, profile_photo FROM users"
     );
     return res.json(users);
   } catch (error) {
@@ -23,7 +44,7 @@ routes.get("/", async (req, res) => {
     routes.get("/:id", async (req, res) => {
   try {
         const [users] = await pool.execute(
-          "SELECT id, username, email, bio FROM users WHERE id = ?",
+          "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ?",
           [req.params.id]
         );
 
@@ -82,7 +103,8 @@ routes.post("/", async (req, res) => {
       id: result.insertId,
       username: usernameNormalized,
       email: emailNormalizado,
-      bio: bioNormalizada
+      bio: bioNormalizada,
+      profile_photo: null
     });
   } catch (e) { //Tratando erro de duplicidade.
     if (e.code === "ER_DUP_ENTRY") {
@@ -120,7 +142,7 @@ routes.post("/login", async (req, res) => {
   try {
     const emailNormalizado = email.trim().toLowerCase();
     const [users] = await pool.execute(
-      "SELECT id, username, email, bio, senha_hash FROM users WHERE email = ? LIMIT 1",
+      "SELECT id, username, email, bio, profile_photo, senha_hash FROM users WHERE email = ? LIMIT 1",
       [emailNormalizado]
     );
 
@@ -134,7 +156,8 @@ routes.post("/login", async (req, res) => {
       id: user.id,
       username: user.username,
       email: user.email,
-      bio: user.bio
+      bio: user.bio,
+      profile_photo: user.profile_photo
     });
   } catch (error) {
     console.error("Erro ao realizar login:", error);
@@ -142,7 +165,54 @@ routes.post("/login", async (req, res) => {
        error: "Não foi possível realizar o login." 
       });
   }
-})
+});
+
+routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
+  const userId = Number(req.params.id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({ error: "ID de usuário inválido." });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({ error: "Envie uma imagem JPG, PNG ou WebP." });
+  }
+
+  const photoPath = `/Photos/${req.file.filename}`;
+
+  try {
+    const [users] = await pool.execute(
+      "SELECT profile_photo FROM users WHERE id = ?",
+      [userId]
+    );
+
+    if (users.length === 0) {
+      fs.unlinkSync(req.file.path);
+      return res.status(404).json({ error: "Usuário não encontrado." });
+    }
+
+    await pool.execute(
+      "UPDATE users SET profile_photo = ? WHERE id = ?",
+      [photoPath, userId]
+    );
+
+    const previousPhoto = users[0].profile_photo;
+    if (previousPhoto) {
+      const previousFile = path.join(photosDirectory, path.basename(previousPhoto));
+      if (fs.existsSync(previousFile)) {
+        fs.unlinkSync(previousFile);
+      }
+    }
+
+    return res.json({ profile_photo: photoPath });
+  } catch (error) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlinkSync(req.file.path);
+    }
+    console.error("Erro ao atualizar foto do usuário:", error);
+    return res.status(500).json({ error: "Não foi possível atualizar a foto." });
+  }
+});
 
 // Exclui um usuário pelo id.
 routes.delete("/:id", async (req, res) => {
@@ -153,13 +223,26 @@ routes.delete("/:id", async (req, res) => {
   }
 
   try {
-    const [result] = await pool.execute(
+    const [users] = await pool.execute(
+      "SELECT profile_photo FROM users WHERE id = ?",
+      [userId]
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({ error: "Usuário não encontrado." });
+    }
+
+    await pool.execute(
       "DELETE FROM users WHERE id = ?",
       [userId]
     );
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Usuário não encontrado." });
+    const profilePhoto = users[0].profile_photo;
+    if (profilePhoto) {
+      const photoFile = path.join(photosDirectory, path.basename(profilePhoto));
+      if (fs.existsSync(photoFile)) {
+        fs.unlinkSync(photoFile);
+      }
     }
 
     return res.json({ message: "Usuário excluído com sucesso." });

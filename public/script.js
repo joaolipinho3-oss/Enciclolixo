@@ -37,6 +37,7 @@ document.addEventListener("click", (event) => {
 // Script para o botão de login (posts.html, index.html)
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
+const loginForm = document.querySelectorAll("loginForm");
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
@@ -60,6 +61,28 @@ if (closeLoginForm && loginModal) {
     console.log("Botão de fechar login clicado");
   });
 }
+
+loginForm.addEventListener("submit", async () => {
+  loginForm.preventDefault();
+  const userLogin = new FormData(loginForm) 
+   try {
+  const dados = await fetch("http://localhost:3000/usuarios/login", {
+        method : "POST",
+        headers: {"Content-Type":"application/json"},
+        body : JSON.stringify({
+          email: userLogin.get("email"),
+          senha: userLogin.get("senha")
+        }),
+    });
+    const resposta = await dados.json();
+    if (!dados.ok){
+      throw new Error("Não foi possível realizar o login, " + resposta.error)
+    }
+} catch(error) {
+      console.error("Usuário não encontrado! ", error)
+}
+  });
+
 // Criar post (posts.html)
 const createButtons = document.querySelectorAll(".createPostButton, .create-post");
 const createPostModal = document.getElementById("createPostModal");

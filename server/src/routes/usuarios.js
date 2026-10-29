@@ -100,6 +100,13 @@ routes.post("/", async (req, res) => {
 
   const email = body.email;
   const password = body.password ?? body.senha;
+  try {
+    const logonTrue = await pool.query("SELECT username, bio WHERE username AND bio = ? ?",
+      [email, password]
+    )
+  } catch(e){
+    
+  }
 })
 
 //Rota METHOD : DELETE

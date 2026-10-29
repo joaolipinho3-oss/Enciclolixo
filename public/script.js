@@ -1,5 +1,3 @@
-﻿import { json } from "express";
-
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
@@ -310,29 +308,29 @@ function openCard(card) {
 // Script para editar BIO do perfil (profile.html)
 const editStatusButton = document.getElementById("editStatusButton");
 const bioText = document.querySelector(".bio");
-const bioInput = document.getElementById("editStatusButton");
 
-editStatusButton.addEventListener("click", () => {
-  bioText.contentEditable = "true";
-  bioText.focus();
-  document.execCommand("selectAll", false);
-});
+if (editStatusButton && bioText) {
+  editStatusButton.addEventListener("click", () => {
+    bioText.contentEditable = "true";
+    bioText.focus();
+    document.execCommand("selectAll", false);
+  });
 
-bioText.addEventListener("blur", () => {
-  const novaBio = bioText.textContent.trim();
-  if (novaBio === "") {
-    bioText.textContent = "Descreva você em uma frase";
-  } else {
-    bioText.textContent = novaBio;
-  }
-  bioText.contentEditable = "false";
-});
+  bioText.addEventListener("blur", () => {
+    const novaBio = bioText.textContent.trim();
+    if (novaBio === "") {
+      bioText.textContent = "Descreva você em uma frase";
+    } else {
+      bioText.textContent = novaBio;
+    }
+    bioText.contentEditable = "false";
+  });
+}
 
 // Api fetch para buscar usuários (profile.html)
-const formulario = document.querySelector("form")
-const sendFormButton = document.getElementById("sendProfileEmailForm")
+const formulario = document.querySelector("form.form");
 
-  formulario?.addEventListener("submit", async (event) =>{
+formulario?.addEventListener("submit", async (event) =>{
       event.preventDefault();
       const formularioNormalizado = new FormData(formulario)
       

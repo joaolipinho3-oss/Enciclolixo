@@ -1033,6 +1033,17 @@ textarea {
   text-align: center;
 }
 
+.settings-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.settings-navigation a {
+  text-decoration: none;
+}
+
 .settings-container .notice {
   width: 100%;
   padding: 14px 16px;

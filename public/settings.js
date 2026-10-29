@@ -11,6 +11,18 @@ const savePhotoButton = document.getElementById("save-photo");
 const profilePreview = document.getElementById("profile-preview");
 const photoMessage = document.getElementById("photo-message");
 
+let loggedUser = null;
+try {
+	loggedUser = JSON.parse(localStorage.getItem(authStorageKey));
+} catch {
+	localStorage.removeItem(authStorageKey);
+}
+
+if (!loggedUser?.id) {
+	window.alert("Você precisa estar logado para acessar as configurações.");
+	window.location.href = "index.html";
+}
+
 function showSettingsMessage(message, isError = false) {
 	if (!settingsMessage) {
 		return;
@@ -27,15 +39,8 @@ function showPhotoMessage(message, isError = false) {
 	photoMessage.style.color = isError ? "#b00020" : "inherit";
 }
 
-let loggedUser;
-try {
-	loggedUser = JSON.parse(localStorage.getItem(authStorageKey));
-} catch {
-	localStorage.removeItem(authStorageKey);
-}
-
 if (loggedUser?.profile_photo && profilePreview) {
-	profilePreview.src = loggedUser.profile_photo;
+profilePreview.src = loggedUser.profile_photo;
 }
 
 photoInput?.addEventListener("change", () => {

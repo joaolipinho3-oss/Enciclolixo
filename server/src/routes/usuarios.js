@@ -25,9 +25,8 @@ const upload = multer({
   }
 });
 
-//Rotas METHOD : GET
-
-    //Mostra usuários cadastrados
+// GET /usuarios
+// Lista os usuários cadastrados sem enviar as senhas.
 routes.get("/", async (req, res) => {
   try {
     const [users] = await pool.execute(
@@ -40,8 +39,9 @@ routes.get("/", async (req, res) => {
   }
 });
 
-        //Procura e seleciona um usuário por id;
-    routes.get("/:id", async (req, res) => {
+// GET /usuarios/:id
+// Busca os dados públicos de um usuário pelo ID informado na URL.
+routes.get("/:id", async (req, res) => {
   try {
         const [users] = await pool.execute(
           "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ?",
@@ -57,17 +57,16 @@ routes.get("/", async (req, res) => {
         console.error("Houve um erro ao buscar usuário: ", error)
         return res.status(500).json({ error: "Não foi possível consultar o usuário." });
       }
-    });
+});
 
-//Rotas METHOD : POST
-
-    //Envia os dados do usuário para salvar no db.
+// POST /usuarios
+// Cadastra um novo usuário e salva a senha usando um hash do bcrypt.
 routes.post("/", async (req, res) => {
-  const body = req.body; //O body não pode ser um array e sim JSON
+  const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return res.status(400).json({ error: "Envie os dados do usuário em JSON." });
   }
-            //Normalizando dados e verificando dados faltantes
+  // Aceita os nomes usados pelo formulário e normaliza os dados antes de salvar.
   const username = body.username ?? body.userName ?? body.usuario ?? body.name ?? body.nome;
   const email = body.email;
   const password = body.password ?? body.senha;
@@ -90,7 +89,7 @@ routes.post("/", async (req, res) => {
     return res.status(400).json({ error: "A bio deve ter até 1000 caracteres." });
   }
 
-  try { //Gerando hash de senha com bcrypt
+  try {
     const senhaHash = await bcrypt.hash(password, 12);
     const usernameNormalized = username.trim();
     const emailNormalizado = email.trim().toLowerCase();
@@ -99,14 +98,14 @@ routes.post("/", async (req, res) => {
       "INSERT INTO users (username, email, bio, senha_hash) VALUES (?, ?, ?, ?)",
       [usernameNormalized, emailNormalizado, bioNormalizada, senhaHash]
     );
-    return res.status(201).json({ //Status de retorno positivo
+    return res.status(201).json({
       id: result.insertId,
       username: usernameNormalized,
       email: emailNormalizado,
       bio: bioNormalizada,
       profile_photo: null
     });
-  } catch (e) { //Tratando erro de duplicidade.
+  } catch (e) {
     if (e.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ error: "Este nome de usuário ou email já está cadastrado." });
     }
@@ -116,7 +115,8 @@ routes.post("/", async (req, res) => {
   }
 });
 
-    // Realiza o login do usuário.
+// POST /usuarios/login
+// Confere email e senha e retorna apenas os dados públicos do usuário.
 routes.post("/login", async (req, res) => {
   const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -167,6 +167,8 @@ routes.post("/login", async (req, res) => {
   }
 });
 
+// PUT /usuarios/:id/photo
+// Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
 routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
   const userId = Number(req.params.id);
 
@@ -214,7 +216,8 @@ routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
   }
 });
 
-// Exclui um usuário pelo id.
+// DELETE /usuarios/:id
+// Exclui o usuário e remove também a foto de perfil salva no servidor.
 routes.delete("/:id", async (req, res) => {
   const userId = Number(req.params.id);
 
@@ -251,4 +254,5 @@ routes.delete("/:id", async (req, res) => {
     return res.status(500).json({ error: "Não foi possível excluir o usuário." });
   }
 });
-export default routes; //Exporta as rotas criadas.
+
+export default routes;

@@ -550,6 +550,16 @@ textarea {
 .sendForm:hover {
   transform: scale(1.05);
 }
+body.is-authenticated #loginButton:hover,
+body.is-authenticated #logoutButton:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  transition: none;
+}
+
+body.is-authenticated #logoutButton {
+  cursor: pointer;
+}
 .formData:hover {
   transform: translate(y -5px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
@@ -1031,6 +1041,17 @@ textarea {
   color: #e2e8f0;
   line-height: 1.5;
   text-align: center;
+}
+
+.settings-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.settings-navigation a {
+  text-decoration: none;
 }
 
 .settings-container .notice {

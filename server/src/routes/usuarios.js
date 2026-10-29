@@ -144,5 +144,28 @@ routes.post("/login", async (req, res) => {
   }
 })
 
-//Rota METHOD : DELETE (Falta implementar)
+// Exclui um usuário pelo id.
+routes.delete("/:id", async (req, res) => {
+  const userId = Number(req.params.id);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({ error: "ID de usuário inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM users WHERE id = ?",
+      [userId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Usuário não encontrado." });
+    }
+
+    return res.json({ message: "Usuário excluído com sucesso." });
+  } catch (error) {
+    console.error("Erro ao excluir usuário:", error);
+    return res.status(500).json({ error: "Não foi possível excluir o usuário." });
+  }
+});
 export default routes; //Exporta as rotas criadas.

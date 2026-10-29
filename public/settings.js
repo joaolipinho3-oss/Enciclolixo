@@ -3,9 +3,9 @@
 const authStorageKey = "enciclolixoUser";
 const apiBaseUrl = "http://localhost:3000";
 
-const deleteAccountButton = document.getElementById("deleteAccountButton");
+const deleteAccountButton = document.getElementById("delete-account");
 const deleteAccountForm = document.getElementById("deleteAccountForm");
-const settingsMessage = document.getElementById("settingsMessage");
+const settingsMessage = document.getElementById("delete-message");
 
 function showSettingsMessage(message, isError = false) {
 	if (!settingsMessage) {
@@ -63,7 +63,10 @@ async function deleteAccount() {
 		showSettingsMessage("Conta excluída com sucesso.");
 		window.location.href = "index.html";
 	} catch (error) {
-		showSettingsMessage(error.message || "Erro de conexão com a API.", true);
+		showSettingsMessage(
+			error instanceof Error ? error.message : "Erro de conexão com a API.",
+			true,
+		);
 		if (trigger) {
 			trigger.disabled = false;
 		}

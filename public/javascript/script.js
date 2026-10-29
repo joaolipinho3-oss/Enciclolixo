@@ -374,13 +374,48 @@ if (editStatusButton && bioText) {
     document.execCommand("selectAll", false);
   });
 
-  bioText.addEventListener("blur", () => {
-    const novaBio = bioText.textContent.trim();
-    if (novaBio === "") {
-      bioText.textContent = "Descreva você em uma frase";
-    } else {
-      bioText.textContent = novaBio;
+  bioText.addEventListener("keydown", async (event) => {
+    if (event.key !== "Enter") {
+      return;
     }
+    envent.preventDefault();
+
+    const usuario = JSON.parse(localStorage.getItem("enciclolixoUser"));
+
+    if (!user?.id) {
+      console.error("Usuario não logado. ")
+      return;
+    }
+
+    const novaBio = bioText.textContent.trim();
+
+    try {
+      const requisicao = await fetch(`http://localhost:3000/usuarios/${usuario.id}/bio`, {
+        method : "PUT",
+        headers: {
+          "Contet-Type": "application/json"
+        },
+        body: JSON.stringify({
+          bio: novaBio
+        })
+      })
+      if(!requisicao.ok){
+        throw new Error("Não foi possível atualizar a bio: ", requisicao.error);
+        
+      }
+      const resposta = await requisicao.json();
+
+      usuario.bio = resposta.bio
+      localStorage.setItem("enciclolixoUser", JSON.stringify(usuario))
+
+      bioText.textContent = resposta.bio
+      bioText.contentEditable = "false"
+    } catch (error) {
+      console.error("Erro ao atualizar a bio: ", error);
+    }
+  });
+  
+    bioText.addEventListener("blur", () => {
     bioText.contentEditable = "false";
   });
 }

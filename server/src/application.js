@@ -14,6 +14,7 @@ const application = express();
 application.use(cors());
 application.use(express.json());
 
+//Rotas usadas pela aplicação
 application.use("/usuarios", userRoutes);
 application.use("/auth", authRoutes);
 application.use("/medias", mediaRoutes);

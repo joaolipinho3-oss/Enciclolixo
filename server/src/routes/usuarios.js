@@ -115,57 +115,6 @@ routes.post("/", async (req, res) => {
   }
 });
 
-// POST /usuarios/login
-// Confere email e senha e retorna apenas os dados públicos do usuário.
-routes.post("/login", async (req, res) => {
-  const body = req.body;
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return res.status(400).json({
-      e: "Aceitamos apenas envio em JSON."
-    });
-  }
-
-  const email = body.email;
-  const senha = body.senha ?? body.password;
-
-  if (typeof email !== "string" || !email.trim()) {
-    return res.status(400).json({
-      e: "Preencha com o seu email!"
-    });
-  }
-  if (!senha || typeof senha !== "string") {
-    return res.status(400).json({
-      e: "Preencha com a sua senha"
-    });
-  }
-
-  try {
-    const emailNormalizado = email.trim().toLowerCase();
-    const [users] = await pool.execute(
-      "SELECT id, username, email, bio, profile_photo, senha_hash FROM users WHERE email = ? LIMIT 1",
-      [emailNormalizado]
-    );
-
-    if (users.length === 0 || !(await bcrypt.compare(senha, users[0].senha_hash))) {
-      return res.status(401).json({
-         e: "Email ou senha inválidos." 
-        });
-    }
-    const user = users[0];
-    return res.json({
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      bio: user.bio,
-      profile_photo: user.profile_photo
-    });
-  } catch (e) {
-    console.error("Erro ao realizar login:", e);
-    return res.status(500).json({
-       e: "Não foi possível realizar o login." 
-      });
-  }
-});
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.

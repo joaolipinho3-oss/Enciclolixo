@@ -1,6 +1,7 @@
-import cors from 'cors'
-import express from 'express'
+import cors from 'cors';
+import express from 'express';
 import { fileURLToPath } from 'node:url';
+import authRoutes from './routes/auth.js';
 import userRoutes from './routes/usuarios.js';
 import mediaRoutes from './routes/medias.js';
 
@@ -14,6 +15,7 @@ application.use(cors());
 application.use(express.json());
 
 application.use("/usuarios", userRoutes);
+application.use("/auth", authRoutes);
 application.use("/medias", mediaRoutes);
 application.use(express.static(fileURLToPath(new URL('../../public', import.meta.url))));
 

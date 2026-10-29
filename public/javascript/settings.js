@@ -79,12 +79,12 @@ savePhotoButton?.addEventListener("click", async () => {
 	showPhotoMessage("Enviando foto...");
 
 	try {
-		const response = await fetch(
+		const resposta = await fetch(
 			`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
 			{ method: "PUT", body: formData },
 		);
-		const data = await response.json();
-		if (!response.ok) {
+		const data = await resposta.json();
+		if (!resposta.ok) {
 			throw new Error(data.error || "Não foi possível salvar a foto.");
 		}
 
@@ -104,9 +104,11 @@ savePhotoButton?.addEventListener("click", async () => {
 });
 
 async function deleteAccount() {
+	//let não precisa de expressão, pose ser declarado como any e não precisa receber null
 	let user;
+/*Salvar a autênticação no localstorage é apenas provisório, futuramente implementar a utilização de tokens ou cookies na sessão para validar o usuário e manter sua permanência enquanto não faz o logout*/
 
-	try {
+	try { //Salva a autenticação no localStorage
 		user = JSON.parse(localStorage.getItem(authStorageKey));
 	} catch {
 		localStorage.removeItem(authStorageKey);
@@ -121,14 +123,16 @@ async function deleteAccount() {
 		return;
 	}
 
-	const trigger = deleteAccountButton || deleteAccountForm?.querySelector("button[type='submit']");
-	if (trigger) {
-		trigger.disabled = true;
+	const gatilho = deleteAccountButton || deleteAccountForm?.querySelector("button[type='submit']");
+	if (gatilho) {
+		// Desativa o botão para impedir cliques duplicados enquanto a exclusão é processada.
+		gatilho.disabled = true; 
 	}
+	// Informa ao usuário que a solicitação de exclusão da conta está em andamento.
 	showSettingsMessage("Excluindo conta...");
 
 	try {
-		const response = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(user.id)}`, {
+		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(user.id)}`, {
 			method: "DELETE",
 			headers: {
 				Accept: "application/json",
@@ -137,12 +141,12 @@ async function deleteAccount() {
 
 		let data = {};
 		try {
-			data = await response.json();
+			data = await resposta.json();
 		} catch {
 			// A API pode responder sem conteúdo.
 		}
 
-		if (!response.ok) {
+		if (!resposta.ok) {
 			throw new Error(data.error || "Não foi possível excluir a conta.");
 		}
 
@@ -150,7 +154,7 @@ async function deleteAccount() {
 		showSettingsMessage("Conta excluída com sucesso.");
 		window.location.href = "index.html";
 	} catch (error) {
-		showSettingsMessage(
+		showSettingsMessage( //Erro de instância tratado
 			error instanceof Error ? error.message : "Erro de conexão com a API.",
 			true,
 		);

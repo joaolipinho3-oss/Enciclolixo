@@ -1215,3 +1215,24 @@ Proteico morango
 .comment-section .comment p {
   color: #eef2ff !important;
 }
+
+/*Autenticação e login obrigatórios ABRE*/
+.auth-required-message {
+  display: none;
+  min-height: 60vh;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+body.auth-required .posts-container {
+  display: none;
+}
+
+body.auth-required .auth-required-message {
+  display: flex;
+}
+/*Autenticação e login obrigatórios FECHA*/

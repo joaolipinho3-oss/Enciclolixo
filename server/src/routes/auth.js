@@ -98,3 +98,35 @@ routes.get("/me", async (req, res) => {
     }
 
     const [users] = await pool.execute(
+      "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ? LIMIT 1",
+      [payload.sub]
+    );
+
+    if (users.length === 0) {
+      return res.status(401).json({ e: "Usuário não encontrado." });
+    }
+
+    return res.json(getUserData(users[0]));
+  } catch (error) {
+    if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+      return res.status(401).json({ e: "Sessão inválida ou expirada." });
+    }
+
+    console.error("Erro ao consultar sessão:", error);
+    return res.status(500).json({ e: "Não foi possível consultar a sessão." });
+  }
+});
+
+// POST /auth/logout
+routes.post("/logout", (_req, res) => {
+  res.clearCookie(authCookieName, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/"
+  });
+
+  return res.status(204).send();
+});
+
+export default routes;

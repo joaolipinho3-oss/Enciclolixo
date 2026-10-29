@@ -37,11 +37,13 @@ document.addEventListener("click", (event) => {
 // Script para o botão de login (posts.html, index.html)
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
-const loginForm = document.querySelectorAll("loginForm");
+const loginForm = document.querySelector(".loginForm");
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
-    loginModal.showModal();
+    if (!loginModal.open) {
+      loginModal.showModal();
+    }
     loginModal.classList.add("Modalactive");
     console.log("Botão de login clicado");
     document.addEventListener("click", (event) => {
@@ -62,9 +64,10 @@ if (closeLoginForm && loginModal) {
   });
 }
 
-loginForm.addEventListener("submit", async () => {
-  loginForm.preventDefault();
-  const userLogin = new FormData(loginForm) 
+if (loginForm) {
+  loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const userLogin = new FormData(loginForm);
    try {
   const dados = await fetch("http://localhost:3000/usuarios/login", {
         method : "POST",
@@ -82,6 +85,7 @@ loginForm.addEventListener("submit", async () => {
       console.error("Usuário não encontrado! ", error)
 }
   });
+}
 
 // Criar post (posts.html)
 const createButtons = document.querySelectorAll(".createPostButton, .create-post");
@@ -236,10 +240,6 @@ document.addEventListener("click", (event) => {
   }
 });
 
-closeLoginForm.addEventListener("click", () => {
-  loginModal.classList.remove("Modalactive");
-  console.log("Botão de fechar login clicado");
-});
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
 document.addEventListener("submit", (event) => {
   const commentForm = event.target.closest(".comment-form");

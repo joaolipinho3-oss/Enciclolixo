@@ -94,20 +94,53 @@ routes.post("/", async (req, res) => {
   }
 });
 
-    //Envia dados para o login(ainda em desenvolvimento)
-routes.post("/", async (req, res) => {
-  const body = req.body
-
+    // Realiza o login do usuário.
+routes.post("/login", async (req, res) => {
+  const body = req.body;
   const email = body.email;
-  const password = body.password ?? body.senha;
+  const senha = body.senha;
+  if (!body || typeof body !== "object") {
+    return res.status(400).json({
+      error: "Aceitamos apenas envio em JSON."
+    });
+  }
+  if (!email.trim() || typeof email !== "string") {
+    return res.status(400).json({
+      error: "Preencha com o seu email!"
+    });
+  }
+  if (!senha || typeof senha !== "string") {
+    return res.status(400).json({
+      error: "Preencha com a sua senha"
+    });
+  }
+
   try {
-    const logonTrue = await pool.query("SELECT username, bio WHERE username AND bio = ? ?",
-      [email, password]
-    )
-  } catch(e){
-    
+    const emailNormalizado = email.trim().toLowerCase();
+    const [users] = await pool.execute(
+      "SELECT id, username, email, bio, senha_hash FROM users WHERE email = ? LIMIT 1",
+      [emailNormalizado]
+    );
+
+    if (users.length === 0 || !(await bcrypt.compare(password, users[0].senha_hash))) {
+      return res.status(401).json({
+         error: "Email ou senha inválidos." 
+        });
+    }
+    const user = users[0];
+    return res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      bio: user.bio
+    });
+  } catch (e) {
+    console.error("Erro ao realizar login:", error);
+    return res.status(500).json({
+       error: "Não foi possível realizar o login." 
+      });
   }
 })
 
-//Rota METHOD : DELETE
+//Rota METHOD : DELETE (Falta implementar)
 export default routes; //Exporta as rotas criadas.

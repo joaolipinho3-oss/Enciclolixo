@@ -111,7 +111,7 @@ if (loginForm) {
   event.preventDefault();
   const userLogin = new FormData(loginForm);
    try {
-  const dados = await fetch("http://localhost:3000/usuarios/login", {
+  const dados = await fetch("http://localhost:3000/auth/login", {
         method : "POST",
         headers: {"Content-Type":"application/json"},
         body : JSON.stringify({
@@ -121,7 +121,7 @@ if (loginForm) {
     });
     const resposta = await dados.json();
     if (!dados.ok){
-      throw new Error("Não foi possível realizar o login, " + resposta.error)
+      throw new Error("Não foi possível realizar o login, " + (resposta.e || resposta.error))
     }
     loggedUser = resposta;
     localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
@@ -136,7 +136,12 @@ if (loginForm) {
 }
 
 if (logoutButton) {
-  logoutButton.addEventListener("click", () => {
+  logoutButton.addEventListener("click", async () => {
+    try {
+      await fetch("http://localhost:3000/auth/logout", { method: "POST" });
+    } catch (error) {
+      console.error("Não foi possível encerrar a sessão no servidor:", error);
+    }
     localStorage.removeItem(authStorageKey);
     loggedUser = null;
     updateAuthUI(null);

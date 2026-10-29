@@ -45,6 +45,7 @@ const profileBio = document.querySelector(".bio");
 const authStorageKey = "enciclolixoUser";
 
 function updateAuthUI(user) {
+  document.body.classList.toggle("is-authenticated", Boolean(user));
   if (profileName) {
     profileName.textContent = user?.username || "Convidado";
   }

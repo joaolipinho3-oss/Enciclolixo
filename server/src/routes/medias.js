@@ -30,4 +30,47 @@ routes.get("/", async (req, res) => {
   }
 });
 
+//Implementação futura da rota de post enviar medias.
+routes.post("/", async(req, res) => {
+  if(!req.file){
+    return res.status(400).json({
+      e: "Envie um arquivo no campo de media."
+    });
+  }
+  const {description, post_id:postID} = req.body;
+
+  if(typeof description !== "string" || !description.trim()){
+    return res.status(400).json({
+      e: "A decrição é obrigatória."
+    });
+  }
+    const mediaType = req.file.mimetype.startsWith("/video")
+      ? "video"
+      : "image";
+    const urlMedia = "https://https://api.cloudinary.com/v1_1/demo/image/upload";
+    try {
+      const [result] = await pool.execute(
+        `INSERT INTO media (post_id, description, url, media_type)
+        VALUE (?, ?, ?, ?)
+        `, [postId ? Number(postID) : null,
+          description.trim(),
+          mediaType,
+          mediaUrl
+        ]
+      );
+
+      return res.status(201).json({
+        id: result.insertId,
+        description: description.trim(),
+      url: mediaUrl,
+      media_type: mediaType,
+      post_id: postId ? Number(postId) : null
+      });
+    } catch (e) {
+      console.error("Erro ao salvar mídia: ", e);
+      return res.status(500).json({
+        e: "Não foi possível salvar midia"
+      })
+    }
+})
 export default routes;

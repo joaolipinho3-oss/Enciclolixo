@@ -9,7 +9,7 @@ routes.get("/", async(req, res) => {
   }
   try {
     const [posts] = await pool.execute(
-      "SELECT * FROM media"
+      "SELECT (id, media_type, url) FROM media"
     );
     return res.json(posts);
   } catch (e) {
@@ -22,7 +22,6 @@ routes.get("/", async(req, res) => {
 
 
 // Futuramente, essa rota pode ser substituída por uma consulta ao banco de dados para adicionar uma media cadastrada.
-
 routes.post("/", (req, res) => {
   const { id, title, description, url } = req.body;
 });

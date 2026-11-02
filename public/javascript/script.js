@@ -43,9 +43,13 @@ const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const authStorageKey = "enciclolixoUser";
+const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
+  if (isPostsPage) {
+    document.body.classList.toggle("auth-required", !user);
+  }
   if (profileName) {
     profileName.textContent = user?.username || "Convidado";
   }
@@ -79,7 +83,33 @@ if (storedUser) {
     console.error("Não foi possível restaurar o login salvo:", error);
   }
 }
-updateAuthUI(loggedUser);
+updateAuthUI(null);
+
+async function restoreAuthenticatedUser() {
+  try {
+    const response = await fetch("http://localhost:3000/auth/me", {
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      localStorage.removeItem(authStorageKey);
+      loggedUser = null;
+      updateAuthUI(null);
+      return;
+    }
+
+    loggedUser = await response.json();
+    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
+    updateAuthUI(loggedUser);
+  } catch (error) {
+    localStorage.removeItem(authStorageKey);
+    loggedUser = null;
+    updateAuthUI(null);
+    console.error("Não foi possível verificar a sessão:", error);
+  }
+}
+
+restoreAuthenticatedUser();
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
@@ -113,6 +143,7 @@ if (loginForm) {
    try {
   const dados = await fetch("http://localhost:3000/auth/login", {
         method : "POST",
+        credentials: "include",
         headers: {"Content-Type":"application/json"},
         body : JSON.stringify({
           email: userLogin.get("email"),
@@ -138,7 +169,10 @@ if (loginForm) {
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {
     try {
-      await fetch("http://localhost:3000/auth/logout", { method: "POST" });
+      await fetch("http://localhost:3000/auth/logout", {
+        method: "POST",
+        credentials: "include"
+      });
     } catch (error) {
       console.error("Não foi possível encerrar a sessão no servidor:", error);
     }

@@ -1228,7 +1228,7 @@ Proteico morango
   color: #333;
 }
 
-body.auth-required .posts-container {
+body.auth-required > main {
   display: none;
 }
 

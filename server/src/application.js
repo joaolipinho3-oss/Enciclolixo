@@ -11,7 +11,11 @@ O cors é usado para permitir que o front-end
 acesse a api sem problemas de CORS.*/
 
 const application = express();
-application.use(cors());
+application.use(cors({
+    origin: process.env.NODE_API_URL || 'http://localhost:3000',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true
+}));
 application.use(express.json());
 
 //Rotas usadas pela aplicação

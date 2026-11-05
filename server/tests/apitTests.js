@@ -98,3 +98,53 @@ describe("API Enciclolixo", () => {
       body: JSON.stringify({
         title: "Título de teste"
       })
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
+  });
+
+  it("deve rejeitar um ID de post inválido ao listar comentários", async () => {
+    const result = await request("/posts/abc/comments", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "ID de post inválido.");
+  });
+
+  it("deve rejeitar um comentário vazio", async () => {
+    const result = await request("/posts/1/comments", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        content: ""
+      })
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(
+      result.body.e,
+      "O comentário deve ter entre 1 e 300 caracteres."
+    );
+  });
+
+  it("deve listar as mídias públicas", async () => {
+    const result = await request("/medias");
+
+    assert.equal(result.response.status, 200);
+    assert.ok(Array.isArray(result.body));
+  });
+
+  it("deve rejeitar um filtro de mídia inválido", async () => {
+    const result = await request("/medias?post_id=abc");
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "post_id deve ser um inteiro positivo.");
+  });
+
+  it("deve rejeitar logout com método incorreto", async () => {

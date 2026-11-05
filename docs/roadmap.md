@@ -1,43 +1,46 @@
 # Roadmap
 
-Lista do que já foi feito e do que ainda falta fazer.
+Estado atual do projeto: a API principal está implementada, enquanto algumas
+funcionalidades ainda precisam ser conectadas às páginas do front-end.
 
 ## 1. Login e segurança
 
 **Pronto:**
 
-- fazer login;
-- consultar quem está logado;
-- fazer logout;
+- fazer login pelo front-end e pela API;
+- consultar quem está logado com `/auth/me`;
+- fazer logout e remover o cookie da sessão;
 - guardar o JWT em cookie HttpOnly;
 - proteger as rotas importantes;
 - não salvar senha nem token no `localStorage`.
 
 **Ainda falta:**
 
-- melhorar as mensagens quando a sessão vencer;
-- mostrar melhor os erros de login no navegador.
+- mostrar os erros de login na interface, em vez de apenas registrá-los no
+  console;
+- padronizar o tratamento visual de sessão expirada nas páginas.
 
 ## 2. Perfil
 
-**Pronto no backend:**
+**Pronto:**
 
-- buscar o usuário no banco;
-- trocar o nome;
-- impedir nomes repetidos;
-- trocar a foto;
+- buscar os dados públicos do usuário no banco;
+- trocar o nome e impedir nomes repetidos;
+- trocar a foto do perfil;
 - editar a bio;
-- excluir a conta.
+- excluir a conta;
+- carregar no front-end o nome, a foto e os dados básicos do usuário
+  autenticado.
 
 **Ainda falta no front-end:**
 
-- mostrar nome, bio e foto atuais sem dados fixos;
 - mostrar os posts reais do usuário;
-- deixar o perfil mais ligado às rotas do servidor.
+- carregar a bio de forma consistente em todas as páginas;
+- deixar o perfil mais ligado às rotas do servidor, sem conteúdo fixo.
 
 ## 3. Posts
 
-**Pronto:**
+**Pronto no backend:**
 
 - salvar posts no banco;
 - listar posts reais;
@@ -46,14 +49,22 @@ Lista do que já foi feito e do que ainda falta fazer.
 - excluir apenas os próprios posts;
 - ligar cada post ao usuário que criou.
 
-**Ainda falta:**
+**Pronto parcialmente no front-end:**
+
+- criar posts pela página;
+- inserir o post criado na lista atual;
+- exibir comentários e curtidas nos componentes ligados à API.
+
+**Ainda falta no front-end:**
 
 - substituir todos os posts fixos que ainda aparecem nas páginas;
 - melhorar a exibição dos posts no perfil.
+- ligar as ações de editar e excluir post aos endpoints da API;
+- carregar e refletir o estado inicial das curtidas quando a página abre.
 
 ## 4. Comentários e curtidas
 
-**Pronto:**
+**Pronto no backend:**
 
 - salvar comentários;
 - mostrar os comentários;
@@ -63,14 +74,20 @@ Lista do que já foi feito e do que ainda falta fazer.
 - retirar uma curtida;
 - validar se o post existe.
 
-**Ainda falta:**
+**Pronto parcialmente no front-end:**
+
+- carregar comentários pela API;
+- enviar novos comentários;
+- adicionar e retirar curtidas.
+
+**Ainda falta no front-end:**
 
 - melhorar as mensagens de erro na tela;
 - conferir todos os estados de curtida quando a página abre.
 
 ## 5. Mídias
 
-**Pronto no backend:**
+**Pronto na API:**
 
 - enviar imagens para o Cloudinary;
 - enviar vídeos para o Cloudinary;
@@ -93,11 +110,12 @@ Lista do que já foi feito e do que ainda falta fazer.
 
 **Pronto:**
 
-- criar testes para a API;
-- testar login, posts, comentários e mídias;
+- criar testes automatizados para a API;
+- testar autenticação, posts, comentários e listagem de mídias;
 - testar a página inicial em `/`;
 - documentar a API, o banco e os testes;
-- testar upload real de imagem e vídeo no Cloudinary.
+- testar manualmente upload, troca e exclusão de imagens e vídeos no
+  Cloudinary.
 
 **Ainda falta:**
 
@@ -108,7 +126,8 @@ Lista do que já foi feito e do que ainda falta fazer.
 
 1. Ligar o upload de mídias na página inicial.
 2. Mostrar mídias reais na página inicial.
-3. Carregar o perfil real no front-end.
-4. Tirar os posts e comentários fixos das páginas.
-5. Melhorar mensagens de erro e carregamento.
-6. Aumentar os testes.
+3. Carregar os posts reais no perfil.
+4. Tirar os posts fixos das páginas e ligar edição e exclusão.
+5. Sincronizar o estado inicial das curtidas e da bio.
+6. Melhorar mensagens de erro e carregamento.
+7. Aumentar os testes automatizados, principalmente de mídias e front-end.

@@ -134,6 +134,51 @@ routes.put("/:postId/like", protectRoute, async (req, res) => {
 
   if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await pool.execute(
+      `INSERT INTO post_likes (post_id, user_id)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE post_id = post_id`,
+      [postId, req.user.id]
+    );
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao salvar curtida:", error);
+    return res.status(500).json({ e: "Não foi possível salvar a curtida." });
+  }
+});
+
+routes.delete("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM post_likes WHERE post_id = ? AND user_id = ?",
+      [postId, req.user.id]
+    );
+
+    if (result.affectedRows === 0 && !(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao remover curtida:", error);
+    return res.status(500).json({ e: "Não foi possível remover a curtida." });
+  }
+});
+
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
   const { title, content } = req.body;

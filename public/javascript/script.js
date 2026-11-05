@@ -449,6 +449,10 @@ document.addEventListener("submit", async (event) => {
   } catch (error) {
     console.error("Erro ao salvar comentário:", error);
   } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  }
 });
 const commentButtons = document.querySelectorAll(".btn-openComments");
 const modalComments = document.querySelectorAll(".modal-comments");

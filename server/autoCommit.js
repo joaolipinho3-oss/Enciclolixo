@@ -248,3 +248,32 @@ function createCommits(isFinal = false) {
             fs.rmSync(tempDirectory, { recursive: true, force: true });
         }
         processing = false;
+    }
+}
+
+try {
+    git(["rev-parse", "--is-inside-work-tree"]);
+    git(["rev-parse", "--verify", "HEAD"]);
+} catch {
+    console.error("Erro: diretório não é um repositório Git com ao menos um commit.");
+    process.exit(1);
+}
+
+console.log("Monitoramento de commits iniciado.");
+console.log(`Limite: ${LIMIT} linhas adicionadas e removidas por commit.`);
+console.log(`Margem para identificar o último bloco: ${FINAL_MARGIN} linhas.`);
+console.log('Digite "final" para concluir a implementação.');
+console.log("Pressione Ctrl+C para interromper.\n");
+
+const watcher = setInterval(() => createCommits(false), INTERVAL);
+const terminal = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+});
+
+terminal.on("line", (input) => {
+    if (input.trim().toLowerCase() === "final") {
+        clearInterval(watcher);
+        createCommits(true);
+    }
+});

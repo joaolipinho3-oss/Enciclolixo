@@ -1,12 +1,9 @@
 # API
 
-As rotas do servidor ficam em `server/src/routes`.
+As rotas ficam em `server/src/routes`.
 
-## Métodos HTTP
+## Métodos
 
-- `GET`: buscar dados;
-- `POST`: criar dados;
-- `PUT` ou `PATCH`: atualizar dados;
 - `DELETE`: remover dados.
 
 ## Como documentar uma rota

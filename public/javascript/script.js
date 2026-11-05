@@ -42,6 +42,7 @@ const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
+const createPostAuthor = document.getElementById("createPostAuthor");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 
 function updateAuthUI(user) {
@@ -63,6 +64,9 @@ function updateAuthUI(user) {
   }
   if (profileBio && user?.bio) {
     profileBio.textContent = user.bio;
+  }
+  if (createPostAuthor) {
+    createPostAuthor.value = user?.username || "";
   }
   if (loginButton) {
     loginButton.style.display = user ? "none" : "";

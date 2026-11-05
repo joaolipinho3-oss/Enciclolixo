@@ -161,6 +161,16 @@ routes.put("/me/username", protectRoute, async (req, res) => {
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({
+        e: "Este nome de usuário já está em uso."
+      });
+    }
+
+    console.error("Erro ao atualizar nome de usuário:", error);
+    return res.status(500).json({
+      e: "Não foi possível atualizar o nome de usuário."
+    });
+  }
+});
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.

@@ -48,3 +48,53 @@ describe("API Enciclolixo", () => {
 
     assert.equal(result.response.status, 401);
     assert.equal(result.body.e, "Usuário não autenticado.");
+  });
+
+  it("deve retornar os dados do usuário autenticado", async () => {
+    const result = await request("/auth/me", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+
+    assert.equal(result.response.status, 200);
+    assert.equal(result.body.email, email.toLowerCase());
+    assert.ok(result.body.id);
+    assert.ok(result.body.username);
+  });
+
+  it("deve listar os posts do usuário autenticado", async () => {
+    const result = await request("/posts", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+
+    assert.equal(result.response.status, 200);
+    assert.ok(Array.isArray(result.body));
+  });
+
+  it("deve rejeitar a criação de post sem título", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        content: "Conteúdo de teste"
+      })
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
+  });
+
+  it("deve rejeitar a criação de post sem conteúdo", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título de teste"
+      })

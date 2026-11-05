@@ -165,3 +165,4 @@ final
 
 O `autoCommit.js` adiciona todas as alterações encontradas com `git add -A`.
 Por isso, confira o `git status` antes de iniciar o monitoramento para evitar
+que alterações não relacionadas sejam incluídas nos commits.

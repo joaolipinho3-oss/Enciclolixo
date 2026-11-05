@@ -4,6 +4,14 @@ import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
 
+async function postExists(postId) {
+  const [posts] = await pool.execute(
+    "SELECT id FROM posts WHERE id = ? LIMIT 1",
+    [postId]
+  );
+  return posts.length > 0;
+}
+
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
@@ -55,6 +63,27 @@ routes.post("/", protectRoute, async (req, res) => {
   }
 });
 
+routes.get("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    const [comments] = await pool.execute(
+      `SELECT comments.id, comments.content, comments.created_at,
+              comments.user_id, users.username
+       FROM comments
+       INNER JOIN users ON users.id = comments.user_id
+       WHERE comments.post_id = ?
+       ORDER BY comments.created_at ASC`,
+      [postId]
+    );
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
   const { title, content } = req.body;

@@ -6,7 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { protectRoute } from "../middleware/routesProtector.js";
+import { protectRoute } from "../../middleware/routesProtector.js";
 
 const routes = Router();
 const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));

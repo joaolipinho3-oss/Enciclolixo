@@ -6,6 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import { requireOwner } from "../../middleware/requireOwner.js";
 import { protectRoute } from "../../middleware/routesProtector.js";
 
 const routes = Router();
@@ -119,7 +120,7 @@ routes.post("/", async (req, res) => {
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
-routes.put("/:id/photo", protectRoute, upload.single("photo"), async (req, res) => {
+routes.put("/:id/photo", protectRoute, requireOwner, upload.single("photo"), async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -168,7 +169,7 @@ routes.put("/:id/photo", protectRoute, upload.single("photo"), async (req, res) 
 
 // DELETE /usuarios/:id
 // Exclui o usuário e remove também a foto de perfil salva no servidor.
-routes.delete("/:id", protectRoute, async (req, res) => {
+routes.delete("/:id", protectRoute, requireOwner, async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -207,7 +208,7 @@ routes.delete("/:id", protectRoute, async (req, res) => {
 
 //Rota de atualizar BIO, METHOD : PUT
 //Atualiza a bio do usuário no db.
-routes.put(`/:id/bio`, protectRoute, async (req, res) => {
+routes.put(`/:id/bio`, protectRoute, requireOwner, async (req, res) => {
   const userId = Number(req.params.id);
   const {bio} = req.body;
 
@@ -243,4 +244,26 @@ routes.put(`/:id/bio`, protectRoute, async (req, res) => {
       error: "Não foi possível atualizar a bio."
   });
 }});
+//Rota de atualizar BIO, METHOD : PUT
+//Atualiza a bio do usuário no db.
+routes.put("/me/bio", protectRoute, async (req, res) => { 
+  const { bio } = req.body;
+  
+    if (typeof bio !== "string" || bio.trim().length > 1000) {
+      return res.status(400).json({
+        e: "A bio deve ter no máximo 1000 caracteres."
+      });
+    }
+
+    await pool.execute(
+      "UPDATE users SET bio = ? WHERE id = ?",
+      [bio.trim(), req.user.id]
+    );
+
+    return res.json({
+      bio: bio.trim()
+    });
+  }
+);
+
 export default routes;

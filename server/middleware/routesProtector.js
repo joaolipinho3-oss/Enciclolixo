@@ -13,6 +13,7 @@ function getJwtSecret() {
   return secret;
 }
 
+// Protege as rotas que requerem autenticação, verificando o token JWT no cookie
 export async function protectRoute(req, res, next) {
   const token = req.cookies?.[authCookieName];
 
@@ -89,4 +90,23 @@ export async function protectRoute(req, res, next) {
       e: "Não foi possível validar o usuário."
     });
   }
+}
+
+// Middleware para proteger rotas que requerem que o usuário seja o dono do recurso
+export function requireOwner(req, res, next) {
+  const requestedUserId = Number(req.params.id);
+
+  if (!Number.isInteger(requestedUserId) || requestedUserId <= 0) {
+    return res.status(400).json({
+      e: "ID de usuário inválido."
+    });
+  }
+
+  if (req.user.id !== requestedUserId) {
+    return res.status(403).json({
+      e: "Você não pode alterar os dados de outro usuário."
+    });
+  }
+
+  return next();
 }

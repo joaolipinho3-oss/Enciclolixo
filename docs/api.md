@@ -88,3 +88,37 @@ DELETE /posts/:postId/like
 ```
 
 Retira a curtida do usuário logado.
+
+## Mídias
+
+```text
+GET /medias
+```
+
+Lista as mídias salvas no banco. Pode receber `post_id` para mostrar apenas as
+mídias de um post.
+
+```text
+POST /medias
+```
+
+Envia uma imagem ou vídeo para o Cloudinary e salva o link no banco.
+
+O request precisa ser `multipart/form-data` e enviar:
+
+- `media`: arquivo de imagem ou vídeo;
+- `post_id`: ID de um post do usuário logado.
+
+O arquivo pode ter no máximo 50 MB.
+
+```text
+PUT /medias/:id
+```
+
+Troca o arquivo de uma mídia própria. O novo arquivo volta para `pending`.
+
+```text
+DELETE /medias/:id
+```
+
+Apaga uma mídia própria do banco e do Cloudinary.

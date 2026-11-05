@@ -65,3 +65,53 @@ Se a API estiver em outra porta ou endereço, defina `API_URL`:
 
 ```bash
 API_URL="http://localhost:4000" \
+TEST_EMAIL="usuario@email.com" \
+TEST_PASSWORD="sua-senha" \
+node --test server/tests/api.test.js
+```
+
+## O que os testes verificam
+
+Os testes devem verificar:
+
+- login com credenciais válidas;
+- rejeição de login inválido;
+- criação e leitura do cookie de autenticação;
+- acesso à sessão em `GET /auth/me`;
+- bloqueio de rotas protegidas sem autenticação;
+- listagem de posts;
+- validação de posts sem título ou conteúdo;
+- validação de comentários;
+- listagem de mídias;
+- validação do parâmetro `post_id`;
+- logout.
+
+O arquivo `requestTests.js` contém apenas funções auxiliares. Ele fornece:
+
+- `request`, para realizar requests HTTP;
+- `cookieHeader`, para preparar cookies de autenticação.
+
+## Finalizar e salvar os commits
+
+Depois que os testes terminarem, volte ao terminal onde o `autoCommit.js` está
+rodando e digite:
+
+```text
+final
+```
+
+O programa irá:
+
+1. interromper o monitoramento periódico;
+2. salvar as alterações pendentes;
+3. criar o commit final;
+4. encerrar a execução.
+
+Não feche o terminal nem pressione `Ctrl+C` antes de digitar `final`, caso
+queira que o bloco final seja criado automaticamente.
+
+## Interromper sem finalizar
+
+Para interromper o monitoramento sem concluir o bloco final, pressione:
+
+```text

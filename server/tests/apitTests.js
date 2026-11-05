@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { cookieHeader, request } from "./request.js";
+
+const email = process.env.TEST_EMAIL;
+const password = process.env.TEST_PASSWORD;
+
+let sessionCookie = "";
+
+describe("API Enciclolixo", () => {
+  before(async () => {
+    assert.ok(
+      email,
+      "Defina TEST_EMAIL com um usuário existente antes de executar os testes."
+    );
+
+    assert.ok(
+      password,
+      "Defina TEST_PASSWORD com a senha do usuário antes de executar os testes."
+    );
+
+    const result = await request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        senha: password
+      })
+    });
+
+    assert.equal(result.response.status, 200);
+    sessionCookie = cookieHeader(result.cookies);
+    assert.ok(sessionCookie, "A API não retornou o cookie de autenticação.");
+  });
+
+  after(async () => {
+    if (sessionCookie) {
+      await request("/auth/logout", {
+        method: "POST",
+        headers: {
+          Cookie: sessionCookie
+        }
+      });
+    }
+  });
+
+  it("deve rejeitar acesso a posts sem autenticação", async () => {
+    const result = await request("/posts");
+
+    assert.equal(result.response.status, 401);
+    assert.equal(result.body.e, "Usuário não autenticado.");

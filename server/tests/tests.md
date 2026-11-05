@@ -115,3 +115,53 @@ queira que o bloco final seja criado automaticamente.
 Para interromper o monitoramento sem concluir o bloco final, pressione:
 
 ```text
+Ctrl+C
+```
+
+Nesse caso, alterações ainda não salvas pelo `autoCommit.js` podem permanecer
+no diretório de trabalho.
+
+## Conferir os commits criados
+
+Depois da finalização, confira o histórico:
+
+```bash
+git --no-pager log --oneline -10
+```
+
+Confira também se ainda existem alterações pendentes:
+
+```bash
+git status
+```
+
+## Fluxo completo
+
+Terminal 1:
+
+```bash
+npm start
+```
+
+Terminal 2:
+
+```bash
+node server/autoCommit.js test "testes do backend"
+```
+
+Terminal 3:
+
+```bash
+TEST_EMAIL="usuario@email.com" \
+TEST_PASSWORD="sua-senha" \
+node --test server/tests/api.test.js
+```
+
+Depois dos testes, no terminal 2:
+
+```text
+final
+```
+
+O `autoCommit.js` adiciona todas as alterações encontradas com `git add -A`.
+Por isso, confira o `git status` antes de iniciar o monitoramento para evitar

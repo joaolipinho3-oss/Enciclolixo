@@ -42,6 +42,7 @@ const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
+const createPostAuthor = document.getElementById("createPostAuthor");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 
 function updateAuthUI(user) {
@@ -63,6 +64,9 @@ function updateAuthUI(user) {
   }
   if (profileBio && user?.bio) {
     profileBio.textContent = user.bio;
+  }
+  if (createPostAuthor) {
+    createPostAuthor.value = user?.username || "";
   }
   if (loginButton) {
     loginButton.style.display = user ? "none" : "";
@@ -192,20 +196,30 @@ if (closeCreatePostModal && createPostModal) {
 }
 
 if (createPostForm && createPostModal) {
-  createPostForm.addEventListener("submit", (event) => {
+  createPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const author = createPostForm.elements.author.value.trim();
     const title = createPostForm.elements.title.value.trim();
     const content = createPostForm.elements.content.value.trim();
 
-    if (!author || !title || !content) {
+    if (!loggedUser || !title || !content) {
       return;
     }
 
-    const postId = String(Date.now());
+    try {
+      const response = await fetch("http://localhost:3000/posts", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível criar o post.");
+      }
 
-    const article = document.createElement("article");
+      const postId = String(data.id);
+      const article = document.createElement("article");
     article.className = "post";
 
     const postHeader = document.createElement("div");
@@ -213,7 +227,7 @@ if (createPostForm && createPostModal) {
 
     const authorName = document.createElement("h3");
     authorName.className = "post-author";
-    authorName.textContent = author;
+    authorName.textContent = loggedUser.username;
 
     const postDate = document.createElement("span");
     postDate.className = "post-date";
@@ -272,6 +286,9 @@ if (createPostForm && createPostModal) {
     createPostForm.reset();
     createPostModal.close();
     createPostModal.classList.remove("Modalactive");
+    } catch (error) {
+      console.error("Erro ao criar post:", error);
+    }
   });
 }
 

@@ -16,3 +16,10 @@ Antes de criar ou mudar uma tabela, verifique:
 
 Quando o banco mudar, explique neste arquivo quais tabelas ou campos foram
 alterados.
+
+## Posts
+
+A tabela [`docs/sql/posts.sql`](./sql/posts.sql) cria os posts relacionados ao
+usuário autor por `author_id`. A exclusão do usuário remove seus posts por
+`ON DELETE CASCADE`; o servidor ainda exige que o autor autenticado seja o
+mesmo dono para editar ou excluir um post.

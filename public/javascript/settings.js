@@ -227,3 +227,17 @@ usernameForm?.addEventListener("submit", async (event) => {
 		loggedUser.username = data.username;
 		if (currentUsername) {
 			currentUsername.textContent = data.username;
+		}
+		usernameInput.value = data.username;
+		showUsernameMessage("Nome de usuário atualizado com sucesso.");
+	} catch (error) {
+		showUsernameMessage(
+			error instanceof Error ? error.message : "Erro de conexão com a API.",
+			true,
+		);
+	} finally {
+		if (submitButton) {
+			submitButton.disabled = false;
+		}
+	}
+});

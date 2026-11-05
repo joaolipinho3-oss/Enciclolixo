@@ -116,6 +116,42 @@ routes.post("/", async (req, res) => {
   }
 });
 
+// PUT /usuarios/me/username
+// Atualiza o nome do usuário autenticado sem confiar em um ID enviado pelo cliente.
+routes.put("/me/username", protectRoute, async (req, res) => {
+  const username = req.body?.username;
+
+  if (
+    typeof username !== "string" ||
+    !/^[A-Za-z0-9._-]{3,24}$/.test(username.trim())
+  ) {
+    return res.status(400).json({
+      e: "O nome deve ter de 3 a 24 caracteres e usar apenas letras, números, ponto, hífen ou sublinhado."
+    });
+  }
+
+  const normalizedUsername = username.trim();
+
+  try {
+    const [existingUsers] = await pool.execute(
+      "SELECT id FROM users WHERE username = ? AND id <> ? LIMIT 1",
+      [normalizedUsername, req.user.id]
+    );
+
+    if (existingUsers.length > 0) {
+      return res.status(409).json({
+        e: "Este nome de usuário já está em uso."
+      });
+    }
+
+    const [result] = await pool.execute(
+      "UPDATE users SET username = ? WHERE id = ?",
+      [normalizedUsername, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        e: "Usuário não encontrado."
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.

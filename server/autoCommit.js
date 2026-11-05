@@ -148,3 +148,53 @@ function createChunkPatch(diff) {
             if (additions === LIMIT || deletions === LIMIT) break;
         }
 
+        if (selectedHunks.length > 0) {
+            const header = file.header.some((line) => line.startsWith("deleted file mode "))
+                ? file.header
+                    .filter((line) => !line.startsWith("deleted file mode ")
+                            && !line.startsWith("index "))
+                    .map((line) => line === "+++ /dev/null"
+                        ? file.header.find((entry) => entry.startsWith("--- a/"))
+                            ?.replace(/^--- a\//, "+++ b/")
+                        : line)
+                    .filter(Boolean)
+                : file.header;
+            selected.push([...header, ...selectedHunks].join("\n"));
+        }
+        if (additions === LIMIT || deletions === LIMIT) break;
+    }
+
+    return additions === LIMIT || deletions === LIMIT
+        ? selected.join("\n") + "\n"
+        : null;
+}
+
+function commitChunk(patch, tempDirectory, base) {
+    const indexPath = path.join(tempDirectory, "index");
+    const env = { ...process.env, GIT_INDEX_FILE: indexPath };
+
+    git(["read-tree", base], { env });
+    execFileSync("git", ["apply", "--cached", "--unidiff-zero", "--binary", "-"], {
+        input: patch,
+        stdio: ["pipe", "pipe", "pipe"],
+        env
+    });
+
+    const message = `${type}: ${description} (parte ${part})`;
+    git(["commit", "-m", message], { env });
+    console.log(`Commit realizado: ${message}`);
+    part++;
+}
+
+function createCommits(isFinal = false) {
+    if (processing || finished) return;
+
+    processing = true;
+    let tempDirectory;
+
+    try {
+        git(["add", "-A"]);
+
+        const stagedFiles = git(["diff", "--cached", "--name-only"]);
+        if (!stagedFiles) {
+            if (isFinal) {

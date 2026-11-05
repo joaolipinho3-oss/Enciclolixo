@@ -41,19 +41,23 @@ Lista simples do que ainda falta fazer no projeto.
 ## 5. Mídias
 
 - trocar o arquivo JSON pelo banco;
-- mostrar erros de login;
-- informar erros de rede;
-- mostrar quando uma ação está carregando;
-- avisar quando a sessão expirar;
-- mostrar confirmação depois das alterações.
+- validar imagens e vídeos;
+- ligar cada mídia ao usuário ou post correto;
+- permitir editar e excluir a própria mídia.
 
-## Ordem sugerida
+## 6. Mensagens
 
-1. Autenticação.
-2. Proteção das rotas.
-3. Alteração do nome.
-4. Perfil real.
-5. Posts.
-6. Comentários e curtidas.
-7. Mídias no banco.
-8. Mensagens e erros.
+- mostrar quando o login dá errado;
+- informar quando a internet ou a API falhar;
+- mostrar quando algo estiver carregando;
+- avisar quando a sessão vencer;
+- confirmar quando uma alteração for salva.
+
+## Ordem para fazer
+
+1. Login e segurança.
+2. Perfil.
+3. Posts.
+4. Comentários e curtidas.
+5. Mídias.
+6. Mensagens e erros.

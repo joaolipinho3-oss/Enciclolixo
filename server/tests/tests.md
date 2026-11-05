@@ -1,52 +1,50 @@
 # Testes do backend
 
-Este arquivo explica como executar os testes da API enquanto o
-`autoCommit.js` monitora e salva as alterações em commits.
+Aqui ficam os testes da API e o arquivo que ajuda a fazer os requests.
 
-## Pré-requisitos
+## Arquivos
 
-Antes de começar:
+- `apiTests.js`: testa as rotas do backend;
+- `requestTests.js`: faz os requests e lê as respostas.
 
-1. Esteja na raiz do projeto.
-2. Tenha as dependências instaladas.
-3. Tenha um banco de dados configurado no arquivo de ambiente.
-4. Tenha pelo menos um commit criado no repositório Git.
+## Antes de começar
 
-O `autoCommit.js` precisa estar em um repositório Git com um commit inicial.
+Confira se:
 
-## Iniciar o servidor
+- você está na pasta principal do projeto;
+- as dependências já foram instaladas;
+- o banco de dados está configurado;
+- o projeto já tem pelo menos um commit.
 
-Em um terminal, execute:
+## 1. Ligar o servidor
+
+Abra um terminal e rode:
 
 ```bash
 npm start
 ```
 
-Por padrão, a API ficará disponível em:
+O servidor deve ficar em:
 
 ```text
 http://localhost:3000
 ```
 
-Mantenha esse terminal aberto enquanto os testes forem executados.
+Deixe esse terminal aberto.
 
-## Iniciar o autoCommit
+## 2. Ligar o autoCommit
 
-Em outro terminal, na raiz do projeto, execute:
+Abra outro terminal e rode:
 
 ```bash
 node server/autoCommit.js test "testes do backend"
 ```
 
-O primeiro argumento (`test`) representa o tipo do commit.
-Os argumentos seguintes formam a descrição do commit.
+Agora o `autoCommit.js` fica olhando as alterações do projeto.
+Ele verifica os arquivos a cada 30 segundos.
 
-Ao iniciar, o programa começa a monitorar as alterações do repositório.
-A cada 30 segundos, ele verifica os arquivos modificados.
-
-O `autoCommit.js` cria commits parciais quando as alterações atingem o limite
-de 50 linhas adicionadas ou removidas. O restante é salvo quando a execução é
-finalizada.
+Quando houver muitas linhas alteradas, ele pode criar um commit parcial.
+O restante será salvo quando você finalizar.
 
 ## Executar os testes
 

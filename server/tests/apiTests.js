@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { cookieHeader, request } from "./request.js";
+import { cookieHeader, request } from "./requestTests.js";
 
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;

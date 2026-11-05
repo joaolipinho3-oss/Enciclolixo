@@ -15,7 +15,7 @@ async function postExists(postId) {
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
-      `SELECT id, author_id, title, content, created_at
+      `SELECT id, author, title, content, created_at
        FROM posts
        ORDER BY created_at DESC`
     );
@@ -44,14 +44,14 @@ routes.post("/", protectRoute, async (req, res) => {
 
   try {
     const [result] = await pool.execute(
-      `INSERT INTO posts (author_id, title, content)
+      `INSERT INTO posts (author, title, content)
        VALUES (?, ?, ?)`,
       [req.user.id, title.trim(), content.trim()]
     );
 
     return res.status(201).json({
       id: result.insertId,
-      author_id: req.user.id,
+      author: req.user.id,
       title: title.trim(),
       content: content.trim()
     });
@@ -201,7 +201,7 @@ routes.put("/:id", protectRoute, async (req, res) => {
     const [result] = await pool.execute(
       `UPDATE posts
        SET title = ?, content = ?
-       WHERE id = ? AND author_id = ?`,
+      WHERE id = ? AND author = ?`,
       [title.trim(), content.trim(), postId, req.user.id]
     );
 
@@ -219,7 +219,7 @@ routes.put("/:id", protectRoute, async (req, res) => {
 
     return res.json({
       id: postId,
-      author_id: req.user.id,
+      author: req.user.id,
       title: title.trim(),
       content: content.trim()
     });
@@ -238,7 +238,7 @@ routes.delete("/:id", protectRoute, async (req, res) => {
 
   try {
     const [result] = await pool.execute(
-      "DELETE FROM posts WHERE id = ? AND author_id = ?",
+      "DELETE FROM posts WHERE id = ? AND author = ?",
       [postId, req.user.id]
     );
 

@@ -9,8 +9,20 @@ const photoInput = document.getElementById("photo");
 const savePhotoButton = document.getElementById("save-photo");
 const profilePreview = document.getElementById("profile-preview");
 const photoMessage = document.getElementById("photo-message");
+const usernameForm = document.getElementById("username-form");
+const usernameInput = document.getElementById("username");
+const currentUsername = document.getElementById("current-username");
+const usernameMessage = document.getElementById("username-message");
 
 let loggedUser = null;
+
+function showUsernameMessage(message, isError = false) {
+	if (!usernameMessage) {
+		return;
+	}
+	usernameMessage.textContent = message;
+	usernameMessage.style.color = isError ? "#b00020" : "inherit";
+}
 
 function showSettingsMessage(message, isError = false) {
 	if (!settingsMessage) {
@@ -177,3 +189,41 @@ async function loadAuthenticatedUser() {
 }
 
 loadAuthenticatedUser();
+
+usernameForm?.addEventListener("submit", async (event) => {
+	event.preventDefault();
+
+	const username = usernameInput?.value.trim() || "";
+	if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+		showUsernameMessage(
+			"Use de 3 a 24 caracteres: letras, números, ponto, hífen ou sublinhado.",
+			true,
+		);
+		return;
+	}
+
+	const submitButton = usernameForm.querySelector("button[type='submit']");
+	if (submitButton) {
+		submitButton.disabled = true;
+	}
+	showUsernameMessage("Salvando nome...");
+
+	try {
+		const response = await fetch(`${apiBaseUrl}/usuarios/me/username`, {
+			method: "PUT",
+			credentials: "include",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({ username }),
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.e || "Não foi possível atualizar o nome.");
+		}
+
+		loggedUser.username = data.username;
+		if (currentUsername) {
+			currentUsername.textContent = data.username;

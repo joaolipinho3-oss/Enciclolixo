@@ -7,25 +7,6 @@ const routes = Router();
 const authCookieName = "enciclolixo_token";
 const tokenLifetime = "1d";
 
-export function authMiddleware(req, res, next) {
-  const token = req.cookies[authCookieName];
-  if (!token) {
-    return res.status(401).json({ e: "Usuário não autenticado." });
-  }
-
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-
-        next();
-
-  } catch (error) {
-    return res.status(401).json({
-            message: 'Token inválido ou expirado.'
-        });
-  }
-}
-
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret) {

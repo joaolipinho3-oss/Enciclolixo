@@ -98,3 +98,53 @@ function splitHunk(lines, additionLimit, deletionLimit) {
     }
 
     for (const line of lines.slice(1)) {
+        const isAddition = line.startsWith("+");
+        const isDeletion = line.startsWith("-");
+        if ((isAddition && currentAdded === additionLimit)
+                || (isDeletion && currentDeleted === deletionLimit)) {
+            flush();
+        }
+
+        current.push(line);
+        if (isAddition) {
+            currentAdded++;
+            newOffset++;
+        } else if (isDeletion) {
+            currentDeleted++;
+            oldOffset++;
+        } else if (line.startsWith(" ")) {
+            oldOffset++;
+            newOffset++;
+        }
+    }
+    flush();
+    return chunks;
+}
+
+function createChunkPatch(diff) {
+    const files = parseDiff(diff);
+    const selected = [];
+    let additions = 0;
+    let deletions = 0;
+
+    for (const file of files) {
+        const selectedHunks = [];
+        for (const hunk of file.hunks) {
+            const availableAdditions = LIMIT - additions;
+            const availableDeletions = LIMIT - deletions;
+            if (availableAdditions === 0 || availableDeletions === 0) break;
+
+            const hunkChunks = splitHunk(hunk, availableAdditions, availableDeletions);
+            for (const chunk of hunkChunks) {
+                if (chunk.additions > LIMIT - additions
+                        || chunk.deletions > LIMIT - deletions) {
+                    break;
+                }
+                selectedHunks.push(chunk.lines.join("\n"));
+                additions += chunk.additions;
+                deletions += chunk.deletions;
+                if (additions === LIMIT || deletions === LIMIT) break;
+            }
+            if (additions === LIMIT || deletions === LIMIT) break;
+        }
+

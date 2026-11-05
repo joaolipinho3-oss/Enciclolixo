@@ -1,9 +1,59 @@
 import { Router } from "express";
 import multer from "multer";
+import { v2 as cloudinary } from "cloudinary";
 import pool from "../config/db.js";
 import { protectRoute } from "../../middleware/routesProtector.js";
 
 const routes = Router();
+cloudinary.config({
+  cloud_name: process.env.CLOUD_NAME,
+  api_key: process.env.API_KEY,
+  api_secret: process.env.API_SECRETE || process.env.API_SECRET
+});
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_request, file, callback) => {
+    const allowed = file.mimetype.startsWith("image/")
+      || file.mimetype.startsWith("video/");
+    callback(allowed ? null : new Error("Envie uma imagem ou um vídeo válido."), allowed);
+  }
+});
+
+function uploadToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "enciclolixo/media",
+        resource_type: "auto"
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(result);
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+}
+
+function deleteFromCloudinary(publicId, resourceType) {
+  if (!publicId) {
+    return Promise.resolve();
+  }
+
+  return cloudinary.uploader.destroy(publicId, {
+    resource_type: resourceType,
+    invalidate: true
+  });
+}
+
+function parseUpload(request, response, next) {
+  upload.single("media")(request, response, (error) => {
 
 // GET /medias
 // Lista os dados que a index.html precisa. O post_id é apenas um filtro

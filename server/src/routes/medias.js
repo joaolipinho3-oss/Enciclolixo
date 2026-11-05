@@ -183,5 +183,53 @@ routes.put("/:id", protectRoute, parseUpload, async (request, response) => {
     if (!currentMedia) {
       return response.status(404).json({ e: "Mídia não encontrada." });
     }
-})
-export default routes;
+
+    const uploaded = await uploadToCloudinary(request.file);
+    const mediaType = request.file.mimetype.startsWith("video/") ? "video" : "image";
+
+    try {
+      await pool.execute(
+        `UPDATE media
+         SET media_type = ?, url = ?, public_id = ?, status = 'pending'
+         WHERE id = ?`,
+        [mediaType, uploaded.secure_url, uploaded.public_id, mediaId]
+      );
+    } catch (error) {
+      await deleteFromCloudinary(uploaded.public_id, uploaded.resource_type);
+      throw error;
+    }
+
+    await deleteFromCloudinary(currentMedia.public_id, currentMedia.media_type);
+    return response.json({
+      id: mediaId,
+      post_id: currentMedia.post_id,
+      media_type: mediaType,
+      url: uploaded.secure_url,
+      status: "pending"
+    });
+  } catch (error) {
+    console.error("Erro ao atualizar mídia:", error);
+    return response.status(500).json({ e: "Não foi possível atualizar a mídia." });
+  }
+});
+
+// DELETE /medias/:id
+routes.delete("/:id", protectRoute, async (request, response) => {
+  const mediaId = getMediaId(request, response);
+  if (!mediaId) {
+    return;
+  }
+
+  try {
+    const media = await getOwnedMedia(mediaId, request.user.id);
+    if (!media) {
+      return response.status(404).json({ e: "Mídia não encontrada." });
+    }
+
+    await pool.execute("DELETE FROM media WHERE id = ?", [mediaId]);
+    await deleteFromCloudinary(media.public_id, media.media_type);
+    return response.status(204).send();
+  } catch (error) {
+    console.error("Erro ao excluir mídia:", error);
+    return response.status(500).json({ e: "Não foi possível excluir a mídia." });
+  }

@@ -21,8 +21,9 @@ Depois da mudança, explique aqui o que foi alterado.
 
 ## Posts
 
-O arquivo [`sql/posts.sql`](./sql/posts.sql) cria a tabela de posts e liga
-cada post ao usuário que criou.
+O arquivo [`sql/posts.sql`](./sql/posts.sql) mostra a estrutura dos posts.
+No banco atual, cada post usa `author` para guardar o ID do usuário que criou.
+O campo `type` é obrigatório e os posts comuns usam o valor `text`.
 
 Quando um usuário é excluído, seus posts também podem ser excluídos.
 Para editar ou apagar, o usuário precisa ser o dono do post.
@@ -44,6 +45,12 @@ A tabela `media` guarda o link do arquivo no Cloudinary.
 O campo `public_id` guarda o identificador usado para trocar ou excluir o
 arquivo no Cloudinary.
 
+Cada mídia precisa de um `post_id`.
+A mídia também guarda o tipo do arquivo e o status, que começa como `pending`.
+
+Os arquivos são enviados para:
+
+```text
 Para adicionar esse campo em um banco que já existe, rode:
 
 ```bash

@@ -9,6 +9,27 @@ As rotas ficam em `server/src/routes`.
 - `PUT` ou `PATCH`: atualizar;
 - `DELETE`: remover.
 
+## Login
+
+```text
+POST /auth/login
+```
+
+Envia `email` e `senha`. Se estiver certo, o servidor cria o cookie da sessão
+e retorna os dados públicos do usuário.
+
+```text
+GET /auth/me
+```
+
+Mostra o usuário do cookie atual.
+
+```text
+POST /auth/logout
+```
+
+Apaga o cookie da sessão.
+
 ## Ao criar uma rota
 
 Explique:
@@ -23,6 +44,24 @@ Explique:
 As rotas devem validar os dados antes de mudar o banco.
 
 ## Usuário
+
+```text
+GET /usuarios
+```
+
+Lista os usuários sem mostrar senhas.
+
+```text
+GET /usuarios/:id
+```
+
+Mostra os dados públicos de um usuário.
+
+```text
+POST /usuarios
+```
+
+Cria um usuário. Envia nome, email, senha e, opcionalmente, bio.
 
 ```text
 PUT /usuarios/me/username
@@ -122,3 +161,5 @@ DELETE /medias/:id
 ```
 
 Apaga uma mídia própria do banco e do Cloudinary.
+
+Os arquivos ficam na pasta `enciclolixo/media` dentro do Cloudinary.

@@ -152,6 +152,15 @@ routes.put("/me/username", protectRoute, async (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(404).json({
         e: "Usuário não encontrado."
+      });
+    }
+
+    return res.json({
+      username: normalizedUsername
+    });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.

@@ -45,7 +45,7 @@ routes.post("/", protectRoute, async(req, res) => {
       e: "A decrição é obrigatória."
     });
   }
-    const mediaType = req.file.mimetype.startsWith("/video")
+    const mediaType = req.file.mimetype.startsWith("video/")
       ? "video"
       : "image";
     const urlMedia = "https://https://api.cloudinary.com/v1_1/demo/image/upload";
@@ -56,14 +56,14 @@ routes.post("/", protectRoute, async(req, res) => {
         `, [postId ? Number(postID) : null,
           description.trim(),
           mediaType,
-          mediaUrl
+          urlMedia
         ]
       );
 
       return res.status(201).json({
         id: result.insertId,
         description: description.trim(),
-      url: mediaUrl,
+      url: urlMedia,
       media_type: mediaType,
       post_id: postId ? Number(postId) : null
       });

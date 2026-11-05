@@ -1,4 +1,3 @@
-current_file_path: server/middleware/routesProtector.js
 import jwt from "jsonwebtoken";
 import pool from "../src/config/db.js";
 

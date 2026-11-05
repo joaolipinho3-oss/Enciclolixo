@@ -5,6 +5,7 @@ SQL_BASICS.TXT
 /node_modules
 /userdata
 .env
+cookies.txt
 # ignore all files ending with .json
 *.json
 

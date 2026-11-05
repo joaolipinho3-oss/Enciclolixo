@@ -6,8 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { requireOwner } from "../../middleware/requireOwner.js";
-import { protectRoute } from "../../middleware/routesProtector.js";
+import {protectRoute, requireOwner} from "../../middleware/routesProtector.js";
 
 const routes = Router();
 const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));
@@ -248,7 +247,7 @@ routes.put(`/:id/bio`, protectRoute, requireOwner, async (req, res) => {
 //Atualiza a bio do usuário no db.
 routes.put("/me/bio", protectRoute, async (req, res) => { 
   const { bio } = req.body;
-  
+
     if (typeof bio !== "string" || bio.trim().length > 1000) {
       return res.status(400).json({
         e: "A bio deve ter no máximo 1000 caracteres."

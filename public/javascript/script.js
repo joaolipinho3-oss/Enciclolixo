@@ -353,6 +353,28 @@ async function loadComments(postId, modal) {
       throw new Error("Não foi possível carregar os comentários.");
     }
 
+    const comments = await response.json();
+    commentsList.replaceChildren();
+    comments.forEach((item) => appendComment(commentsList, item.username, item.content));
+  } catch (error) {
+    console.error("Erro ao carregar comentários:", error);
+  }
+}
+
+function appendComment(commentsList, username, content) {
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
+
+  comment.className = "comment";
+  author.textContent = username;
+  text.textContent = content;
+  comment.append(author, text);
+  commentItem.append(comment);
+  commentsList.append(commentItem);
+}
+
 document.addEventListener("click", (event) => {
   const openCommentButton = event.target.closest(".btn-openComments");
   if (openCommentButton) {
@@ -377,7 +399,7 @@ document.addEventListener("click", (event) => {
 });
 
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const commentForm = event.target.closest(".comment-form");
   if (!commentForm) {
     return;
@@ -397,19 +419,36 @@ document.addEventListener("submit", (event) => {
     return;
   }
 
-  const commentItem = document.createElement("li");
-  const comment = document.createElement("div");
-  const author = document.createElement("h4");
-  const text = document.createElement("p");
+  const postId = commentForm.closest(".comment-section")?.id.replace("comment-section-", "");
+  if (!postId || !loggedUser) {
+    return;
+  }
 
-  comment.className = "comment";
-  author.textContent = "Você";
-  text.textContent = commentText;
-  comment.append(author, text);
-  commentItem.append(comment);
-  commentsList.append(commentItem);
+  const submitButton = commentForm.querySelector("button[type='submit']");
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
 
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: commentText }),
+      },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível salvar o comentário.");
+    }
+
+    appendComment(commentsList, data.username, data.content);
     commentForm.reset();
+  } catch (error) {
+    console.error("Erro ao salvar comentário:", error);
+  } finally {
 });
 const commentButtons = document.querySelectorAll(".btn-openComments");
 const modalComments = document.querySelectorAll(".modal-comments");

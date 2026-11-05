@@ -172,6 +172,7 @@ routes.put("/me/username", protectRoute, async (req, res) => {
   }
 });
 
+
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
 routes.put("/:id/photo", protectRoute, requireOwner, upload.single("photo"), async (req, res) => {

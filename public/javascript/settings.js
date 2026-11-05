@@ -1,6 +1,5 @@
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
-const authStorageKey = "enciclolixoUser";
 const apiBaseUrl = "http://localhost:3000";
 
 const deleteAccountButton = document.getElementById("delete-account");
@@ -10,17 +9,19 @@ const photoInput = document.getElementById("photo");
 const savePhotoButton = document.getElementById("save-photo");
 const profilePreview = document.getElementById("profile-preview");
 const photoMessage = document.getElementById("photo-message");
+const usernameForm = document.getElementById("username-form");
+const usernameInput = document.getElementById("username");
+const currentUsername = document.getElementById("current-username");
+const usernameMessage = document.getElementById("username-message");
 
 let loggedUser = null;
-try {
-	loggedUser = JSON.parse(localStorage.getItem(authStorageKey));
-} catch {
-	localStorage.removeItem(authStorageKey);
-}
 
-if (!loggedUser?.id) {
-	window.alert("Você precisa estar logado para acessar as configurações.");
-	window.location.href = "index.html";
+function showUsernameMessage(message, isError = false) {
+	if (!usernameMessage) {
+		return;
+	}
+	usernameMessage.textContent = message;
+	usernameMessage.style.color = isError ? "#b00020" : "inherit";
 }
 
 function showSettingsMessage(message, isError = false) {
@@ -81,7 +82,7 @@ savePhotoButton?.addEventListener("click", async () => {
 	try {
 		const resposta = await fetch(
 			`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
-			{ method: "PUT", body: formData },
+			{ method: "PUT", body: formData, credentials: "include" },
 		);
 		const data = await resposta.json();
 		if (!resposta.ok) {
@@ -89,7 +90,6 @@ savePhotoButton?.addEventListener("click", async () => {
 		}
 
 		loggedUser.profile_photo = data.profile_photo;
-		localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
 		profilePreview.src = data.profile_photo;
 		photoInput.value = "";
 		showPhotoMessage("Foto atualizada com sucesso.");
@@ -104,17 +104,7 @@ savePhotoButton?.addEventListener("click", async () => {
 });
 
 async function deleteAccount() {
-	//let não precisa de expressão, pose ser declarado como any e não precisa receber null
-	let user;
-/*Salvar a autênticação no localstorage é apenas provisório, futuramente implementar a utilização de tokens ou cookies na sessão para validar o usuário e manter sua permanência enquanto não faz o logout*/
-
-	try { //Salva a autenticação no localStorage
-		user = JSON.parse(localStorage.getItem(authStorageKey));
-	} catch {
-		localStorage.removeItem(authStorageKey);
-	}
-
-	if (!user?.id) {
+	if (!loggedUser?.id) {
 		showSettingsMessage("Faça login para excluir sua conta.", true);
 		return;
 	}
@@ -132,8 +122,9 @@ async function deleteAccount() {
 	showSettingsMessage("Excluindo conta...");
 
 	try {
-		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(user.id)}`, {
+		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`, {
 			method: "DELETE",
+			credentials: "include",
 			headers: {
 				Accept: "application/json",
 			},
@@ -150,7 +141,6 @@ async function deleteAccount() {
 			throw new Error(data.error || "Não foi possível excluir a conta.");
 		}
 
-		localStorage.removeItem(authStorageKey);
 		showSettingsMessage("Conta excluída com sucesso.");
 		window.location.href = "index.html";
 	} catch (error) {
@@ -158,8 +148,8 @@ async function deleteAccount() {
 			error instanceof Error ? error.message : "Erro de conexão com a API.",
 			true,
 		);
-		if (trigger) {
-			trigger.disabled = false;
+		if (gatilho) {
+			gatilho.disabled = false;
 		}
 	}
 }
@@ -168,4 +158,89 @@ deleteAccountButton?.addEventListener("click", deleteAccount);
 deleteAccountForm?.addEventListener("submit", (event) => {
 	event.preventDefault();
 	deleteAccount();
+});
+
+async function loadAuthenticatedUser() {
+	try {
+		const response = await fetch(`${apiBaseUrl}/auth/me`, {
+			credentials: "include",
+		});
+
+		if (!response.ok) {
+			throw new Error("Sua sessão expirou. Faça login novamente.");
+		}
+
+		loggedUser = await response.json();
+		if (profilePreview && loggedUser.profile_photo) {
+			profilePreview.src = loggedUser.profile_photo;
+		}
+		const currentUsername = document.getElementById("current-username");
+		if (currentUsername) {
+			currentUsername.textContent = loggedUser.username;
+		}
+		if (usernameInput) {
+			usernameInput.value = loggedUser.username;
+		}
+	} catch (error) {
+		window.alert(
+			error instanceof Error
+				? error.message
+				: "Você precisa estar logado para acessar as configurações.",
+		);
+		window.location.href = "index.html";
+	}
+}
+
+loadAuthenticatedUser();
+
+usernameForm?.addEventListener("submit", async (event) => {
+	event.preventDefault();
+
+	const username = usernameInput?.value.trim() || "";
+	if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+		showUsernameMessage(
+			"Use de 3 a 24 caracteres: letras, números, ponto, hífen ou sublinhado.",
+			true,
+		);
+		return;
+	}
+
+	const submitButton = usernameForm.querySelector("button[type='submit']");
+	if (submitButton) {
+		submitButton.disabled = true;
+	}
+	showUsernameMessage("Salvando nome...");
+
+	try {
+		const response = await fetch(`${apiBaseUrl}/usuarios/me/username`, {
+			method: "PUT",
+			credentials: "include",
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+			},
+			body: JSON.stringify({ username }),
+		});
+		const data = await response.json();
+
+		if (!response.ok) {
+			throw new Error(data.e || "Não foi possível atualizar o nome.");
+		}
+
+		loggedUser = { ...loggedUser, username: data.username };
+		if (currentUsername) {
+			currentUsername.textContent = data.username;
+		}
+		usernameInput.value = data.username;
+		showUsernameMessage("Nome de usuário atualizado com sucesso.");
+	} catch (error) {
+		showUsernameMessage(
+			error instanceof Error ? error.message : "Erro de conexão com a API.",
+			true,
+		);
+	} finally {
+		if (submitButton) {
+			submitButton.disabled = false;
+		}
+	}
 });

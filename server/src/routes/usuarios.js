@@ -6,6 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import {protectRoute, requireOwner} from "../../middleware/routesProtector.js";
 
 const routes = Router();
 const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));
@@ -41,7 +42,7 @@ routes.get("/", async (req, res) => {
 
 // GET /usuarios/:id
 // Busca os dados públicos de um usuário pelo ID informado na URL.
-routes.get("/:id", async (req, res) => {
+routes.get("/:id",  async (req, res) => {
   try {
         const [users] = await pool.execute(
           "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ?",
@@ -115,10 +116,66 @@ routes.post("/", async (req, res) => {
   }
 });
 
+// PUT /usuarios/me/username
+// Atualiza o nome do usuário autenticado sem confiar em um ID enviado pelo cliente.
+routes.put("/me/username", protectRoute, async (req, res) => {
+  const username = req.body?.username;
+
+  if (
+    typeof username !== "string" ||
+    !/^[A-Za-z0-9._-]{3,24}$/.test(username.trim())
+  ) {
+    return res.status(400).json({
+      e: "O nome deve ter de 3 a 24 caracteres e usar apenas letras, números, ponto, hífen ou sublinhado."
+    });
+  }
+
+  const normalizedUsername = username.trim();
+
+  try {
+    const [existingUsers] = await pool.execute(
+      "SELECT id FROM users WHERE username = ? AND id <> ? LIMIT 1",
+      [normalizedUsername, req.user.id]
+    );
+
+    if (existingUsers.length > 0) {
+      return res.status(409).json({
+        e: "Este nome de usuário já está em uso."
+      });
+    }
+
+    const [result] = await pool.execute(
+      "UPDATE users SET username = ? WHERE id = ?",
+      [normalizedUsername, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        e: "Usuário não encontrado."
+      });
+    }
+
+    return res.json({
+      username: normalizedUsername
+    });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        e: "Este nome de usuário já está em uso."
+      });
+    }
+
+    console.error("Erro ao atualizar nome de usuário:", error);
+    return res.status(500).json({
+      e: "Não foi possível atualizar o nome de usuário."
+    });
+  }
+});
+
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
-routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
+routes.put("/:id/photo", protectRoute, requireOwner, upload.single("photo"), async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -167,7 +224,7 @@ routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
 
 // DELETE /usuarios/:id
 // Exclui o usuário e remove também a foto de perfil salva no servidor.
-routes.delete("/:id", async (req, res) => {
+routes.delete("/:id", protectRoute, requireOwner, async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -206,7 +263,7 @@ routes.delete("/:id", async (req, res) => {
 
 //Rota de atualizar BIO, METHOD : PUT
 //Atualiza a bio do usuário no db.
-routes.put(`/:id/bio`, async (req, res) => {
+routes.put(`/:id/bio`, protectRoute, requireOwner, async (req, res) => {
   const userId = Number(req.params.id);
   const {bio} = req.body;
 
@@ -242,4 +299,26 @@ routes.put(`/:id/bio`, async (req, res) => {
       error: "Não foi possível atualizar a bio."
   });
 }});
+//Rota de atualizar BIO, METHOD : PUT
+//Atualiza a bio do usuário no db.
+routes.put("/me/bio", protectRoute, async (req, res) => { 
+  const { bio } = req.body;
+
+    if (typeof bio !== "string" || bio.trim().length > 1000) {
+      return res.status(400).json({
+        e: "A bio deve ter no máximo 1000 caracteres."
+      });
+    }
+
+    await pool.execute(
+      "UPDATE users SET bio = ? WHERE id = ?",
+      [bio.trim(), req.user.id]
+    );
+
+    return res.json({
+      bio: bio.trim()
+    });
+  }
+);
+
 export default routes;

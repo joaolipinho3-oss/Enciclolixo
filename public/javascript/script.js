@@ -14,21 +14,42 @@ if (menuButton && sideNav) {
   });
 }
 
+const postsApiUrl = "http://localhost:3000";
+
 // Script para o botão de Curtir (posts.html)
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const likeButton = event.target.closest(".btn-like");
 
   if (!likeButton) {
     return;
   }
 
-  likeButton.classList.toggle("Curtido");
-  if (likeButton.classList.contains("Curtido")) {
-    likeButton.style.backgroundColor = "green";
-    likeButton.textContent = "✅Curtido";
-  } else {
-    likeButton.style.backgroundColor = "#3e438b";
-    likeButton.textContent = "❤️Curtir";
+  const postId = likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
+  if (!postId || !loggedUser) {
+    return;
+  }
+
+  const liked = likeButton.classList.contains("Curtido");
+  likeButton.disabled = true;
+
+  try {
+    const response = await fetch(`${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`, {
+      method: liked ? "DELETE" : "PUT",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.e || "Não foi possível atualizar a curtida.");
+    }
+
+    likeButton.classList.toggle("Curtido", !liked);
+    likeButton.style.backgroundColor = !liked ? "green" : "#3e438b";
+    likeButton.textContent = !liked ? "✅Curtido" : "❤️Curtir";
+  } catch (error) {
+    console.error("Erro ao atualizar curtida:", error);
+  } finally {
+    likeButton.disabled = false;
   }
 });
 
@@ -42,7 +63,7 @@ const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
-const authStorageKey = "enciclolixoUser";
+const createPostAuthor = document.getElementById("createPostAuthor");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 
 function updateAuthUI(user) {
@@ -65,6 +86,9 @@ function updateAuthUI(user) {
   if (profileBio && user?.bio) {
     profileBio.textContent = user.bio;
   }
+  if (createPostAuthor) {
+    createPostAuthor.value = user?.username || "";
+  }
   if (loginButton) {
     loginButton.style.display = user ? "none" : "";
   }
@@ -74,15 +98,6 @@ function updateAuthUI(user) {
 }
 
 let loggedUser = null;
-const storedUser = localStorage.getItem(authStorageKey);
-if (storedUser) {
-  try {
-    loggedUser = JSON.parse(storedUser);
-  } catch (error) {
-    localStorage.removeItem(authStorageKey);
-    console.error("Não foi possível restaurar o login salvo:", error);
-  }
-}
 updateAuthUI(null);
 
 async function restoreAuthenticatedUser() {
@@ -92,17 +107,14 @@ async function restoreAuthenticatedUser() {
     });
 
     if (!response.ok) {
-      localStorage.removeItem(authStorageKey);
       loggedUser = null;
       updateAuthUI(null);
       return;
     }
 
     loggedUser = await response.json();
-    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
     updateAuthUI(loggedUser);
   } catch (error) {
-    localStorage.removeItem(authStorageKey);
     loggedUser = null;
     updateAuthUI(null);
     console.error("Não foi possível verificar a sessão:", error);
@@ -155,7 +167,6 @@ if (loginForm) {
       throw new Error("Não foi possível realizar o login, " + (resposta.e || resposta.error))
     }
     loggedUser = resposta;
-    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
     updateAuthUI(loggedUser);
     loginForm.reset();
     loginModal.close();
@@ -176,7 +187,6 @@ if (logoutButton) {
     } catch (error) {
       console.error("Não foi possível encerrar a sessão no servidor:", error);
     }
-    localStorage.removeItem(authStorageKey);
     loggedUser = null;
     updateAuthUI(null);
   });
@@ -207,28 +217,39 @@ if (closeCreatePostModal && createPostModal) {
 }
 
 if (createPostForm && createPostModal) {
-  createPostForm.addEventListener("submit", (event) => {
+  createPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const author = createPostForm.elements.author.value.trim();
     const title = createPostForm.elements.title.value.trim();
     const content = createPostForm.elements.content.value.trim();
 
-    if (!author || !title || !content) {
+    if (!loggedUser || !title || !content) {
       return;
     }
 
-    const postId = String(Date.now());
+    try {
+      const response = await fetch("http://localhost:3000/posts", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível criar o post.");
+      }
 
-    const article = document.createElement("article");
+      const postId = String(data.id);
+      const article = document.createElement("article");
     article.className = "post";
+      article.dataset.postId = postId;
 
     const postHeader = document.createElement("div");
     postHeader.className = "post-header";
 
     const authorName = document.createElement("h3");
     authorName.className = "post-author";
-    authorName.textContent = author;
+    authorName.textContent = loggedUser.username;
 
     const postDate = document.createElement("span");
     postDate.className = "post-date";
@@ -248,6 +269,7 @@ if (createPostForm && createPostModal) {
     const likeButton = document.createElement("button");
     likeButton.className = "btn-like";
     likeButton.type = "button";
+    likeButton.dataset.postId = postId;
     likeButton.textContent = "❤️Curtir";
 
     const commentButton = document.createElement("button");
@@ -287,6 +309,9 @@ if (createPostForm && createPostModal) {
     createPostForm.reset();
     createPostModal.close();
     createPostModal.classList.remove("Modalactive");
+    } catch (error) {
+      console.error("Erro ao criar post:", error);
+    }
   });
 }
 
@@ -303,6 +328,7 @@ function openCommentModal(postId, focusInput = false) {
   }
 
   modal.classList.add("Modalactive");
+  loadComments(postId, modal);
 
   if (focusInput) {
     const input = modal.querySelector('input[name="comment"]');
@@ -310,6 +336,43 @@ function openCommentModal(postId, focusInput = false) {
       input.focus();
     }
   }
+}
+
+async function loadComments(postId, modal) {
+  const commentsList = modal.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      throw new Error("Não foi possível carregar os comentários.");
+    }
+
+    const comments = await response.json();
+    commentsList.replaceChildren();
+    comments.forEach((item) => appendComment(commentsList, item.username, item.content));
+  } catch (error) {
+    console.error("Erro ao carregar comentários:", error);
+  }
+}
+
+function appendComment(commentsList, username, content) {
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
+
+  comment.className = "comment";
+  author.textContent = username;
+  text.textContent = content;
+  comment.append(author, text);
+  commentItem.append(comment);
+  commentsList.append(commentItem);
 }
 
 document.addEventListener("click", (event) => {
@@ -336,7 +399,7 @@ document.addEventListener("click", (event) => {
 });
 
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const commentForm = event.target.closest(".comment-form");
   if (!commentForm) {
     return;
@@ -356,19 +419,40 @@ document.addEventListener("submit", (event) => {
     return;
   }
 
-  const commentItem = document.createElement("li");
-  const comment = document.createElement("div");
-  const author = document.createElement("h4");
-  const text = document.createElement("p");
+  const postId = commentForm.closest(".comment-section")?.id.replace("comment-section-", "");
+  if (!postId || !loggedUser) {
+    return;
+  }
 
-  comment.className = "comment";
-  author.textContent = "Você";
-  text.textContent = commentText;
-  comment.append(author, text);
-  commentItem.append(comment);
-  commentsList.append(commentItem);
+  const submitButton = commentForm.querySelector("button[type='submit']");
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
 
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: commentText }),
+      },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível salvar o comentário.");
+    }
+
+    appendComment(commentsList, data.username, data.content);
     commentForm.reset();
+  } catch (error) {
+    console.error("Erro ao salvar comentário:", error);
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  }
 });
 const commentButtons = document.querySelectorAll(".btn-openComments");
 const modalComments = document.querySelectorAll(".modal-comments");
@@ -417,22 +501,21 @@ if (editStatusButton && bioText) {
     if (event.key !== "Enter") {
       return;
     }
-    envent.preventDefault();
+    event.preventDefault();
 
-    const usuario = JSON.parse(localStorage.getItem("enciclolixoUser"));
-
-    if (!user?.id) {
-      console.error("Usuario não logado. ")
+    if (!loggedUser?.id) {
+      console.error("Usuário não logado.");
       return;
     }
 
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(`http://localhost:3000/usuarios/${usuario.id}/bio`, {
+      const requisicao = await fetch(`http://localhost:3000/usuarios/${loggedUser.id}/bio`, {
         method : "PUT",
+        credentials: "include",
         headers: {
-          "Contet-Type": "application/json"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           bio: novaBio
@@ -444,9 +527,7 @@ if (editStatusButton && bioText) {
       }
       const resposta = await requisicao.json();
 
-      usuario.bio = resposta.bio
-      localStorage.setItem("enciclolixoUser", JSON.stringify(usuario))
-
+      loggedUser.bio = resposta.bio;
       bioText.textContent = resposta.bio
       bioText.contentEditable = "false"
     } catch (error) {

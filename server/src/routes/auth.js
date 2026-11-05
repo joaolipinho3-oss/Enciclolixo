@@ -39,7 +39,7 @@ function readCookie(request, name) {
   }
 }
 
-// POST /auth/login
+// POST /login
 routes.post("/login", async (req, res) => {
   const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -84,7 +84,7 @@ routes.post("/login", async (req, res) => {
   }
 });
 
-// GET /auth/me
+// GET /me
 routes.get("/me", async (req, res) => {
   const token = readCookie(req, authCookieName);
   if (!token) {
@@ -117,7 +117,7 @@ routes.get("/me", async (req, res) => {
   }
 });
 
-// POST /auth/logout
+// POST /logout
 routes.post("/logout", (_req, res) => {
   res.clearCookie(authCookieName, {
     httpOnly: true,

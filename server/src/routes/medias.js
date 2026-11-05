@@ -1,5 +1,6 @@
 import { Router } from "express";
 import pool from "../config/db.js";
+import { protectRoute } from "../../middleware/routesProtector.js";
 
 const routes = Router();
 
@@ -31,7 +32,7 @@ routes.get("/", async (req, res) => {
 });
 
 //Implementação futura da rota de post enviar medias.
-routes.post("/", async(req, res) => {
+routes.post("/", protectRoute, async(req, res) => {
   if(!req.file){
     return res.status(400).json({
       e: "Envie um arquivo no campo de media."
@@ -44,7 +45,7 @@ routes.post("/", async(req, res) => {
       e: "A decrição é obrigatória."
     });
   }
-    const mediaType = req.file.mimetype.startsWith("/video")
+    const mediaType = req.file.mimetype.startsWith("video/")
       ? "video"
       : "image";
     const urlMedia = "https://https://api.cloudinary.com/v1_1/demo/image/upload";
@@ -55,14 +56,14 @@ routes.post("/", async(req, res) => {
         `, [postId ? Number(postID) : null,
           description.trim(),
           mediaType,
-          mediaUrl
+          urlMedia
         ]
       );
 
       return res.status(201).json({
         id: result.insertId,
         description: description.trim(),
-      url: mediaUrl,
+      url: urlMedia,
       media_type: mediaType,
       post_id: postId ? Number(postId) : null
       });

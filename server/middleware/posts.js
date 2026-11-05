@@ -1,28 +1,264 @@
-import {Router} from 'express';
-import pool from '../src/config/db.js';
-import {autenticacaoRequisicao} from './autenticarUsuario.js'
+import { Router } from "express";
+import pool from "../src/config/db.js";
+import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
 
-routes.get("/", autenticacaoRequisicao, async (req, res) => {
-    try {
-        const[postList] = pool.execute(
-            `SELECT
-                post.id
-                post.author
-                post.tittle
-                post.content
-                post.type
-                post.created_at
-            `
-        )
-        return res.json(postList)
-        
-    } catch (e) {
-        console.error("Erro ao listar posts:", error);
+async function postExists(postId) {
+  const [posts] = await pool.execute(
+    "SELECT id FROM posts WHERE id = ? LIMIT 1",
+    [postId]
+  );
+  return posts.length > 0;
+}
 
-        return res.status(500).json({
-            e: "Não foi possível carregar os posts."
-        });
+routes.get("/", protectRoute, async (_req, res) => {
+  try {
+    const [postList] = await pool.execute(
+      `SELECT id, author_id, title, content, created_at
+       FROM posts
+       ORDER BY created_at DESC`
+    );
+    return res.json(postList);
+  } catch (error) {
+    console.error("Erro ao listar posts:", error);
+    return res.status(500).json({
+      e: "Não foi possível carregar os posts."
+    });
+  }
+});
+
+routes.post("/", protectRoute, async (req, res) => {
+  const { title, content } = req.body;
+
+  if (
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof content !== "string" ||
+    !content.trim()
+  ) {
+    return res.status(400).json({
+      e: "Título e conteúdo são obrigatórios."
+    });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      `INSERT INTO posts (author_id, title, content)
+       VALUES (?, ?, ?)`,
+      [req.user.id, title.trim(), content.trim()]
+    );
+
+    return res.status(201).json({
+      id: result.insertId,
+      author_id: req.user.id,
+      title: title.trim(),
+      content: content.trim()
+    });
+  } catch (error) {
+    console.error("Erro ao criar post:", error);
+    return res.status(500).json({
+      e: "Não foi possível criar o post."
+    });
+  }
+});
+
+routes.get("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
     }
-})
+
+    const [comments] = await pool.execute(
+      `SELECT comments.id, comments.content, comments.created_at,
+              comments.user_id, users.username
+       FROM comments
+       INNER JOIN users ON users.id = comments.user_id
+       WHERE comments.post_id = ?
+       ORDER BY comments.created_at ASC`,
+      [postId]
+    );
+    return res.json(comments);
+  } catch (error) {
+    console.error("Erro ao listar comentários:", error);
+    return res.status(500).json({ e: "Não foi possível carregar os comentários." });
+  }
+});
+
+routes.post("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+  const content = req.body?.content;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (typeof content !== "string" || !content.trim() || content.trim().length > 300) {
+    return res.status(400).json({
+      e: "O comentário deve ter entre 1 e 300 caracteres."
+    });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    const normalizedContent = content.trim();
+    const [result] = await pool.execute(
+      `INSERT INTO comments (post_id, user_id, content)
+       VALUES (?, ?, ?)`,
+      [postId, req.user.id, normalizedContent]
+    );
+
+    return res.status(201).json({
+      id: result.insertId,
+      post_id: postId,
+      user_id: req.user.id,
+      username: req.user.username,
+      content: normalizedContent
+    });
+  } catch (error) {
+    console.error("Erro ao criar comentário:", error);
+    return res.status(500).json({ e: "Não foi possível salvar o comentário." });
+  }
+});
+
+routes.put("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await pool.execute(
+      `INSERT INTO post_likes (post_id, user_id)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE post_id = post_id`,
+      [postId, req.user.id]
+    );
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao salvar curtida:", error);
+    return res.status(500).json({ e: "Não foi possível salvar a curtida." });
+  }
+});
+
+routes.delete("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM post_likes WHERE post_id = ? AND user_id = ?",
+      [postId, req.user.id]
+    );
+
+    if (result.affectedRows === 0 && !(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao remover curtida:", error);
+    return res.status(500).json({ e: "Não foi possível remover a curtida." });
+  }
+});
+
+routes.put("/:id", protectRoute, async (req, res) => {
+  const postId = Number(req.params.id);
+  const { title, content } = req.body;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof content !== "string" ||
+    !content.trim()
+  ) {
+    return res.status(400).json({
+      e: "Título e conteúdo são obrigatórios."
+    });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      `UPDATE posts
+       SET title = ?, content = ?
+       WHERE id = ? AND author_id = ?`,
+      [title.trim(), content.trim(), postId, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      const [posts] = await pool.execute(
+        "SELECT id FROM posts WHERE id = ? LIMIT 1",
+        [postId]
+      );
+      return res.status(posts.length === 0 ? 404 : 403).json({
+        e: posts.length === 0
+          ? "Post não encontrado."
+          : "Você não pode editar este post."
+      });
+    }
+
+    return res.json({
+      id: postId,
+      author_id: req.user.id,
+      title: title.trim(),
+      content: content.trim()
+    });
+  } catch (error) {
+    console.error("Erro ao editar post:", error);
+    return res.status(500).json({ e: "Não foi possível editar o post." });
+  }
+});
+
+routes.delete("/:id", protectRoute, async (req, res) => {
+  const postId = Number(req.params.id);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM posts WHERE id = ? AND author_id = ?",
+      [postId, req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      const [posts] = await pool.execute(
+        "SELECT id FROM posts WHERE id = ? LIMIT 1",
+        [postId]
+      );
+      return res.status(posts.length === 0 ? 404 : 403).json({
+        e: posts.length === 0
+          ? "Post não encontrado."
+          : "Você não pode excluir este post."
+      });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao excluir post:", error);
+    return res.status(500).json({ e: "Não foi possível excluir o post." });
+  }
+});
+
+export default routes;

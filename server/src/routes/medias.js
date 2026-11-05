@@ -1,4 +1,5 @@
 import { Router } from "express";
+import multer from "multer";
 import pool from "../config/db.js";
 import { protectRoute } from "../../middleware/routesProtector.js";
 

@@ -37,3 +37,15 @@ O arquivo [`sql/interactions.sql`](./sql/interactions.sql) cria:
 A chave de `post_likes` impede curtidas repetidas.
 Comentários e curtidas relacionados podem ser removidos quando o post ou o
 usuário é excluído.
+
+## Mídias
+
+A tabela `media` guarda o link do arquivo no Cloudinary.
+O campo `public_id` guarda o identificador usado para trocar ou excluir o
+arquivo no Cloudinary.
+
+Para adicionar esse campo em um banco que já existe, rode:
+
+```bash
+mysql -u seu_usuario -p seu_banco < docs/sql/media.sql
+```

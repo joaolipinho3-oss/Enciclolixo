@@ -54,6 +54,7 @@ docs/     documentação
 - [Funcionalidades](docs/funcionalidades.md)
 - [API](docs/api.md)
 - [Banco de dados](docs/banco-de-dados.md)
+- [Mídias](docs/api.md)
 - [Próximas tarefas](docs/roadmap.md)
 - [Testes](server/tests/tests.md)
 

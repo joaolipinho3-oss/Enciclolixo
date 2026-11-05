@@ -1,0 +1,2 @@
+ALTER TABLE media
+  ADD COLUMN public_id VARCHAR(255) NULL AFTER url;

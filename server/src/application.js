@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/usuarios.js';
 import mediaRoutes from './routes/medias.js';
@@ -13,6 +14,8 @@ O cors é usado para permitir que o front-end
 acesse a api sem problemas de CORS.*/
 
 const application = express();
+const publicDirectory = fileURLToPath(new URL('../../public', import.meta.url));
+const htmlDirectory = fileURLToPath(new URL('../../public/html', import.meta.url));
 application.use(cors({
     origin: process.env.NODE_API_URL || 'http://localhost:3000',
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -28,6 +31,11 @@ application.use("/usuarios", userRoutes);
 application.use("/auth", authRoutes);
 application.use("/medias", mediaRoutes);
 application.use("/posts", postRoutes);
-application.use(express.static(fileURLToPath(new URL('../../public', import.meta.url))));
+application.use("/public", express.static(publicDirectory));
+application.use(express.static(htmlDirectory));
+
+application.get("/", (_request, response) => {
+    response.sendFile(path.join(htmlDirectory, "index.html"));
+});
 
 export default application;

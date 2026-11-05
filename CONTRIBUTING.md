@@ -2,42 +2,37 @@
 
 ## Antes de começar
 
-Leia o [README.md](README.md) para entender como o projeto funciona e como
-rodar o servidor.
+Leia o [README.md](README.md) e veja como ligar o projeto.
 
-## Criando uma alteração
+## Fazer uma alteração
 
-1. Atualize sua cópia do projeto.
-2. Crie uma branch para a alteração:
+1. Atualize o projeto.
+2. Crie uma branch:
 
 ```bash
 git checkout -b feature/nome-da-alteracao
 ```
 
 3. Faça a alteração.
-4. Teste o que foi feito.
-5. Atualize a documentação se a alteração mudar alguma regra ou função do
-   sistema.
+4. Rode os testes.
+5. Atualize a documentação se algo mudou.
 
-## Como escrever a documentação
+## Documentar
 
-Não precisa explicar cada linha do código. Escreva apenas o que outra pessoa
-precisa saber para usar ou continuar o projeto.
+Explique somente o que outra pessoa precisa saber:
 
-Documente:
-
-- o que foi criado;
+- o que foi feito;
 - como usar;
 - quais dados são enviados;
 - quais erros podem aparecer;
 - alguma decisão importante.
 
-Uma alteração pequena, como mudar uma cor, normalmente não precisa de
-documentação. Uma nova rota, uma nova página ou uma mudança no banco precisa.
+Mudanças pequenas, como trocar uma cor, normalmente não precisam de
+documentação. Rotas, páginas e mudanças no banco precisam.
 
 ## Commit
 
-Use uma mensagem curta e explique o que foi feito:
+Use uma mensagem curta:
 
 ```bash
 git add .
@@ -52,13 +47,13 @@ git push -u origin feature/nome-da-alteracao
 
 ## Pull Request
 
-No Pull Request, informe:
+Explique:
 
-- o que foi alterado;
-- como foi testado;
-- se alguma documentação foi atualizada;
-- se ainda existe alguma parte para fazer.
+- o que mudou;
+- como você testou;
+- quais documentos foram atualizados;
+- o que ainda falta fazer.
 
-## Regra importante
+## Importante
 
-Não coloque senhas, tokens ou outras informações do arquivo `.env` no Git.
+Nunca coloque senhas, tokens ou dados do `.env` no Git.

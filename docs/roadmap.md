@@ -1,76 +1,63 @@
-# Próximas implementações
+# Roadmap
 
-Esta lista mostra funcionalidades que ainda precisam ser terminadas.
+Lista simples do que ainda falta fazer no projeto.
 
-## 1. Autenticação no servidor
+## 1. Login e segurança
 
-- criar sessões ou tokens assinados;
-- criar uma rota para consultar o usuário autenticado;
-- criar logout;
-- proteger as rotas que alteram dados;
-- não guardar senha, hash ou token sensível no `localStorage`.
+- terminar o login;
+- consultar quem está logado;
+- fazer logout;
+- proteger as rotas importantes;
+- não salvar senha nem token no `localStorage`.
 
-## 2. Proteger as ações do usuário
+## 2. Perfil
 
-O servidor precisa confirmar quem está fazendo a ação. Isso deve ser aplicado
-a:
+- buscar o usuário no banco;
+- mostrar nome, bio e foto atuais;
+- mostrar os posts do usuário;
+- permitir trocar o nome;
+- validar e impedir nomes repetidos;
+- permitir trocar a foto;
+- permitir editar a bio;
+- permitir excluir a conta.
 
-- atualização do perfil;
-- troca da foto;
-- exclusão da conta;
-- criação de posts;
-- comentários e curtidas.
+## 3. Posts
 
-## 3. Alterar o nome de usuário
+- salvar posts no banco;
+- mostrar os posts reais;
+- criar posts;
+- editar apenas os próprios posts;
+- excluir apenas os próprios posts.
 
-- criar a rota de alteração;
-- validar o nome no servidor;
-- impedir nomes repetidos;
-- atualizar o nome nas páginas.
+## 4. Comentários e curtidas
 
-## 4. Salvar posts
-
-- criar a tabela de posts;
-- criar rotas para listar e criar posts;
-- ligar cada post ao usuário que criou;
-- criar edição e exclusão com verificação do autor.
-
-## 5. Salvar comentários e curtidas
-
-- salvar comentários no banco;
-- ligar comentários aos usuários e posts;
+- salvar comentários;
+- mostrar os comentários;
+- permitir comentar apenas quando estiver logado;
 - salvar curtidas;
 - impedir curtidas repetidas;
-- permitir desfazer uma curtida.
+- permitir retirar a curtida.
 
-## 6. Carregar o perfil real
-
-- buscar os dados do usuário no banco;
-- mostrar nome, bio e foto atuais;
-- mostrar os posts reais do usuário.
-
-## 7. Salvar mídias
+## 5. Mídias
 
 - trocar o arquivo JSON pelo banco;
-- validar os arquivos recebidos;
-- ligar a mídia ao usuário;
-- permitir edição e exclusão pelo autor.
+- validar imagens e vídeos;
+- ligar cada mídia ao usuário ou post correto;
+- permitir editar e excluir a própria mídia.
 
-## 8. Melhorar mensagens e erros
+## 6. Mensagens
 
-- mostrar erros de login;
-- informar erros de rede;
-- mostrar quando uma ação está carregando;
-- avisar quando a sessão expirar;
-- mostrar confirmação depois das alterações.
+- mostrar quando o login dá errado;
+- informar quando a internet ou a API falhar;
+- mostrar quando algo estiver carregando;
+- avisar quando a sessão vencer;
+- confirmar quando uma alteração for salva.
 
-## Ordem sugerida
+## Ordem para fazer
 
-1. Autenticação.
-2. Proteção das rotas.
-3. Alteração do nome.
-4. Perfil real.
-5. Posts.
-6. Comentários e curtidas.
-7. Mídias no banco.
-8. Mensagens e erros.
+1. Login e segurança.
+2. Perfil.
+3. Posts.
+4. Comentários e curtidas.
+5. Mídias.
+6. Mensagens e erros.

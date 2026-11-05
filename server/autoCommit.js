@@ -48,3 +48,53 @@ function parseDiff(diff) {
             file = { header: [line], hunks: [] };
             files.push(file);
             hunk = null;
+        } else if (line.startsWith("@@ ")) {
+            hunk = [line];
+            file.hunks.push(hunk);
+        } else if (hunk) {
+            hunk.push(line);
+        } else if (file && line) {
+            file.header.push(line);
+        }
+    }
+
+    return files;
+}
+function splitHunk(lines, additionLimit, deletionLimit) {
+    const match = lines[0].match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/);
+    if (!match) throw new Error(`Cabeçalho de diff inválido: ${lines[0]}`);
+
+    const oldStart = Number(match[1]);
+    const newStart = Number(match[3]);
+    const heading = match[5];
+    const chunks = [];
+    let current = [];
+    let currentAdded = 0;
+    let currentDeleted = 0;
+    let oldOffset = 0;
+    let newOffset = 0;
+    let chunkOldOffset = 0;
+    let chunkNewOffset = 0;
+
+    function flush() {
+        if (current.length === 0) return;
+
+        const oldCount = current.reduce(
+            (count, line) => count + (line.startsWith("-") || line.startsWith(" ") ? 1 : 0), 0);
+        const newCount = current.reduce(
+            (count, line) => count + (line.startsWith("+") || line.startsWith(" ") ? 1 : 0), 0);
+        const chunkHeader = `@@ -${oldStart + chunkOldOffset},${oldCount} `
+                + `+${newStart + chunkNewOffset},${newCount} @@${heading}`;
+        chunks.push({
+            lines: [chunkHeader, ...current],
+            additions: currentAdded,
+            deletions: currentDeleted
+        });
+        current = [];
+        currentAdded = 0;
+        currentDeleted = 0;
+        chunkOldOffset = oldOffset;
+        chunkNewOffset = newOffset;
+    }
+
+    for (const line of lines.slice(1)) {

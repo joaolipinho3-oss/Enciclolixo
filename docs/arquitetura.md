@@ -1,39 +1,31 @@
-# Arquitetura do projeto
+# Como o projeto está organizado
 
-O projeto é dividido em duas partes principais:
+O projeto tem duas partes:
 
-- `public/`: parte que o usuário vê no navegador;
-- `server/`: parte que recebe as requisições e conversa com o banco.
+- `public/`: o que aparece no navegador;
+- `server/`: o que recebe requests e conversa com o banco.
 
 ## Front-end
 
-As páginas HTML ficam em `public/html`.
-
-Os estilos ficam em `public/CSS`.
-
-Os scripts do navegador ficam em `public/javascript`.
-
-As imagens, fotos e vídeos ficam nas pastas de arquivos de mídia dentro de
-`public`.
+- `public/html`: páginas;
+- `public/CSS`: estilos;
+- `public/javascript`: scripts;
+- `public/Photos` e outras pastas: arquivos de mídia.
 
 ## Back-end
 
-O servidor começa em `server/src/server.js`.
+- `server/src/server.js`: inicia o servidor;
+- `server/src/application.js`: configura a aplicação;
+- `server/src/routes`: rotas;
+- `server/middleware`: regras que rodam antes das rotas;
+- `server/src/config/db.js`: conexão com o banco.
 
-As configurações da aplicação ficam em
-`server/src/application.js`.
+## Como uma ação acontece
 
-As rotas ficam em `server/src/routes`.
-
-Os middlewares ficam em `server/middleware`.
-
-A conexão com o banco fica em `server/src/config/db.js`.
-
-## Como uma ação funciona
-
-1. O usuário faz uma ação na página.
-2. O JavaScript do navegador envia uma requisição.
-3. O Express recebe essa requisição em uma rota.
-4. A rota valida os dados e usa o banco quando necessário.
-5. O servidor envia uma resposta.
-6. A página mostra o resultado para o usuário.
+1. O usuário faz algo na página.
+2. O JavaScript envia um request.
+3. O Express recebe o request.
+4. A rota valida os dados.
+5. A rota usa o banco, quando precisa.
+6. O servidor responde.
+7. A página mostra o resultado.

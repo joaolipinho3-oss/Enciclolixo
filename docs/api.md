@@ -73,16 +73,18 @@ Lista os comentários de um post.
 POST /posts/:postId/comments
 ```
 
+Cria um comentário. O campo `content` deve ter de 1 a 300 caracteres.
+
+## Curtidas
+
 ```text
 PUT /posts/:postId/like
-
-Função: registra uma curtida. Repetir a requisição não cria duplicidade.
-Autenticação: obrigatória.
 ```
+
+Curte um post. Repetir o request não cria outra curtida.
 
 ```text
 DELETE /posts/:postId/like
-
-Função: remove a curtida do usuário autenticado.
-Autenticação: obrigatória.
 ```
+
+Retira a curtida do usuário logado.

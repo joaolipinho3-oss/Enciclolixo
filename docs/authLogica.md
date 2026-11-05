@@ -1,22 +1,26 @@
-# Implementar autenticação com JWT e cookies HttpOnly
+# Login
 
-Finalizar autenticação do projeto começando no backend e depois no `/server/src/routes/auth.js`
+O login usa JWT dentro de um cookie protegido.
 
-Projeto já possui:
+## O que já existe
 
-- Criação de JWT no login;
-- Armazenamento do JWT em cookie HttpOnly;
-- Rota GET e Post: */auth/me* e */auth/logout* respectivamente;
-- Configuração de JWT_SECRET;
-- Credênciais: "include" no frontend.
----
-## 1. Corrigir e revisar autenticação (backend)
+- login;
+- cookie HttpOnly;
+- `GET /auth/me`;
+- `POST /auth/logout`;
+- `JWT_SECRET` no `.env`;
+- `credentials: "include"` no navegador.
 
- Verificar se o fluxo de login está funcionando corretamente:
+## Como o login funciona
 
-    Receber email e senha.
+1. O usuário envia email e senha.
+2. O servidor procura o usuário no banco.
+3. O servidor compara a senha com o hash salvo.
+4. O servidor cria um JWT.
+5. O JWT vai para um cookie HttpOnly.
+6. O servidor retorna apenas os dados públicos do usuário.
 
-    Buscar o usuário no banco de dados.
+O token não deve aparecer no JSON nem no `localStorage`.
 
     Comparar a senha enviada com o hash armazenado.
 

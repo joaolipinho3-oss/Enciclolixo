@@ -14,21 +14,42 @@ if (menuButton && sideNav) {
   });
 }
 
+const postsApiUrl = "http://localhost:3000";
+
 // Script para o botão de Curtir (posts.html)
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const likeButton = event.target.closest(".btn-like");
 
   if (!likeButton) {
     return;
   }
 
-  likeButton.classList.toggle("Curtido");
-  if (likeButton.classList.contains("Curtido")) {
-    likeButton.style.backgroundColor = "green";
-    likeButton.textContent = "✅Curtido";
-  } else {
-    likeButton.style.backgroundColor = "#3e438b";
-    likeButton.textContent = "❤️Curtir";
+  const postId = likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
+  if (!postId || !loggedUser) {
+    return;
+  }
+
+  const liked = likeButton.classList.contains("Curtido");
+  likeButton.disabled = true;
+
+  try {
+    const response = await fetch(`${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`, {
+      method: liked ? "DELETE" : "PUT",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.e || "Não foi possível atualizar a curtida.");
+    }
+
+    likeButton.classList.toggle("Curtido", !liked);
+    likeButton.style.backgroundColor = !liked ? "green" : "#3e438b";
+    likeButton.textContent = !liked ? "✅Curtido" : "❤️Curtir";
+  } catch (error) {
+    console.error("Erro ao atualizar curtida:", error);
+  } finally {
+    likeButton.disabled = false;
   }
 });
 
@@ -221,6 +242,7 @@ if (createPostForm && createPostModal) {
       const postId = String(data.id);
       const article = document.createElement("article");
     article.className = "post";
+      article.dataset.postId = postId;
 
     const postHeader = document.createElement("div");
     postHeader.className = "post-header";
@@ -247,6 +269,7 @@ if (createPostForm && createPostModal) {
     const likeButton = document.createElement("button");
     likeButton.className = "btn-like";
     likeButton.type = "button";
+    likeButton.dataset.postId = postId;
     likeButton.textContent = "❤️Curtir";
 
     const commentButton = document.createElement("button");
@@ -305,6 +328,7 @@ function openCommentModal(postId, focusInput = false) {
   }
 
   modal.classList.add("Modalactive");
+  loadComments(postId, modal);
 
   if (focusInput) {
     const input = modal.querySelector('input[name="comment"]');
@@ -312,6 +336,43 @@ function openCommentModal(postId, focusInput = false) {
       input.focus();
     }
   }
+}
+
+async function loadComments(postId, modal) {
+  const commentsList = modal.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      throw new Error("Não foi possível carregar os comentários.");
+    }
+
+    const comments = await response.json();
+    commentsList.replaceChildren();
+    comments.forEach((item) => appendComment(commentsList, item.username, item.content));
+  } catch (error) {
+    console.error("Erro ao carregar comentários:", error);
+  }
+}
+
+function appendComment(commentsList, username, content) {
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
+
+  comment.className = "comment";
+  author.textContent = username;
+  text.textContent = content;
+  comment.append(author, text);
+  commentItem.append(comment);
+  commentsList.append(commentItem);
 }
 
 document.addEventListener("click", (event) => {
@@ -338,7 +399,7 @@ document.addEventListener("click", (event) => {
 });
 
 // Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const commentForm = event.target.closest(".comment-form");
   if (!commentForm) {
     return;
@@ -358,19 +419,40 @@ document.addEventListener("submit", (event) => {
     return;
   }
 
-  const commentItem = document.createElement("li");
-  const comment = document.createElement("div");
-  const author = document.createElement("h4");
-  const text = document.createElement("p");
+  const postId = commentForm.closest(".comment-section")?.id.replace("comment-section-", "");
+  if (!postId || !loggedUser) {
+    return;
+  }
 
-  comment.className = "comment";
-  author.textContent = "Você";
-  text.textContent = commentText;
-  comment.append(author, text);
-  commentItem.append(comment);
-  commentsList.append(commentItem);
+  const submitButton = commentForm.querySelector("button[type='submit']");
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
 
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: commentText }),
+      },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível salvar o comentário.");
+    }
+
+    appendComment(commentsList, data.username, data.content);
     commentForm.reset();
+  } catch (error) {
+    console.error("Erro ao salvar comentário:", error);
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  }
 });
 const commentButtons = document.querySelectorAll(".btn-openComments");
 const modalComments = document.querySelectorAll(".modal-comments");

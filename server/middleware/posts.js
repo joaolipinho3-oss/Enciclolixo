@@ -4,6 +4,14 @@ import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
 
+async function postExists(postId) {
+  const [posts] = await pool.execute(
+    "SELECT id FROM posts WHERE id = ? LIMIT 1",
+    [postId]
+  );
+  return posts.length > 0;
+}
+
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
@@ -52,6 +60,122 @@ routes.post("/", protectRoute, async (req, res) => {
     return res.status(500).json({
       e: "Não foi possível criar o post."
     });
+  }
+});
+
+routes.get("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    const [comments] = await pool.execute(
+      `SELECT comments.id, comments.content, comments.created_at,
+              comments.user_id, users.username
+       FROM comments
+       INNER JOIN users ON users.id = comments.user_id
+       WHERE comments.post_id = ?
+       ORDER BY comments.created_at ASC`,
+      [postId]
+    );
+    return res.json(comments);
+  } catch (error) {
+    console.error("Erro ao listar comentários:", error);
+    return res.status(500).json({ e: "Não foi possível carregar os comentários." });
+  }
+});
+
+routes.post("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+  const content = req.body?.content;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (typeof content !== "string" || !content.trim() || content.trim().length > 300) {
+    return res.status(400).json({
+      e: "O comentário deve ter entre 1 e 300 caracteres."
+    });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    const normalizedContent = content.trim();
+    const [result] = await pool.execute(
+      `INSERT INTO comments (post_id, user_id, content)
+       VALUES (?, ?, ?)`,
+      [postId, req.user.id, normalizedContent]
+    );
+
+    return res.status(201).json({
+      id: result.insertId,
+      post_id: postId,
+      user_id: req.user.id,
+      username: req.user.username,
+      content: normalizedContent
+    });
+  } catch (error) {
+    console.error("Erro ao criar comentário:", error);
+    return res.status(500).json({ e: "Não foi possível salvar o comentário." });
+  }
+});
+
+routes.put("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await pool.execute(
+      `INSERT INTO post_likes (post_id, user_id)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE post_id = post_id`,
+      [postId, req.user.id]
+    );
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao salvar curtida:", error);
+    return res.status(500).json({ e: "Não foi possível salvar a curtida." });
+  }
+});
+
+routes.delete("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "DELETE FROM post_likes WHERE post_id = ? AND user_id = ?",
+      [postId, req.user.id]
+    );
+
+    if (result.affectedRows === 0 && !(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error("Erro ao remover curtida:", error);
+    return res.status(500).json({ e: "Não foi possível remover a curtida." });
   }
 });
 

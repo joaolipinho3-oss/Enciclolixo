@@ -23,3 +23,14 @@ A tabela [`docs/sql/posts.sql`](./sql/posts.sql) cria os posts relacionados ao
 usuário autor por `author_id`. A exclusão do usuário remove seus posts por
 `ON DELETE CASCADE`; o servidor ainda exige que o autor autenticado seja o
 mesmo dono para editar ou excluir um post.
+
+## Comentários e curtidas
+
+O arquivo [`docs/sql/interactions.sql`](./sql/interactions.sql) cria:
+
+- `comments`, relacionando cada comentário a um post e a um usuário;
+- `post_likes`, usando a chave primária composta `(post_id, user_id)` para
+  impedir curtidas repetidas.
+
+Ambas as tabelas removem seus registros automaticamente quando o post ou o
+usuário relacionado é excluído.

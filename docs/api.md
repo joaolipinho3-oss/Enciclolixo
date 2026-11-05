@@ -81,3 +81,33 @@ DELETE /posts/:id
 Função: exclui um post do usuário autenticado.
 Erros: post inexistente, usuário não sendo o autor ou falha no banco.
 ```
+
+## Comentários e curtidas
+
+```text
+GET /posts/:postId/comments
+
+Função: lista os comentários de um post.
+Autenticação: obrigatória.
+```
+
+```text
+POST /posts/:postId/comments
+
+Função: cria um comentário para o post usando o usuário autenticado.
+Entrada: JSON com `content`, entre 1 e 300 caracteres.
+```
+
+```text
+PUT /posts/:postId/like
+
+Função: registra uma curtida. Repetir a requisição não cria duplicidade.
+Autenticação: obrigatória.
+```
+
+```text
+DELETE /posts/:postId/like
+
+Função: remove a curtida do usuário autenticado.
+Autenticação: obrigatória.
+```

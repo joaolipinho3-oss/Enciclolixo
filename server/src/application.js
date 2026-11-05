@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/usuarios.js';
 import mediaRoutes from './routes/medias.js';
+import cookieParser from 'cookie-parser';
 
 /* Importei o modulo express e o módulo cors e 
 criamos uma aplicação express que escuta na porta 3000.
@@ -17,6 +18,9 @@ application.use(cors({
     credentials: true
 }));
 application.use(express.json());
+
+//Cookie parser middleware para ler cookies nas requisições
+application.use(cookieParser());
 
 //Rotas usadas pela aplicação
 application.use("/usuarios", userRoutes);

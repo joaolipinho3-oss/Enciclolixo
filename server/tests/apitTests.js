@@ -148,3 +148,8 @@ describe("API Enciclolixo", () => {
   });
 
   it("deve rejeitar logout com método incorreto", async () => {
+    const result = await request("/auth/logout");
+
+    assert.notEqual(result.response.status, 204);
+  });
+});

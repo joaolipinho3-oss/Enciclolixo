@@ -46,88 +46,78 @@ Ele verifica os arquivos a cada 30 segundos.
 Quando houver muitas linhas alteradas, ele pode criar um commit parcial.
 O restante será salvo quando você finalizar.
 
-## Executar os testes
+## 3. Rodar os testes
 
-Com o servidor e o `autoCommit.js` em execução, abra um terceiro terminal e
-execute:
+Abra um terceiro terminal e rode:
 
 ```bash
-TEST_EMAIL="usuario@email.com" \
-TEST_PASSWORD="sua-senha" \
-node --test server/tests/api.test.js
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+node --test server/tests/apiTests.js
 ```
 
-Substitua os valores por um usuário existente no banco de dados.
+Use o email e a senha de um usuário que já existe no banco.
 
-Se a API estiver em outra porta ou endereço, defina `API_URL`:
+Se a API estiver em outro endereço, informe `API_URL`:
 
 ```bash
 API_URL="http://localhost:4000" \
-TEST_EMAIL="usuario@email.com" \
-TEST_PASSWORD="sua-senha" \
-node --test server/tests/api.test.js
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+node --test server/tests/apiTests.js
 ```
 
-## O que os testes verificam
+## O que é testado
 
-Os testes devem verificar:
+Os testes conferem se:
 
-- login com credenciais válidas;
-- rejeição de login inválido;
-- criação e leitura do cookie de autenticação;
-- acesso à sessão em `GET /auth/me`;
-- bloqueio de rotas protegidas sem autenticação;
-- listagem de posts;
-- validação de posts sem título ou conteúdo;
-- validação de comentários;
-- listagem de mídias;
-- validação do parâmetro `post_id`;
-- logout.
+- o login funciona;
+- o login sem autenticação é bloqueado;
+- os dados do usuário logado aparecem;
+- os posts podem ser listados;
+- posts sem título ou conteúdo são rejeitados;
+- comentários inválidos são rejeitados;
+- as mídias podem ser listadas;
+- filtros de mídia inválidos são rejeitados;
+- o logout funciona.
 
-O arquivo `requestTests.js` contém apenas funções auxiliares. Ele fornece:
+Se aparecer `pass`, o teste passou.
+Se aparecer `fail`, veja a mensagem para descobrir o que deu errado.
 
-- `request`, para realizar requests HTTP;
-- `cookieHeader`, para preparar cookies de autenticação.
+## 4. Finalizar o autoCommit
 
-## Finalizar e salvar os commits
-
-Depois que os testes terminarem, volte ao terminal onde o `autoCommit.js` está
-rodando e digite:
+Depois que os testes terminarem, volte ao terminal do `autoCommit.js` e digite:
 
 ```text
 final
 ```
 
-O programa irá:
+Isso faz o programa:
 
-1. interromper o monitoramento periódico;
-2. salvar as alterações pendentes;
+1. parar de olhar as alterações;
+2. salvar o que ainda falta;
 3. criar o commit final;
-4. encerrar a execução.
+4. encerrar.
 
-Não feche o terminal nem pressione `Ctrl+C` antes de digitar `final`, caso
-queira que o bloco final seja criado automaticamente.
+## Parar sem finalizar
 
-## Interromper sem finalizar
-
-Para interromper o monitoramento sem concluir o bloco final, pressione:
+Para parar o `autoCommit.js` sem criar o commit final, use:
 
 ```text
 Ctrl+C
 ```
 
-Nesse caso, alterações ainda não salvas pelo `autoCommit.js` podem permanecer
-no diretório de trabalho.
+As alterações que ainda não foram salvas continuarão no projeto.
 
-## Conferir os commits criados
+## Conferir se deu certo
 
-Depois da finalização, confira o histórico:
+Veja os últimos commits:
 
 ```bash
 git --no-pager log --oneline -10
 ```
 
-Confira também se ainda existem alterações pendentes:
+Veja se ainda há arquivos alterados:
 
 ```bash
 git status
@@ -150,17 +140,16 @@ node server/autoCommit.js test "testes do backend"
 Terminal 3:
 
 ```bash
-TEST_EMAIL="usuario@email.com" \
-TEST_PASSWORD="sua-senha" \
-node --test server/tests/api.test.js
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+node --test server/tests/apiTests.js
 ```
 
-Depois dos testes, no terminal 2:
+Depois, no terminal 2:
 
 ```text
 final
 ```
 
-O `autoCommit.js` adiciona todas as alterações encontradas com `git add -A`.
 Por isso, confira o `git status` antes de iniciar o monitoramento para evitar
 que alterações não relacionadas sejam incluídas nos commits.

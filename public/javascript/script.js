@@ -42,7 +42,6 @@ const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
-const authStorageKey = "enciclolixoUser";
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 
 function updateAuthUI(user) {
@@ -74,15 +73,6 @@ function updateAuthUI(user) {
 }
 
 let loggedUser = null;
-const storedUser = localStorage.getItem(authStorageKey);
-if (storedUser) {
-  try {
-    loggedUser = JSON.parse(storedUser);
-  } catch (error) {
-    localStorage.removeItem(authStorageKey);
-    console.error("Não foi possível restaurar o login salvo:", error);
-  }
-}
 updateAuthUI(null);
 
 async function restoreAuthenticatedUser() {
@@ -92,17 +82,14 @@ async function restoreAuthenticatedUser() {
     });
 
     if (!response.ok) {
-      localStorage.removeItem(authStorageKey);
       loggedUser = null;
       updateAuthUI(null);
       return;
     }
 
     loggedUser = await response.json();
-    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
     updateAuthUI(loggedUser);
   } catch (error) {
-    localStorage.removeItem(authStorageKey);
     loggedUser = null;
     updateAuthUI(null);
     console.error("Não foi possível verificar a sessão:", error);
@@ -155,7 +142,6 @@ if (loginForm) {
       throw new Error("Não foi possível realizar o login, " + (resposta.e || resposta.error))
     }
     loggedUser = resposta;
-    localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
     updateAuthUI(loggedUser);
     loginForm.reset();
     loginModal.close();
@@ -176,7 +162,6 @@ if (logoutButton) {
     } catch (error) {
       console.error("Não foi possível encerrar a sessão no servidor:", error);
     }
-    localStorage.removeItem(authStorageKey);
     loggedUser = null;
     updateAuthUI(null);
   });
@@ -417,22 +402,21 @@ if (editStatusButton && bioText) {
     if (event.key !== "Enter") {
       return;
     }
-    envent.preventDefault();
+    event.preventDefault();
 
-    const usuario = JSON.parse(localStorage.getItem("enciclolixoUser"));
-
-    if (!user?.id) {
-      console.error("Usuario não logado. ")
+    if (!loggedUser?.id) {
+      console.error("Usuário não logado.");
       return;
     }
 
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(`http://localhost:3000/usuarios/${usuario.id}/bio`, {
+      const requisicao = await fetch(`http://localhost:3000/usuarios/${loggedUser.id}/bio`, {
         method : "PUT",
+        credentials: "include",
         headers: {
-          "Contet-Type": "application/json"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           bio: novaBio
@@ -444,9 +428,7 @@ if (editStatusButton && bioText) {
       }
       const resposta = await requisicao.json();
 
-      usuario.bio = resposta.bio
-      localStorage.setItem("enciclolixoUser", JSON.stringify(usuario))
-
+      loggedUser.bio = resposta.bio;
       bioText.textContent = resposta.bio
       bioText.contentEditable = "false"
     } catch (error) {

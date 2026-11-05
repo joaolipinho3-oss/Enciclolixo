@@ -1,6 +1,5 @@
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
-const authStorageKey = "enciclolixoUser";
 const apiBaseUrl = "http://localhost:3000";
 
 const deleteAccountButton = document.getElementById("delete-account");
@@ -12,16 +11,6 @@ const profilePreview = document.getElementById("profile-preview");
 const photoMessage = document.getElementById("photo-message");
 
 let loggedUser = null;
-try {
-	loggedUser = JSON.parse(localStorage.getItem(authStorageKey));
-} catch {
-	localStorage.removeItem(authStorageKey);
-}
-
-if (!loggedUser?.id) {
-	window.alert("Você precisa estar logado para acessar as configurações.");
-	window.location.href = "index.html";
-}
 
 function showSettingsMessage(message, isError = false) {
 	if (!settingsMessage) {
@@ -81,7 +70,7 @@ savePhotoButton?.addEventListener("click", async () => {
 	try {
 		const resposta = await fetch(
 			`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
-			{ method: "PUT", body: formData },
+			{ method: "PUT", body: formData, credentials: "include" },
 		);
 		const data = await resposta.json();
 		if (!resposta.ok) {
@@ -89,7 +78,6 @@ savePhotoButton?.addEventListener("click", async () => {
 		}
 
 		loggedUser.profile_photo = data.profile_photo;
-		localStorage.setItem(authStorageKey, JSON.stringify(loggedUser));
 		profilePreview.src = data.profile_photo;
 		photoInput.value = "";
 		showPhotoMessage("Foto atualizada com sucesso.");
@@ -104,17 +92,7 @@ savePhotoButton?.addEventListener("click", async () => {
 });
 
 async function deleteAccount() {
-	//let não precisa de expressão, pose ser declarado como any e não precisa receber null
-	let user;
-/*Salvar a autênticação no localstorage é apenas provisório, futuramente implementar a utilização de tokens ou cookies na sessão para validar o usuário e manter sua permanência enquanto não faz o logout*/
-
-	try { //Salva a autenticação no localStorage
-		user = JSON.parse(localStorage.getItem(authStorageKey));
-	} catch {
-		localStorage.removeItem(authStorageKey);
-	}
-
-	if (!user?.id) {
+	if (!loggedUser?.id) {
 		showSettingsMessage("Faça login para excluir sua conta.", true);
 		return;
 	}
@@ -132,8 +110,9 @@ async function deleteAccount() {
 	showSettingsMessage("Excluindo conta...");
 
 	try {
-		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(user.id)}`, {
+		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`, {
 			method: "DELETE",
+			credentials: "include",
 			headers: {
 				Accept: "application/json",
 			},
@@ -150,7 +129,6 @@ async function deleteAccount() {
 			throw new Error(data.error || "Não foi possível excluir a conta.");
 		}
 
-		localStorage.removeItem(authStorageKey);
 		showSettingsMessage("Conta excluída com sucesso.");
 		window.location.href = "index.html";
 	} catch (error) {
@@ -158,8 +136,8 @@ async function deleteAccount() {
 			error instanceof Error ? error.message : "Erro de conexão com a API.",
 			true,
 		);
-		if (trigger) {
-			trigger.disabled = false;
+		if (gatilho) {
+			gatilho.disabled = false;
 		}
 	}
 }
@@ -169,3 +147,33 @@ deleteAccountForm?.addEventListener("submit", (event) => {
 	event.preventDefault();
 	deleteAccount();
 });
+
+async function loadAuthenticatedUser() {
+	try {
+		const response = await fetch(`${apiBaseUrl}/auth/me`, {
+			credentials: "include",
+		});
+
+		if (!response.ok) {
+			throw new Error("Sua sessão expirou. Faça login novamente.");
+		}
+
+		loggedUser = await response.json();
+		if (profilePreview && loggedUser.profile_photo) {
+			profilePreview.src = loggedUser.profile_photo;
+		}
+		const currentUsername = document.getElementById("current-username");
+		if (currentUsername) {
+			currentUsername.textContent = loggedUser.username;
+		}
+	} catch (error) {
+		window.alert(
+			error instanceof Error
+				? error.message
+				: "Você precisa estar logado para acessar as configurações.",
+		);
+		window.location.href = "index.html";
+	}
+}
+
+loadAuthenticatedUser();

@@ -198,3 +198,53 @@ function createCommits(isFinal = false) {
         const stagedFiles = git(["diff", "--cached", "--name-only"]);
         if (!stagedFiles) {
             if (isFinal) {
+                console.log("Implementação finalizada; não há alterações pendentes.");
+                finished = true;
+                terminal.close();
+            }
+            return;
+        }
+
+        const target = git(["write-tree"]);
+        let base = git(["rev-parse", "HEAD"]);
+        tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "auto-commit-index-"));
+        let changes = countLines(base, target);
+
+        while (changes.additions >= LIMIT || changes.deletions >= LIMIT) {
+            const diff = git(
+                    ["diff", "--no-ext-diff", "--unified=0", "--binary", base, target],
+                    { trim: false });
+            const patch = createChunkPatch(diff);
+            if (!patch) break;
+
+            commitChunk(patch, tempDirectory, base);
+            git(["read-tree", target]);
+            base = git(["rev-parse", "HEAD"]);
+            changes = countLines(base, target);
+        }
+
+        if (isFinal) {
+            const remainingFiles = git(["diff", "--cached", "--name-only"]);
+            if (remainingFiles) {
+                const remainder = countLines(base, target);
+                if ((remainder.additions >= LIMIT - FINAL_MARGIN
+                        && remainder.additions < LIMIT)
+                        || (remainder.deletions >= LIMIT - FINAL_MARGIN
+                            && remainder.deletions < LIMIT)) {
+                    console.log(`Último bloco dentro da margem de ${FINAL_MARGIN} linhas.`);
+                }
+                const message = `${type}: ${description} (final)`;
+                git(["commit", "-m", message]);
+                console.log(`Commit realizado: ${message}`);
+            }
+            console.log("Implementação finalizada!");
+            finished = true;
+            terminal.close();
+        }
+    } catch (error) {
+        console.error("Erro ao realizar commit:", error.stderr?.toString().trim() || error.message);
+    } finally {
+        if (tempDirectory) {
+            fs.rmSync(tempDirectory, { recursive: true, force: true });
+        }
+        processing = false;

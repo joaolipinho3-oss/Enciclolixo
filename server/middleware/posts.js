@@ -84,6 +84,56 @@ routes.get("/:postId/comments", protectRoute, async (req, res) => {
        ORDER BY comments.created_at ASC`,
       [postId]
     );
+    return res.json(comments);
+  } catch (error) {
+    console.error("Erro ao listar comentários:", error);
+    return res.status(500).json({ e: "Não foi possível carregar os comentários." });
+  }
+});
+
+routes.post("/:postId/comments", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+  const content = req.body?.content;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (typeof content !== "string" || !content.trim() || content.trim().length > 300) {
+    return res.status(400).json({
+      e: "O comentário deve ter entre 1 e 300 caracteres."
+    });
+  }
+
+  try {
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    const normalizedContent = content.trim();
+    const [result] = await pool.execute(
+      `INSERT INTO comments (post_id, user_id, content)
+       VALUES (?, ?, ?)`,
+      [postId, req.user.id, normalizedContent]
+    );
+
+    return res.status(201).json({
+      id: result.insertId,
+      post_id: postId,
+      user_id: req.user.id,
+      username: req.user.username,
+      content: normalizedContent
+    });
+  } catch (error) {
+    console.error("Erro ao criar comentário:", error);
+    return res.status(500).json({ e: "Não foi possível salvar o comentário." });
+  }
+});
+
+routes.put("/:postId/like", protectRoute, async (req, res) => {
+  const postId = Number(req.params.postId);
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
   const { title, content } = req.body;

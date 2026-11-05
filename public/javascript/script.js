@@ -192,20 +192,29 @@ if (closeCreatePostModal && createPostModal) {
 }
 
 if (createPostForm && createPostModal) {
-  createPostForm.addEventListener("submit", (event) => {
+  createPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const author = createPostForm.elements.author.value.trim();
     const title = createPostForm.elements.title.value.trim();
     const content = createPostForm.elements.content.value.trim();
 
-    if (!author || !title || !content) {
+    if (!loggedUser || !title || !content) {
       return;
     }
 
-    const postId = String(Date.now());
+    try {
+      const response = await fetch("http://localhost:3000/posts", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível criar o post.");
+      }
 
-    const article = document.createElement("article");
+      const postId = String(data.id);
     article.className = "post";
 
     const postHeader = document.createElement("div");

@@ -151,5 +151,5 @@ Depois, no terminal 2:
 final
 ```
 
-Por isso, confira o `git status` antes de iniciar o monitoramento para evitar
-que alterações não relacionadas sejam incluídas nos commits.
+Antes de ligar o `autoCommit.js`, confira o `git status`.
+Ele usa `git add -A`, então pode incluir todas as alterações pendentes.

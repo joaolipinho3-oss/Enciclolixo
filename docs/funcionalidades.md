@@ -21,7 +21,6 @@ As páginas mostram uma mensagem quando a ação dá certo ou dá erro.
 
 ## Situação atual
 
-Algumas partes ainda estão em desenvolvimento. Por exemplo, certas ações
-funcionam apenas na interface e ainda precisam ser ligadas ao banco de dados.
+Algumas partes ainda estão sendo terminadas.
 
-Veja a lista completa em [roadmap.md](roadmap.md).
+Veja o que falta em [roadmap.md](roadmap.md).

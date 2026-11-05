@@ -81,6 +81,14 @@ Os testes conferem se:
 - filtros de mídia inválidos são rejeitados;
 - o logout funciona.
 
+Também foram testados manualmente:
+
+- upload de uma imagem no Cloudinary;
+- upload de um vídeo no Cloudinary;
+- troca de uma imagem;
+- exclusão da imagem no banco e no Cloudinary;
+- confirmação da pasta `enciclolixo/media`.
+
 Se aparecer `pass`, o teste passou.
 Se aparecer `fail`, veja a mensagem para descobrir o que deu errado.
 

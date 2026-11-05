@@ -19,8 +19,8 @@ routes.get("/", async (req, res) => {
 
   try {
     const query = postId === undefined
-      ? "SELECT id, description FROM media ORDER BY id DESC"
-      : "SELECT id, description FROM media WHERE post_id = ? ORDER BY id DESC";
+      ? "SELECT id, post_id, url, media_type, status FROM media ORDER BY id DESC"
+      : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? ORDER BY id DESC";
     const parameters = postId === undefined ? [] : [Number(postId)];
     const [medias] = await pool.execute(query, parameters);
 

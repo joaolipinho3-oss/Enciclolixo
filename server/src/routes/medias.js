@@ -124,39 +124,64 @@ routes.get("/", async (request, response) => {
 });
 
 // POST /medias
+routes.post("/", protectRoute, parseUpload, async (request, response) => {
+  const postId = Number(request.body.post_id);
 
-  if(typeof description !== "string" || !description.trim()){
-    return res.status(400).json({
-      e: "A decrição é obrigatória."
-    });
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return response.status(400).json({ e: "post_id deve ser um inteiro positivo." });
   }
-    const mediaType = req.file.mimetype.startsWith("video/")
-      ? "video"
-      : "image";
-    const urlMedia = "https://https://api.cloudinary.com/v1_1/demo/image/upload";
+  if (!request.file) {
+    return response.status(400).json({ e: "Envie um arquivo no campo media." });
+  }
+
+  try {
+    if (!(await postBelongsToUser(postId, request.user.id))) {
+      return response.status(403).json({
+        e: "Você só pode enviar mídia para um post seu."
+      });
+    }
+
+    const uploaded = await uploadToCloudinary(request.file);
+    const mediaType = request.file.mimetype.startsWith("video/") ? "video" : "image";
+
     try {
       const [result] = await pool.execute(
-        `INSERT INTO media (post_id, description, url, media_type)
-        VALUE (?, ?, ?, ?)
-        `, [postId ? Number(postID) : null,
-          description.trim(),
-          mediaType,
-          urlMedia
-        ]
+        `INSERT INTO media (post_id, media_type, url, public_id, status)
+         VALUES (?, ?, ?, ?, 'pending')`,
+        [postId, mediaType, uploaded.secure_url, uploaded.public_id]
       );
 
-      return res.status(201).json({
+      return response.status(201).json({
         id: result.insertId,
-        description: description.trim(),
-      url: urlMedia,
-      media_type: mediaType,
-      post_id: postId ? Number(postId) : null
+        post_id: postId,
+        media_type: mediaType,
+        url: uploaded.secure_url,
+        status: "pending"
       });
-    } catch (e) {
-      console.error("Erro ao salvar mídia: ", e);
-      return res.status(500).json({
-        e: "Não foi possível salvar midia"
-      })
+    } catch (error) {
+      await deleteFromCloudinary(uploaded.public_id, uploaded.resource_type);
+      throw error;
+    }
+  } catch (error) {
+    console.error("Erro ao salvar mídia:", error);
+    return response.status(500).json({ e: "Não foi possível salvar a mídia." });
+  }
+});
+
+// PUT /medias/:id
+routes.put("/:id", protectRoute, parseUpload, async (request, response) => {
+  const mediaId = getMediaId(request, response);
+  if (!mediaId) {
+    return;
+  }
+  if (!request.file) {
+    return response.status(400).json({ e: "Envie um novo arquivo no campo media." });
+  }
+
+  try {
+    const currentMedia = await getOwnedMedia(mediaId, request.user.id);
+    if (!currentMedia) {
+      return response.status(404).json({ e: "Mídia não encontrada." });
     }
 })
 export default routes;

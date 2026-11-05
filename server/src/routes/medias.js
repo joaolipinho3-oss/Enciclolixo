@@ -233,3 +233,6 @@ routes.delete("/:id", protectRoute, async (request, response) => {
     console.error("Erro ao excluir mídia:", error);
     return response.status(500).json({ e: "Não foi possível excluir a mídia." });
   }
+});
+
+export default routes;

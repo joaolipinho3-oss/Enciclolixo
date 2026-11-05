@@ -44,16 +44,17 @@ routes.post("/", protectRoute, async (req, res) => {
 
   try {
     const [result] = await pool.execute(
-      `INSERT INTO posts (author, title, content)
-       VALUES (?, ?, ?)`,
-      [req.user.id, title.trim(), content.trim()]
+      `INSERT INTO posts (author, title, content, type)
+       VALUES (?, ?, ?, ?)`,
+      [req.user.id, title.trim(), content.trim(), "text"]
     );
 
     return res.status(201).json({
       id: result.insertId,
       author: req.user.id,
       title: title.trim(),
-      content: content.trim()
+      content: content.trim(),
+      type: "text"
     });
   } catch (error) {
     console.error("Erro ao criar post:", error);

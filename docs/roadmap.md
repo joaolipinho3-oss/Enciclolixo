@@ -93,17 +93,22 @@ Lista do que já foi feito e do que ainda falta fazer.
 
 **Pronto:**
 
-- mostrar quando o login dá errado;
-- informar quando a internet ou a API falhar;
-- mostrar quando algo estiver carregando;
-- avisar quando a sessão vencer;
-- confirmar quando uma alteração for salva.
+- criar testes para a API;
+- testar login, posts, comentários e mídias;
+- testar a página inicial em `/`;
+- documentar a API, o banco e os testes;
+- testar upload real de imagem e vídeo no Cloudinary.
 
-## Ordem para fazer
+**Ainda falta:**
 
-1. Login e segurança.
-2. Perfil.
-3. Posts.
-4. Comentários e curtidas.
-5. Mídias.
-6. Mensagens e erros.
+- adicionar testes automáticos para upload, edição e exclusão de mídias;
+- melhorar os testes do front-end.
+
+## Ordem para continuar
+
+1. Ligar o upload de mídias na página inicial.
+2. Mostrar mídias reais na página inicial.
+3. Carregar o perfil real no front-end.
+4. Tirar os posts e comentários fixos das páginas.
+5. Melhorar mensagens de erro e carregamento.
+6. Aumentar os testes.

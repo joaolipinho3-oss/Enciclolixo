@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/usuarios.js';
 import mediaRoutes from './routes/medias.js';
+import postRoutes from '../middleware/posts.js';
 import cookieParser from 'cookie-parser';
 
 /* Importei o modulo express e o módulo cors e 
@@ -26,6 +27,7 @@ application.use(cookieParser());
 application.use("/usuarios", userRoutes);
 application.use("/auth", authRoutes);
 application.use("/medias", mediaRoutes);
+application.use("/posts", postRoutes);
 application.use(express.static(fileURLToPath(new URL('../../public', import.meta.url))));
 
 export default application;

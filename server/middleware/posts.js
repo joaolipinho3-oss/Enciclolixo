@@ -55,10 +55,4 @@ routes.post("/", protectRoute, async (req, res) => {
   }
 });
 
-  return res.status(201).json({
-    id: result.insertId,
-    author_id: req.user.id,
-    title,
-    content
-  });
-});
+export default routes;

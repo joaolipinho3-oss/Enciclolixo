@@ -178,6 +178,9 @@ async function loadAuthenticatedUser() {
 		if (currentUsername) {
 			currentUsername.textContent = loggedUser.username;
 		}
+		if (usernameInput) {
+			usernameInput.value = loggedUser.username;
+		}
 	} catch (error) {
 		window.alert(
 			error instanceof Error
@@ -224,7 +227,7 @@ usernameForm?.addEventListener("submit", async (event) => {
 			throw new Error(data.e || "Não foi possível atualizar o nome.");
 		}
 
-		loggedUser.username = data.username;
+		loggedUser = { ...loggedUser, username: data.username };
 		if (currentUsername) {
 			currentUsername.textContent = data.username;
 		}

@@ -215,6 +215,7 @@ if (createPostForm && createPostModal) {
       }
 
       const postId = String(data.id);
+      const article = document.createElement("article");
     article.className = "post";
 
     const postHeader = document.createElement("div");
@@ -222,7 +223,7 @@ if (createPostForm && createPostModal) {
 
     const authorName = document.createElement("h3");
     authorName.className = "post-author";
-    authorName.textContent = author;
+    authorName.textContent = loggedUser.username;
 
     const postDate = document.createElement("span");
     postDate.className = "post-date";
@@ -281,6 +282,9 @@ if (createPostForm && createPostModal) {
     createPostForm.reset();
     createPostModal.close();
     createPostModal.classList.remove("Modalactive");
+    } catch (error) {
+      console.error("Erro ao criar post:", error);
+    }
   });
 }
 

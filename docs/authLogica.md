@@ -22,24 +22,12 @@ O login usa JWT dentro de um cookie protegido.
 
 O token não deve aparecer no JSON nem no `localStorage`.
 
-    Comparar a senha enviada com o hash armazenado.
+## Cookie
 
-    Criar um JWT assinado.
+O cookie precisa ter:
 
-    Enviar o token em um cookie HttpOnly.
-
-    Retornar somente os dados públicos do usuário.
-
-O JWT não deve ser retornado no JSON para o frontend.
-
-Também verificar se o cookie possui as configurações adequadas:
-
-    httpOnly: true
-
-    sameSite configurado corretamente.
-
-    secure: true em produção.
-
-    Tempo de expiração definido.
-
-    path adequado.
+- `httpOnly: true`;
+- `sameSite` configurado;
+- `secure: true` em produção;
+- tempo de expiração;
+- `path` correto.

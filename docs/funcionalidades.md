@@ -2,23 +2,22 @@
 
 ## Páginas
 
-- `index.html`: página inicial e login;
-- `forms.html`: formulários de cadastro e entrada;
-- `posts.html`: visualização e criação de posts;
-- `profile.html`: perfil do usuário;
-- `settings.html`: configurações da conta;
-- `terms.html`: termos do site.
+- `index.html`: início e login;
+- `forms.html`: cadastro;
+- `posts.html`: posts;
+- `profile.html`: perfil;
+- `settings.html`: configurações;
+- `terms.html`: termos.
 
 ## Configurações da conta
 
-A página de configurações permite:
+É possível:
 
-- alterar o nome de usuário;
-- escolher uma nova foto de perfil;
+- trocar o nome;
+- escolher uma foto;
 - excluir a conta.
 
-Os campos mostram mensagens para informar se a ação deu certo ou se ocorreu
-algum erro.
+As páginas mostram uma mensagem quando a ação dá certo ou dá erro.
 
 ## Situação atual
 

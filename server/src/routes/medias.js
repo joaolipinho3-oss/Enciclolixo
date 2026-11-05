@@ -54,17 +54,59 @@ function deleteFromCloudinary(publicId, resourceType) {
 
 function parseUpload(request, response, next) {
   upload.single("media")(request, response, (error) => {
+    if (!error) {
+      next();
+      return;
+    }
+
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return response.status(400).json({ e: "O arquivo deve ter no máximo 50 MB." });
+    }
+
+    return response.status(400).json({
+      e: error.message || "Não foi possível receber o arquivo."
+    });
+  });
+}
+
+function getMediaId(request, response) {
+  const mediaId = Number(request.params.id);
+  if (!Number.isInteger(mediaId) || mediaId <= 0) {
+    response.status(400).json({ e: "ID de mídia inválido." });
+    return null;
+  }
+  return mediaId;
+}
+
+async function postBelongsToUser(postId, userId) {
+  const [posts] = await pool.execute(
+    "SELECT id FROM posts WHERE id = ? AND author = ? LIMIT 1",
+    [postId, userId]
+  );
+  return posts.length > 0;
+}
+
+async function getOwnedMedia(mediaId, userId) {
+  const [medias] = await pool.execute(
+    `SELECT media.id, media.post_id, media.media_type, media.url, media.public_id,
+            media.status
+     FROM media
+     INNER JOIN posts ON posts.id = media.post_id
+     WHERE media.id = ? AND posts.author = ?
+     LIMIT 1`,
+    [mediaId, userId]
+  );
+  return medias[0] ?? null;
+}
 
 // GET /medias
-// Lista os dados que a index.html precisa. O post_id é apenas um filtro
-// opcional para relacionar a mídia a um post já existente.
-routes.get("/", async (req, res) => {
-  const { post_id: postId } = req.query;
+routes.get("/", async (request, response) => {
+  const { post_id: postId } = request.query;
 
   if (postId !== undefined) {
     const parsedPostId = Number(postId);
     if (!Number.isInteger(parsedPostId) || parsedPostId <= 0) {
-      return res.status(400).json({ e: "post_id deve ser um inteiro positivo." });
+      return response.status(400).json({ e: "post_id deve ser um inteiro positivo." });
     }
   }
 
@@ -74,22 +116,14 @@ routes.get("/", async (req, res) => {
       : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? ORDER BY id DESC";
     const parameters = postId === undefined ? [] : [Number(postId)];
     const [medias] = await pool.execute(query, parameters);
-
-    return res.json(medias);
+    return response.json(medias);
   } catch (error) {
     console.error("Erro ao consultar mídias:", error);
-    return res.status(500).json({ e: "Não foi possível consultar as mídias." });
+    return response.status(500).json({ e: "Não foi possível consultar as mídias." });
   }
 });
 
-//Implementação futura da rota de post enviar medias.
-routes.post("/", protectRoute, async(req, res) => {
-  if(!req.file){
-    return res.status(400).json({
-      e: "Envie um arquivo no campo de media."
-    });
-  }
-  const {description, post_id:postID} = req.body;
+// POST /medias
 
   if(typeof description !== "string" || !description.trim()){
     return res.status(400).json({

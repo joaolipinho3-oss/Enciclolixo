@@ -51,6 +51,9 @@ A mídia também guarda o tipo do arquivo e o status, que começa como `pending`
 Os arquivos são enviados para:
 
 ```text
+enciclolixo/media
+```
+
 Para adicionar esse campo em um banco que já existe, rode:
 
 ```bash

@@ -1,25 +1,30 @@
 # Roadmap
 
-Lista simples do que ainda falta fazer no projeto.
+Lista do que já foi feito e do que ainda falta fazer.
 
 ## 1. Login e segurança
 
-- terminar o login;
+**Pronto:**
+
+- fazer login;
 - consultar quem está logado;
 - fazer logout;
+- guardar o JWT em cookie HttpOnly;
 - proteger as rotas importantes;
 - não salvar senha nem token no `localStorage`.
 
+**Ainda falta:**
+
+- melhorar as mensagens quando a sessão vencer;
+- mostrar melhor os erros de login no navegador.
+
 ## 2. Perfil
 
+**Pronto no backend:**
+
 - buscar o usuário no banco;
-- mostrar nome, bio e foto atuais;
-- mostrar os posts do usuário;
-- permitir trocar o nome;
-- validar e impedir nomes repetidos;
-- permitir trocar a foto;
-- permitir editar a bio;
-- permitir excluir a conta.
+- trocar o nome;
+- impedir nomes repetidos;
 
 ## 3. Posts
 

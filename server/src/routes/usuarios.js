@@ -6,6 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import { protectRoute } from "../middleware/routesProtector.js";
 
 const routes = Router();
 const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));
@@ -41,7 +42,7 @@ routes.get("/", async (req, res) => {
 
 // GET /usuarios/:id
 // Busca os dados públicos de um usuário pelo ID informado na URL.
-routes.get("/:id", async (req, res) => {
+routes.get("/:id",  async (req, res) => {
   try {
         const [users] = await pool.execute(
           "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ?",
@@ -118,7 +119,7 @@ routes.post("/", async (req, res) => {
 
 // PUT /usuarios/:id/photo
 // Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
-routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
+routes.put("/:id/photo", protectRoute, upload.single("photo"), async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -167,7 +168,7 @@ routes.put("/:id/photo", upload.single("photo"), async (req, res) => {
 
 // DELETE /usuarios/:id
 // Exclui o usuário e remove também a foto de perfil salva no servidor.
-routes.delete("/:id", async (req, res) => {
+routes.delete("/:id", protectRoute, async (req, res) => {
   const userId = Number(req.params.id);
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -206,7 +207,7 @@ routes.delete("/:id", async (req, res) => {
 
 //Rota de atualizar BIO, METHOD : PUT
 //Atualiza a bio do usuário no db.
-routes.put(`/:id/bio`, async (req, res) => {
+routes.put(`/:id/bio`, protectRoute, async (req, res) => {
   const userId = Number(req.params.id);
   const {bio} = req.body;
 

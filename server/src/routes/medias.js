@@ -1,5 +1,6 @@
 import { Router } from "express";
 import pool from "../config/db.js";
+import { protectRoute } from "../../middleware/routesProtector.js";
 
 const routes = Router();
 
@@ -31,7 +32,7 @@ routes.get("/", async (req, res) => {
 });
 
 //Implementação futura da rota de post enviar medias.
-routes.post("/", async(req, res) => {
+routes.post("/", protectRoute, async(req, res) => {
   if(!req.file){
     return res.status(400).json({
       e: "Envie um arquivo no campo de media."

@@ -1,25 +1,43 @@
 import assert from "node:assert/strict";
-import { request } from "./utils.js";
-import { cookieHeader, request} from "./requestTests.js"
-import { before, describe } from "node:test";
+import { cookieHeader, request } from "./requestTests.js";
+import { after, before, describe, it } from "node:test";
 
-const email = "test@example.com";
-const password = "password123";
+const email = process.env.TEST_EMAIL;
+const password = process.env.TEST_PASSWORD;
+
 let sessionCookie;
 
 describe("Teste de criação de post", () => {
-    before(async () => {
-        assert.ok(email && password, "Email e senha devem ser fornecidos para o teste.");
-        assert.ok(password, "Senha deve ser fornecida para o teste.");
+  before(async () => {
+    assert.ok(
+      email,
+      "Email deve ser fornecido para o teste."
+    );
 
-        const result = await request("/login", {
-            method: "POST",
-            body: JSON.stringify({ email, password })
-        });
+    assert.ok(
+      password,
+      "Senha deve ser fornecida para o teste."
+    );
 
-        assert.equal(result.status, 200);
-        sessionCookie = cookieHeader(result.cookies);
-after(async () => {
+    const result = await request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        senha: password
+      })
+    });
+
+    assert.equal(result.response.status, 200);
+
+    sessionCookie = cookieHeader(result.cookies);
+
+    assert.ok(
+      sessionCookie,
+      "Falha ao obter o cookie de sessão após login."
+    );
+  });
+
+  after(async () => {
     if (sessionCookie) {
       await request("/auth/logout", {
         method: "POST",
@@ -28,13 +46,20 @@ after(async () => {
         }
       });
     }
-        assert.ok(sessionCookie, "Falha ao obter o cookie de sessão após login.");
-    
-        
-    });
-});
+  });
 
-//Teste de criação de post
-    it("deve criar um post com sucesso", async () => {
-        const result = await request("/posts", {
-            method: "POST",
+  it("Deve criar um post com sucesso", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título de teste",
+        content: "Conteúdo de teste"
+      })
+    });
+
+    assert.equal(result.response.status, 201);
+    assert.ok(result.body.id);
+    assert.ok(result.body.author);

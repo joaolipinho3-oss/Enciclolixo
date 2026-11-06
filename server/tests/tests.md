@@ -109,6 +109,26 @@ tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`.
 
 Se a API estiver em outro endereço, inclua `API_URL`:
 
+```bash
+API_URL="http://localhost:4000" \
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+TEST_POST_ID="1" \
+TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
+node --test server/tests/mediaTests.js
+```
+
+Esse teste:
+
+1. faz login em `/auth/login`;
+2. guarda o cookie de autenticação;
+3. envia o arquivo no campo `media` e o ID no campo `post_id`;
+4. faz upload para `/medias`;
+5. encerra a sessão em `/auth/logout`.
+
+Não defina manualmente o cabeçalho `Content-Type` nesse teste. O `FormData`
+gera automaticamente o `boundary` necessário para o upload.
+
 ## O que é testado
 
 Os testes conferem se:
@@ -121,7 +141,9 @@ Os testes conferem se:
 - comentários inválidos são rejeitados;
 - as mídias podem ser listadas;
 - filtros de mídia inválidos são rejeitados;
-- o logout funciona.
+- o logout funciona;
+- a criação de posts autenticados funciona;
+- o upload autenticado de uma mídia funciona.
 
 Também foram testados manualmente:
 
@@ -193,6 +215,16 @@ Terminal 3:
 TEST_EMAIL="email@test.com" \
 TEST_PASSWORD="@Senha123" \
 node --test server/tests/apiTests.js
+```
+
+Para testar a mídia:
+
+```bash
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+TEST_POST_ID="1" \
+TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
+node --test server/tests/mediaTests.js
 ```
 
 Depois, no terminal 2:

@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { cookieHeader, request } from "./requestTests.js";
+import { after, before, describe, it } from "node:test";
+
+const email = process.env.TEST_EMAIL;
+const password = process.env.TEST_PASSWORD;
+
+let sessionCookie;
+
+describe("Teste de criação de post", () => {
+  before(async () => {
+    assert.ok(
+      email,
+      "Email deve ser fornecido para o teste."
+    );
+
+    assert.ok(
+      password,
+      "Senha deve ser fornecida para o teste."
+    );
+
+    const result = await request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        senha: password
+      })
+    });
+
+    assert.equal(result.response.status, 200);
+
+    sessionCookie = cookieHeader(result.cookies);
+
+    assert.ok(
+      sessionCookie,
+      "Falha ao obter o cookie de sessão após login."
+    );
+  });
+
+  after(async () => {
+    if (sessionCookie) {
+      await request("/auth/logout", {
+        method: "POST",
+        headers: {
+          Cookie: sessionCookie
+        }
+      });
+    }
+  });
+
+  it("Deve criar um post com sucesso", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título de teste",
+        content: "Conteúdo de teste"
+      })
+    });
+
+    assert.equal(result.response.status, 201);
+    assert.ok(result.body.id);
+    assert.ok(result.body.author);
+    assert.equal(result.body.title, "Título de teste");
+    assert.equal(result.body.content, "Conteúdo de teste");
+    assert.equal(result.body.type, "text");
+  });
+});

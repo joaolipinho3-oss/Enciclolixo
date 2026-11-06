@@ -57,6 +57,3 @@ docs/     documentação
 - [Mídias](docs/api.md)
 - [Próximas tarefas](docs/roadmap.md)
 - [Testes](server/tests/tests.md)
-
-O arquivo `estudosBackEnd.md` tem anotações de estudo. Ele não explica o
-sistema inteiro.

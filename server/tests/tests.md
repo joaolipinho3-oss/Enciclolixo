@@ -5,6 +5,8 @@ Aqui ficam os testes da API e o arquivo que ajuda a fazer os requests.
 ## Arquivos
 
 - `apiTests.js`: testa as rotas do backend;
+- `postsTests.js`: testa a criação de posts;
+- `mediaTests.js`: testa o upload de uma imagem ou vídeo;
 - `requestTests.js`: faz os requests e lê as respostas.
 
 ## Antes de começar
@@ -14,6 +16,7 @@ Confira se:
 - você está na pasta principal do projeto;
 - as dependências já foram instaladas;
 - o banco de dados está configurado;
+- as variáveis do Cloudinary estão configuradas no ambiente;
 - o projeto já tem pelo menos um commit.
 
 ## 1. Ligar o servidor
@@ -66,6 +69,45 @@ TEST_EMAIL="email@test.com" \
 TEST_PASSWORD="@Senha123" \
 node --test server/tests/apiTests.js
 ```
+
+### Teste de posts
+
+Para testar a criação de um post, use:
+
+```bash
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+node --test server/tests/postsTests.js
+```
+
+O teste faz login, usa o cookie da sessão e envia uma requisição autenticada
+para criar o post.
+
+### Teste de upload de mídia
+
+O teste de mídia precisa de:
+
+- um usuário existente no banco;
+- um post criado por esse mesmo usuário;
+- o ID desse post;
+- um arquivo de imagem ou vídeo válido;
+- as configurações do Cloudinary.
+
+Execute o teste informando `TEST_POST_ID` e `TEST_MEDIA_PATH`:
+
+```bash
+TEST_EMAIL="email@test.com" \
+TEST_PASSWORD="@Senha123" \
+TEST_POST_ID="1" \
+TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
+node --test server/tests/mediaTests.js
+```
+
+`TEST_POST_ID` deve ser o ID de um post pertencente ao usuário informado em
+`TEST_EMAIL`. O arquivo indicado por `TEST_MEDIA_PATH` deve existir e ter um
+tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`.
+
+Se a API estiver em outro endereço, inclua `API_URL`:
 
 ## O que é testado
 

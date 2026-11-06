@@ -86,3 +86,6 @@ describe("Teste de upload de mídia", () => {
     assert.equal(Number(result.body.post_id), Number(postId));
     assert.ok(result.body.url);
     assert.ok(["image", "video"].includes(result.body.media_type));
+    assert.equal(result.body.status, "pending");
+  });
+});

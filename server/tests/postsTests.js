@@ -63,3 +63,8 @@ describe("Teste de criação de post", () => {
     assert.equal(result.response.status, 201);
     assert.ok(result.body.id);
     assert.ok(result.body.author);
+    assert.equal(result.body.title, "Título de teste");
+    assert.equal(result.body.content, "Conteúdo de teste");
+    assert.equal(result.body.type, "text");
+  });
+});

@@ -66,10 +66,30 @@ describe("Teste de upload de mídia", () => {
     const fileBuffer = await readFile(mediaPath);
     const formData = new FormData();
 
+    const extension = path.extname(mediaPath).toLowerCase();
+
+    const mimeTypes = {
+      ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".png": "image/png",
+      ".gif": "image/gif",
+      ".webp": "image/webp",
+      ".mp4": "video/mp4",
+      ".webm": "video/webm",
+      ".mov": "video/quicktime"
+    };
+
+    const mimeType = mimeTypes[extension];
+
+    assert.ok(
+      mimeType,
+      `Tipo de arquivo não suportado: ${extension}`
+    );
+
     formData.append("post_id", postId);
     formData.append(
       "media",
-      new Blob([fileBuffer]),
+      new Blob([fileBuffer], { type: mimeType }),
       path.basename(mediaPath)
     );
 
@@ -80,6 +100,9 @@ describe("Teste de upload de mídia", () => {
       },
       body: formData
     });
+
+    console.log("Status:", result.response.status);
+    console.log("Resposta:", result.body);
 
     assert.equal(result.response.status, 201);
     assert.ok(result.body.id);

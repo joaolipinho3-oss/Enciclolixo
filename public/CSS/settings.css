@@ -42,3 +42,53 @@
 }
 
 .settings-card h2 {
+  color: #ffffff;
+  text-align: left;
+}
+
+.settings-card .description,
+.settings-card .current {
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.settings-card .form-row,
+.settings-card .profile-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-card .form-row {
+  align-items: flex-end;
+}
+
+.settings-card .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-card label {
+  display: block;
+  margin-bottom: 8px;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.settings-card input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #5961c7;
+  border-radius: 10px;
+  background: #282b5a;
+  color: #ffffff;
+  font: inherit;
+}
+
+.settings-card input:focus-visible,
+.settings-card button:focus-visible {
+  outline: 2px solid #c2e3ff;
+  outline-offset: 2px;
+}
+

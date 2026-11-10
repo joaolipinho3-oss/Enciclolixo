@@ -16,6 +16,12 @@ const usernameMessage = document.getElementById("username-message");
 
 let loggedUser = null;
 
+function updateFeedback(element, message, isError = false) {
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = isError
+    ? "feedback error"
 function showUsernameMessage(message, isError = false) {
 	if (!usernameMessage) {
 		return;

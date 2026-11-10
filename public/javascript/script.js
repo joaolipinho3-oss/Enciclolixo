@@ -173,17 +173,53 @@ if (loginForm) {
 
     submitButton.disabled = true;
 
+    try {
+      const response = await fetch(
+        "http://localhost:3000/auth/login",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: userLogin.get("email"),
+            senha: userLogin.get("senha")
+          })
+        }
+      );
+
+      const resposta = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          resposta.e ||
+          resposta.error ||
+          "Não foi possível realizar o login."
+        );
+      }
+
+      loggedUser = resposta;
+      updateAuthUI(loggedUser);
+
+      loginForm.reset();
+      loginModal.close();
+      loginModal.classList.remove("Modalactive");
+
+      showMessage("Login realizado com sucesso!", "success");
+
+    } catch (error) {
+      showMessage(
+        error.message || "Erro de conexão com o servidor.",
+        "error"
+      );
+
+    } finally {
+      submitButton.disabled = false;
     }
-    loggedUser = resposta;
-    updateAuthUI(loggedUser);
-    loginForm.reset();
-    loginModal.close();
-    loginModal.classList.remove("Modalactive");
-} catch(error) {
-      console.error("Usuário não encontrado! ", error)
-}
   });
 }
+
 
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {

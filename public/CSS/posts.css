@@ -128,3 +128,53 @@
   height: 30px;
   border: 0;
   border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.closeComments:hover {
+  background: #3e438b;
+  color: #ffffff;
+}
+
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.comment-form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #5961c7;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #11152e;
+  color: #ffffff;
+  outline: none;
+}
+
+#submitComment {
+  background: #4b51aa;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: none;
+  cursor: pointer;
+}
+
+#submitComment:hover {
+  background: #565dcc;
+  transform: translateY(-2px);
+}
+
+.postsProfile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: min(780px, calc(100vw - 80px)) !important;
+  margin: 18px auto 0 !important;

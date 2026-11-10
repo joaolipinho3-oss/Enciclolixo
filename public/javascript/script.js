@@ -596,10 +596,43 @@ if (editStatusButton && bioText) {
 const formulario = document.getElementById("registerForm");
 const registerMessage = document.getElementById("registerMessage");
 
-        if (registerMessage) {
-          registerMessage.textContent =
-            e instanceof Error ? e.message : "Não foi possível realizar o cadastro.";
-        }
-        console.error("Erro no cadastro de usuário:", e);
-      }
-  });
+formulario?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formularioNormalizado = new FormData(formulario);
+  if (registerMessage) {
+    registerMessage.textContent = "Enviando cadastro...";
+  }
+
+  try {
+    const dados = await fetch("http://localhost:3000/usuarios", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        usuario: formularioNormalizado.get("usuario"),
+        email: formularioNormalizado.get("email"),
+        bio: formularioNormalizado.get("bio"),
+        senha: formularioNormalizado.get("senha"),
+      }),
+    });
+    const resposta = await dados.json();
+    if (!dados.ok) {
+      throw new Error(
+        resposta.error || "Não foi possível realizar o cadastro.",
+      );
+    }
+    if (registerMessage) {
+      registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
+    }
+    console.log("Cadastro realizado: ", resposta);
+  } catch (e) {
+    if (registerMessage) {
+      registerMessage.textContent =
+        e instanceof Error
+          ? e.message
+          : "Não foi possível realizar o cadastro.";
+    }
+    console.error("Erro no cadastro de usuário:", e);
+  }
+});

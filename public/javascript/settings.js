@@ -20,58 +20,29 @@ function updateFeedback(element, message, isError = false) {
   if (!element) return;
 
   element.textContent = message;
-  element.className = isError
-    ? "feedback error"
+  element.className = isError ? "feedback error" : "feedback success";
+}
+
 function showUsernameMessage(message, isError = false) {
-	if (!usernameMessage) {
-		return;
-	}
-	usernameMessage.textContent = message;
-	usernameMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(usernameMessage, message, isError);
 }
 
 function showSettingsMessage(message, isError = false) {
-	if (!settingsMessage) {
-		return;
-	}
-	settingsMessage.textContent = message;
-	settingsMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(settingsMessage, message, isError);
 }
 
 function showPhotoMessage(message, isError = false) {
-	if (!photoMessage) {
-		return;
-	}
-	photoMessage.textContent = message;
-	photoMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(photoMessage, message, isError);
 }
 
 if (loggedUser?.profile_photo && profilePreview) {
-profilePreview.src = loggedUser.profile_photo;
+  profilePreview.src = loggedUser.profile_photo;
 }
 
 photoInput?.addEventListener("change", () => {
-	const file = photoInput.files?.[0];
-	if (!file) {
-		savePhotoButton.disabled = true;
-		return;
-	}
-
-	if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-		showPhotoMessage("Escolha uma imagem JPG, PNG ou WebP.", true);
-		savePhotoButton.disabled = true;
-		return;
-	}
-
-	if (file.size > 5 * 1024 * 1024) {
-		showPhotoMessage("A imagem deve ter no máximo 5 MB.", true);
-		savePhotoButton.disabled = true;
-		return;
-	}
-
-	profilePreview.src = URL.createObjectURL(file);
-	savePhotoButton.disabled = false;
-	showPhotoMessage("");
+  const file = photoInput.files?.[0];
+  if (!file) {
+    savePhotoButton.disabled = true;
 });
 
 savePhotoButton?.addEventListener("click", async () => {

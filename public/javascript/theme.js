@@ -5,7 +5,7 @@ const rootElement = document.documentElement;
 let activeTheme = "light";
 
 try {
-  activeTheme = localStorage.getItem(themeStorageKey) === "dark" ? "dark" : "light";
+  activeTheme =
 } catch (error) {
   console.error("Não foi possível carregar o tema salvo:", error);
 }

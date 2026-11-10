@@ -149,68 +149,55 @@ async function deleteAccount() {
     window.location.href = "index.html";
   } catch (error) {
     showSettingsMessage(
+      //Erro de instância tratado
+      error instanceof Error ? error.message : "Erro de conexão com a API.",
+      true,
+    );
+    if (gatilho) {
+      gatilho.disabled = false;
+    }
+  }
 }
 
 deleteAccountButton?.addEventListener("click", deleteAccount);
 deleteAccountForm?.addEventListener("submit", (event) => {
-	event.preventDefault();
-	deleteAccount();
+  event.preventDefault();
+  deleteAccount();
 });
 
 async function loadAuthenticatedUser() {
-	try {
-		const response = await fetch(`${apiBaseUrl}/auth/me`, {
-			credentials: "include",
-		});
+  try {
+    const response = await fetch(`${apiBaseUrl}/auth/me`, {
+      credentials: "include",
+    });
 
-		if (!response.ok) {
-			throw new Error("Sua sessão expirou. Faça login novamente.");
-		}
+    if (!response.ok) {
+      throw new Error("Sua sessão expirou. Faça login novamente.");
+    }
 
-		loggedUser = await response.json();
-		if (profilePreview && loggedUser.profile_photo) {
-			profilePreview.src = loggedUser.profile_photo;
-		}
-		const currentUsername = document.getElementById("current-username");
-		if (currentUsername) {
-			currentUsername.textContent = loggedUser.username;
-		}
-		if (usernameInput) {
-			usernameInput.value = loggedUser.username;
-		}
-	} catch (error) {
-		window.alert(
-			error instanceof Error
-				? error.message
-				: "Você precisa estar logado para acessar as configurações.",
-		);
-		window.location.href = "index.html";
-	}
+    loggedUser = await response.json();
+    if (profilePreview && loggedUser.profile_photo) {
+      profilePreview.src = loggedUser.profile_photo;
+    }
+    const currentUsername = document.getElementById("current-username");
+    if (currentUsername) {
+      currentUsername.textContent = loggedUser.username;
+    }
+    if (usernameInput) {
+      usernameInput.value = loggedUser.username;
+    }
+  } catch (error) {
+    showMessage(error.message || "Você precisa estar logado.", "error");
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 2000);
+  }
 }
 
 loadAuthenticatedUser();
 
 usernameForm?.addEventListener("submit", async (event) => {
-	event.preventDefault();
-
-	const username = usernameInput?.value.trim() || "";
-	if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
-		showUsernameMessage(
-			"Use de 3 a 24 caracteres: letras, números, ponto, hífen ou sublinhado.",
-			true,
-		);
-		return;
-	}
-
-	const submitButton = usernameForm.querySelector("button[type='submit']");
-	if (submitButton) {
-		submitButton.disabled = true;
-	}
-	showUsernameMessage("Salvando nome...");
-
-	try {
-		const response = await fetch(`${apiBaseUrl}/usuarios/me/username`, {
-			method: "PUT",
 			credentials: "include",
 			headers: {
 				"Content-Type": "application/json",

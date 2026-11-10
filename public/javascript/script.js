@@ -161,23 +161,18 @@ if (closeLoginForm && loginModal) {
   });
 }
 
+
 if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const userLogin = new FormData(loginForm);
-   try {
-  const dados = await fetch("http://localhost:3000/auth/login", {
-        method : "POST",
-        credentials: "include",
-        headers: {"Content-Type":"application/json"},
-        body : JSON.stringify({
-          email: userLogin.get("email"),
-          senha: userLogin.get("senha")
-        }),
-    });
-    const resposta = await dados.json();
-    if (!dados.ok){
-      throw new Error("Não foi possível realizar o login, " + (resposta.e || resposta.error))
+    event.preventDefault();
+
+    const userLogin = new FormData(loginForm);
+    const submitButton = loginForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+
     }
     loggedUser = resposta;
     updateAuthUI(loggedUser);

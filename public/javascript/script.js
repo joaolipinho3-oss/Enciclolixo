@@ -339,10 +339,20 @@ if (createPostForm && createPostModal) {
         postHeader,
         postTitle,
         postText,
+        postActions,
+        commentModal,
+      );
 
-    createPostForm.reset();
-    createPostModal.close();
-    createPostModal.classList.remove("Modalactive");
+      const postsTarget =
+        document.querySelector(".postsProfile") ||
+        document.querySelector(".posts-container");
+      if (postsTarget) {
+        postsTarget.appendChild(article);
+      }
+
+      createPostForm.reset();
+      createPostModal.close();
+      createPostModal.classList.remove("Modalactive");
     } catch (error) {
       console.error("Erro ao criar post:", error);
     }
@@ -389,7 +399,9 @@ async function loadComments(postId, modal) {
 
     const comments = await response.json();
     commentsList.replaceChildren();
-    comments.forEach((item) => appendComment(commentsList, item.username, item.content));
+    comments.forEach((item) =>
+      appendComment(commentsList, item.username, item.content),
+    );
   } catch (error) {
     console.error("Erro ao carregar comentários:", error);
   }
@@ -448,12 +460,16 @@ document.addEventListener("submit", async (event) => {
     return;
   }
 
-  const commentsList = commentForm.closest(".comment-section")?.querySelector(".comments-list");
+  const commentsList = commentForm
+    .closest(".comment-section")
+    ?.querySelector(".comments-list");
   if (!commentsList) {
     return;
   }
 
-  const postId = commentForm.closest(".comment-section")?.id.replace("comment-section-", "");
+  const postId = commentForm
+    .closest(".comment-section")
+    ?.id.replace("comment-section-", "");
   if (!postId || !loggedUser) {
     return;
   }
@@ -545,31 +561,33 @@ if (editStatusButton && bioText) {
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(`http://localhost:3000/usuarios/${loggedUser.id}/bio`, {
-        method : "PUT",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json"
+      const requisicao = await fetch(
+        `http://localhost:3000/usuarios/${loggedUser.id}/bio`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            bio: novaBio,
+          }),
         },
-        body: JSON.stringify({
-          bio: novaBio
-        })
-      })
-      if(!requisicao.ok){
+      );
+      if (!requisicao.ok) {
         throw new Error("Não foi possível atualizar a bio: ", requisicao.error);
-        
       }
       const resposta = await requisicao.json();
 
       loggedUser.bio = resposta.bio;
-      bioText.textContent = resposta.bio
-      bioText.contentEditable = "false"
+      bioText.textContent = resposta.bio;
+      bioText.contentEditable = "false";
     } catch (error) {
       console.error("Erro ao atualizar a bio: ", error);
     }
   });
-  
-    bioText.addEventListener("blur", () => {
+
+  bioText.addEventListener("blur", () => {
     bioText.contentEditable = "false";
   });
 }
@@ -578,35 +596,6 @@ if (editStatusButton && bioText) {
 const formulario = document.getElementById("registerForm");
 const registerMessage = document.getElementById("registerMessage");
 
-formulario?.addEventListener("submit", async (event) =>{
-      event.preventDefault();
-      const formularioNormalizado = new FormData(formulario);
-      if (registerMessage) {
-        registerMessage.textContent = "Enviando cadastro...";
-      }
-      
-      try {
-        const dados = await fetch("http://localhost:3000/usuarios", {
-          method : "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            usuario: formularioNormalizado.get("usuario"),
-            email: formularioNormalizado.get("email"),
-            bio: formularioNormalizado.get("bio"),
-            senha: formularioNormalizado.get("senha"),
-          })
-        });
-        const resposta = await dados.json();
-        if (!dados.ok) {
-          throw new Error(resposta.error || "Não foi possível realizar o cadastro.");
-        }
-        if (registerMessage) {
-          registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
-        }
-        console.log("Cadastro realizado: ", resposta);
-      } catch (e) {
         if (registerMessage) {
           registerMessage.textContent =
             e instanceof Error ? e.message : "Não foi possível realizar o cadastro.";

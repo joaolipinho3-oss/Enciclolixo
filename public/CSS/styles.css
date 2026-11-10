@@ -213,7 +213,13 @@ h3{
   background: var(--primary-color);
   color: var(--text-color);
   font: inherit;
+  cursor: pointer;
 }
+
+.theme-toggle:hover {
+  background: var(--hover-color);
+}
+
 @keyframes entradaBarraAside {
   from {
     opacity: 0%;
@@ -236,14 +242,15 @@ h3{
 .side-list li:hover{
   border-radius: 10px;
   cursor: pointer;
-  background: #3e438b;
+  background: var(--hover-color);
+  transition: background-color 0.25s ease;
 }
 .create-post {
   text-align: center;
   margin-top: 10px;
   font-family:"Inter", sans-serif ;
   border-radius: 10px;
-  background: #4b51aa;
+  background: var(--primary-color);
   color: rgb(255, 255, 255);
   padding: 10px;
   font-size: 18px;
@@ -254,9 +261,7 @@ h3{
 }
 .create-post:hover{
   cursor: pointer;
-  box-shadow: 0px 5px #1d1f42;
-  transform: scale(0.95);
-  transition: all 0.3s ease-in;
+  background: var(--hover-color);
 }
 .createPostButton{
   padding: 10px;
@@ -271,8 +276,7 @@ h3{
 }
 .createPostButton:hover{
   cursor: pointer;
-  box-shadow: 0px 5px #1d1f42;
-  transition: all 0.4s ease-in-out;
+  background: var(--hover-color);
 }
 .loginModal{
   visibility: hidden;
@@ -321,9 +325,9 @@ h3{
 
 .createPostModal {
   visibility: hidden;
-  border: 1px solid #5961c7;
+  border: 1px solid var(--border-color);
   padding: 24px;
-  background: #20254a;
+  background: var(--surface-color);
   color: #ffffff;
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
@@ -337,13 +341,13 @@ h3{
   width: min(90vw, 500px);
   max-height: 80vh;
   transform: none;
-  border: 1px solid #4b51aa;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 16px;
   color: #ffffff;
   background-color: rgba(51, 44, 153, 0.705);
-  animation: loginModalAnimation 0.3s ease-in-out;
-  background: rgba(56, 26, 167, 0.815);
+  animation: modalFadeIn 0.25s ease-out;
+  background: var(--surface-color);
 }
 
 .createPostModal::backdrop {
@@ -373,7 +377,7 @@ h3{
   border-radius: 10px;
   border: none;
   outline: none;
-  background: #282b5a;
+  background: var(--field-background);
   color: #ffffff;
 }
 
@@ -389,7 +393,7 @@ h3{
 }
 
 .createPostForm .buttonsForms button {
-  background: #4b51aa;
+  background: var(--primary-color);
   color: #ffffff;
   border-radius: 10px;
   padding: 10px;
@@ -410,11 +414,10 @@ h3{
 
 .buttonsForms button:hover{
   cursor: pointer;
-  transform: scale(1.05);
-  transition: all 0.3s ease-in;
+  background: var(--hover-color);
 }
 .loginForm button{
-  background: #4b51aa;
+  background: var(--primary-color);
   color: #ffffff;
   border-radius: 10px;
   padding: 10px;
@@ -424,6 +427,14 @@ h3{
   from {
     opacity: 0%;
     scale: 0.75;
+  }
+  @keyframes modalFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   to {
     opacity: 100%;
@@ -435,18 +446,18 @@ h3{
 textarea {
   outline: none;
   resize: none;
-  background: #282b5a;
-  color: white;
-  border: #282b5a;
+  background: var(--field-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 10px;
 }
 .formData {
   outline: none;
   color: #ffffff;
-  border: #282b5a;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #282b5a;
+  background: var(--field-background);
   padding: 10px;
 }
 .headerDescription {
@@ -459,7 +470,7 @@ textarea {
 }
 .sendForm {
   color: #000000;
-  border: #282b5a;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   background: #ffffff;
   padding: 10px;
@@ -468,7 +479,8 @@ textarea {
   transition: 0.15s;
 }
 .sendForm:hover {
-  transform: scale(1.05);
+  background: var(--hover-color);
+  color: var(--text-color);
 }
 body.is-authenticated #loginButton:hover,
 body.is-authenticated #logoutButton:hover {
@@ -481,9 +493,7 @@ body.is-authenticated #logoutButton {
   cursor: pointer;
 }
 .formData:hover {
-  transform: translate(y -5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-  transition: all ease-in-out 0.5s;
+  border-color: var(--border-color);
 }
 /*Ajuste para mobile ABRE*/
 @media (max-width: 800px) {

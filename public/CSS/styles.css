@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-
-.postsProfile .post-actions {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  flex-direction: row !important;
-  gap: 10px !important;
-}
-
-.postsProfile .comments-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  padding-left: 0 !important;
-  list-style: none !important;
-  margin: 10px 0 0 !important;
-}
-
-.postsProfile .comment {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  background: #171b3b !important;
-  border: 1px solid #5961c7 !important;
-  border-left: 4px solid #565dcc !important;
-  border-radius: 10px !important;
-  padding: 12px !important;
-  color: #eef2ff !important;
-}
-
-.postsProfile .comment h4 {
-  color: #d2d8ff !important;
-  margin: 0 !important;
-  font-size: 0.95rem !important;
-}
-
-.postsProfile .comment-date {
-  color: #aeb8dc !important;
-  font-size: 0.84rem !important;
-  font-style: italic !important;
-}
-
-.postsProfile .comment p {
-  color: #eef2ff !important;
-  margin: 0 !important;
-  line-height: 1.5 !important;
-}
-
-.posts-container {
-  display: flex !important;
-  flex-direction: column !important;
 }
 
 .comment-section .comments-list {

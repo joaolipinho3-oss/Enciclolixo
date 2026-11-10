@@ -43,41 +43,59 @@ photoInput?.addEventListener("change", () => {
   const file = photoInput.files?.[0];
   if (!file) {
     savePhotoButton.disabled = true;
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    showPhotoMessage("Escolha uma imagem JPG, PNG ou WebP.", true);
+    savePhotoButton.disabled = true;
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showPhotoMessage("A imagem deve ter no máximo 5 MB.", true);
+    savePhotoButton.disabled = true;
+    return;
+  }
+
+  profilePreview.src = URL.createObjectURL(file);
+  savePhotoButton.disabled = false;
+  showPhotoMessage("");
 });
 
 savePhotoButton?.addEventListener("click", async () => {
-	if (!loggedUser?.id || !photoInput?.files?.[0]) {
-		showPhotoMessage("Faça login e selecione uma imagem.", true);
-		return;
-	}
+  if (!loggedUser?.id || !photoInput?.files?.[0]) {
+    showPhotoMessage("Faça login e selecione uma imagem.", true);
+    return;
+  }
 
-	const formData = new FormData();
-	formData.append("photo", photoInput.files[0]);
-	savePhotoButton.disabled = true;
-	showPhotoMessage("Enviando foto...");
+  const formData = new FormData();
+  formData.append("photo", photoInput.files[0]);
+  savePhotoButton.disabled = true;
+  showPhotoMessage("Enviando foto...");
 
-	try {
-		const resposta = await fetch(
-			`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
-			{ method: "PUT", body: formData, credentials: "include" },
-		);
-		const data = await resposta.json();
-		if (!resposta.ok) {
-			throw new Error(data.error || "Não foi possível salvar a foto.");
-		}
+  try {
+    const resposta = await fetch(
+      `${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
+      { method: "PUT", body: formData, credentials: "include" },
+    );
+    const data = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(data.error || "Não foi possível salvar a foto.");
+    }
 
-		loggedUser.profile_photo = data.profile_photo;
-		profilePreview.src = data.profile_photo;
-		photoInput.value = "";
-		showPhotoMessage("Foto atualizada com sucesso.");
-	} catch (error) {
-		showPhotoMessage(
-			error instanceof Error ? error.message : "Erro de conexão com a API.",
-			true,
-		);
-	} finally {
-		savePhotoButton.disabled = false;
-	}
+    loggedUser.profile_photo = data.profile_photo;
+    profilePreview.src = data.profile_photo;
+    photoInput.value = "";
+    showPhotoMessage("Foto atualizada com sucesso.");
+  } catch (error) {
+    showPhotoMessage(
+      error instanceof Error ? error.message : "Erro de conexão com a API.",
+      true,
+    );
+  } finally {
+    savePhotoButton.disabled = false;
+  }
 });
 
 async function deleteAccount() {

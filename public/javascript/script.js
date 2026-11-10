@@ -24,7 +24,8 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
-  const postId = likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
+  const postId =
+    likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
   if (!postId || !loggedUser) {
     return;
   }
@@ -33,10 +34,13 @@ document.addEventListener("click", async (event) => {
   likeButton.disabled = true;
 
   try {
-    const response = await fetch(`${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`, {
-      method: liked ? "DELETE" : "PUT",
-      credentials: "include"
-    });
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`,
+      {
+        method: liked ? "DELETE" : "PUT",
+        credentials: "include",
+      },
+    );
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -63,7 +67,7 @@ const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const demoCredentials = {
   email: "teste@enciclolixo.com",
-  senha: "Senha123!"
+  senha: "Senha123!",
 };
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
@@ -109,7 +113,7 @@ updateAuthUI(null);
 async function restoreAuthenticatedUser() {
   try {
     const response = await fetch("http://localhost:3000/auth/me", {
-      credentials: "include"
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -161,33 +165,19 @@ if (closeLoginForm && loginModal) {
   });
 }
 
-
 if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const userLogin = new FormData(loginForm);
-    const submitButton = loginForm.querySelector(
-      'button[type="submit"]'
-    );
+    const submitButton = loginForm.querySelector('button[type="submit"]');
 
     submitButton.disabled = true;
 
     try {
-      const response = await fetch(
-        "http://localhost:3000/auth/login",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            email: userLogin.get("email"),
-            senha: userLogin.get("senha")
-          })
-        }
-      );
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        credentials: "include",
 
       const resposta = await response.json();
 

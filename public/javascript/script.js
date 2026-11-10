@@ -57,8 +57,14 @@ document.addEventListener("click", async (event) => {
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
 const loginForm = document.querySelector(".loginForm");
+const emailInput = document.getElementById("emailInput");
+const senhaInput = document.getElementById("senhaInput");
 const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
+const demoCredentials = {
+  email: "teste@enciclolixo.com",
+  senha: "Senha123!"
+};
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
@@ -125,6 +131,13 @@ restoreAuthenticatedUser();
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
+    if (emailInput) {
+      emailInput.value = demoCredentials.email;
+    }
+    if (senhaInput) {
+      senhaInput.value = demoCredentials.senha;
+    }
+
     if (!loginModal.open) {
       loginModal.showModal();
     }

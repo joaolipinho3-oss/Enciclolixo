@@ -458,29 +458,6 @@ body.is-authenticated #logoutButton:hover {
 body.is-authenticated #logoutButton {
   cursor: pointer;
 }
-.sendForm {
-  color: #000000;
-  border: #282b5a;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 10px;
-  max-width: 100px;
-  cursor: pointer;
-  transition: 0.15s;
-}
-.sendForm:hover {
-  transform: scale(1.05);
-}
-body.is-authenticated #loginButton:hover,
-body.is-authenticated #logoutButton:hover {
-  transform: none !important;
-  box-shadow: none !important;
-  transition: none;
-}
-
-body.is-authenticated #logoutButton {
-  cursor: pointer;
-}
 .formData:hover {
   transform: translate(y -5px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);

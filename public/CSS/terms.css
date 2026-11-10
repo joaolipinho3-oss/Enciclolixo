@@ -40,3 +40,10 @@
 
 .contentTerms span {
   display: inline-block;
+  padding-left: 8px;
+}
+
+.emailSupport {
+  color: rgb(194, 227, 255);
+  text-decoration: none;
+}

@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-  border: 1px solid #5961c7;
-  border-radius: 10px;
-  background: var(--primary-color);
-  color: var(--text-color);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-Proteico morango 
-.settings-card button:hover:not(:disabled) {
-  background: var(--hover-color);
-}
-
-.settings-card button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.settings-card .feedback {
-  color: #c2e3ff;
-  line-height: 1.5;
-}
-
-.settings-card .feedback:empty {
-  display: none;
-}
-
-.settings-card .danger-note {
-  padding: 12px;
-  border-left: 4px solid #565dcc;
-  border-radius: 8px;
-  background: #282b5a;
-  color: #e2e8f0;
-  line-height: 1.5;
-}
-
-@media (max-width: 600px) {
-  .settings-container {
-    gap: 16px;
-  }
-
-  .settings-container .settings-card {
-    padding: 16px;
-  }
-
-  .settings-card .form-row,
-  .settings-card .profile-row {
-    align-items: stretch;
-    flex-direction: column;
-  }
 
   .settings-card .profile-row {
     align-items: flex-start;

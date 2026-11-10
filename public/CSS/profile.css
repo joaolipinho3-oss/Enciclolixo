@@ -5,19 +5,19 @@
   color: #ffffff;
   border-radius: 15px;
   padding: 5px;
-  background: #4b51aa;
+  background: var(--primary-color);
   align-items: center;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
+  transition: background-color 0.25s ease;
 }
 
 #sair:hover {
   cursor: pointer;
-  transform: scale(1.25);
   margin: 0;
-  transition: all 0.3s ease-in;
-  box-shadow: 0 2px 4px #282b5a;
+  background: var(--hover-color);
+  transition: background-color 0.25s ease;
 }
 
 .profilePhoto {
@@ -32,7 +32,7 @@
   display: flex;
   position: sticky;
   top: 0;
-  background-image: linear-gradient(to right, #282b5a, #4b51aa);
+  background-image: var(--page-gradient);
   border-radius: 30px;
   padding: 20px;
 }
@@ -71,6 +71,7 @@
   display: flex;
   border: none;
   cursor: pointer;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .editProfileButton {
@@ -80,7 +81,6 @@
 
 .editStatusButton:hover {
   cursor: pointer;
-  transition: all 0.2s ease-in;
   box-shadow: 0 2px 4px #282b5a;
 }
 

@@ -28,7 +28,7 @@
 .settings-container .notice {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #5961c7;
+  border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   background: var(--secondary-color);
   color: var(--text-color);
@@ -38,7 +38,8 @@
 .settings-container .settings-card {
   width: 100%;
   gap: 14px;
-  border: 1px solid #5961c7;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
 }
 
 .settings-card h2 {
@@ -79,10 +80,10 @@
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid #5961c7;
+  border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: #282b5a;
-  color: #ffffff;
+  background: var(--field-background);
+  color: var(--text-color);
   font: inherit;
 }
 
@@ -103,7 +104,7 @@
   flex: 0 0 88px;
   width: 88px;
   height: 88px;
-  border: 2px solid #5961c7;
+  border: 2px solid var(--border-color);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -122,7 +123,7 @@
   justify-content: center;
   min-height: 42px;
   padding: 10px 14px;
-  border: 1px solid #5961c7;
+  border: 1px solid var(--border-color);
   border-radius: 10px;
   background: var(--primary-color);
   color: var(--text-color);
@@ -153,7 +154,7 @@
   padding: 12px;
   border-left: 4px solid #565dcc;
   border-radius: 8px;
-  background: #282b5a;
+  background: var(--field-background);
   color: #e2e8f0;
   line-height: 1.5;
 }

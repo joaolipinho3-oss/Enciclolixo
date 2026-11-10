@@ -10,6 +10,7 @@
   --surface-raised-color: #222c44;
   --field-background: #293653;
   --border-color: #6474a5;
+  --muted-color: #b7c1d5;
   --page-gradient: linear-gradient(110deg, #3b496d 0%, #6577a0 100%);
   --border-radius: 15px;
 }
@@ -25,6 +26,7 @@
   --surface-raised-color: #131c2e;
   --field-background: #101a2d;
   --border-color: #3c4b70;
+  --muted-color: #a6b3cd;
   --page-gradient: linear-gradient(110deg, #101725 0%, #202c47 100%);
 }
 
@@ -121,7 +123,7 @@ h2 {
   font-weight: 400;
   font-size: 1.5rem;
   line-height: 1.5;
-  color: #b7c1d5;
+  color: var(--muted-color);
 }
 h3{
   margin: 0;
@@ -290,13 +292,12 @@ h3{
 }
 .Modalactive{
   visibility: visible;
-  border: 1px solid #4b51aa;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 16px;
   color: #ffffff;
-  background-color: rgba(51, 44, 153, 0.705);
   animation: loginModalAnimation 0.3s ease-in-out;
-  background: rgba(56, 26, 167, 0.815);
+  background: var(--surface-color);
   position: absolute;
   float: left;
   left: 50%;
@@ -345,7 +346,6 @@ h3{
   border-radius: 20px;
   padding: 16px;
   color: #ffffff;
-  background-color: rgba(51, 44, 153, 0.705);
   animation: modalFadeIn 0.25s ease-out;
   background: var(--surface-color);
 }
@@ -425,7 +425,7 @@ h3{
 }
 @keyframes loginModalAnimation {
   from {
-    opacity: 0%;
+    opacity: 0;
     scale: 0.75;
   }
   @keyframes modalFadeIn {

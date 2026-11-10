@@ -28,3 +28,53 @@
 }
 
 .post-header {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.post-author {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.post-date {
+  font-style: italic;
+}
+
+.post-content {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.btn-like,
+.btn-comment,
+.btn-openComments {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 13px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-like,
+.btn-openComments,
+.btn-comment {
+  background: #3e438b;
+}
+
+.btn-comment {
+  color: #ffffff;
+}
+
+.btn-openComments:hover {
+  cursor: pointer;

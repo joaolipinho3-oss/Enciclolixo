@@ -99,54 +99,56 @@ savePhotoButton?.addEventListener("click", async () => {
 });
 
 async function deleteAccount() {
-	if (!loggedUser?.id) {
-		showSettingsMessage("Faça login para excluir sua conta.", true);
-		return;
-	}
+  if (!loggedUser?.id) {
+    showSettingsMessage("Faça login para excluir sua conta.", true);
+    return;
+  }
 
-	if (!window.confirm("Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.")) {
-		return;
-	}
+  if (
+    !window.confirm(
+      "Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.",
+    )
+  ) {
+    return;
+  }
 
-	const gatilho = deleteAccountButton || deleteAccountForm?.querySelector("button[type='submit']");
-	if (gatilho) {
-		// Desativa o botão para impedir cliques duplicados enquanto a exclusão é processada.
-		gatilho.disabled = true; 
-	}
-	// Informa ao usuário que a solicitação de exclusão da conta está em andamento.
-	showSettingsMessage("Excluindo conta...");
+  const gatilho =
+    deleteAccountButton ||
+    deleteAccountForm?.querySelector("button[type='submit']");
+  if (gatilho) {
+    // Desativa o botão para impedir cliques duplicados enquanto a exclusão é processada.
+    gatilho.disabled = true;
+  }
+  // Informa ao usuário que a solicitação de exclusão da conta está em andamento.
+  showSettingsMessage("Excluindo conta...");
 
-	try {
-		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`, {
-			method: "DELETE",
-			credentials: "include",
-			headers: {
-				Accept: "application/json",
-			},
-		});
+  try {
+    const resposta = await fetch(
+      `${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+        },
+      },
+    );
 
-		let data = {};
-		try {
-			data = await resposta.json();
-		} catch {
-			// A API pode responder sem conteúdo.
-		}
+    let data = {};
+    try {
+      data = await resposta.json();
+    } catch {
+      // A API pode responder sem conteúdo.
+    }
 
-		if (!resposta.ok) {
-			throw new Error(data.error || "Não foi possível excluir a conta.");
-		}
+    if (!resposta.ok) {
+      throw new Error(data.error || "Não foi possível excluir a conta.");
+    }
 
-		showSettingsMessage("Conta excluída com sucesso.");
-		window.location.href = "index.html";
-	} catch (error) {
-		showSettingsMessage( //Erro de instância tratado
-			error instanceof Error ? error.message : "Erro de conexão com a API.",
-			true,
-		);
-		if (gatilho) {
-			gatilho.disabled = false;
-		}
-	}
+    showSettingsMessage("Conta excluída com sucesso.");
+    window.location.href = "index.html";
+  } catch (error) {
+    showSettingsMessage(
 }
 
 deleteAccountButton?.addEventListener("click", deleteAccount);

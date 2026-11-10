@@ -1,0 +1,100 @@
+#sair {
+  font-family: inter;
+  font-size: 1rem;
+  border: none;
+  color: #ffffff;
+  border-radius: 15px;
+  padding: 5px;
+  background: var(--primary-color);
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  transition: background-color 0.25s ease;
+}
+
+#sair:hover {
+  cursor: pointer;
+  margin: 0;
+  background: var(--hover-color);
+  transition: background-color 0.25s ease;
+}
+
+.profilePhoto {
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  margin: 20px;
+  cursor: pointer;
+}
+
+.infoAccount {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background-image: var(--page-gradient);
+  border-radius: 30px;
+  padding: 20px;
+}
+
+.active-comments {
+  visibility: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.userName {
+  color: #ffffff;
+  text-align: left;
+}
+
+.status {
+  display: flex;
+  gap: 10px;
+  opacity: 75%;
+  text-align: left;
+}
+
+.editStatus {
+  align-items: center;
+  display: flex;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  justify-content: flex-end;
+  gap: 10px;
+  opacity: 75%;
+}
+
+.editStatusButton {
+  display: flex;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.editProfileButton {
+  margin: 5px;
+  border: none;
+}
+
+.editStatusButton:hover {
+  cursor: pointer;
+  box-shadow: 0 2px 4px #282b5a;
+}
+
+.profileSettings {
+  justify-content: flex-end;
+  align-items: center;
+  display: flex;
+  border-radius: 15px;
+  gap: 10px;
+  opacity: 75%;
+}
+
+@media (max-width: 800px) {
+  .infoAccount {
+    width: 100%;
+  }
+}

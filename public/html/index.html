@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/public/CSS/styles.css">
+    <link rel="stylesheet" href="/public/CSS/index.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,12 +56,19 @@
     <li>🧠 Brainrot</li>
       </ul>
       <button class="uploadSource">Enviar novo conteúdo</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Modo escuro</button>
     </aside>
     <main>
     <div class="modalBackdrop">
         <dialog class="loginModal" id="loginModal">
             <form class="loginForm" method="dialog">
                 <h2>Login</h2>
+                <p id="loginMessage" class="form-feedback"
+                aria-live="polite"></p>
+                <p class="demo-credentials">
+                    Email de teste: <strong>teste@enciclolixo.com</strong><br>
+                    Senha: <strong>Senha123!</strong>
+                </p>
                 <label for="email">Email:</label>
                 <input type="email" id="emailInput" name="email" required>
                 <label for="senha">Senha:</label>
@@ -80,6 +88,11 @@
 </div>
 </div>
 </main>
+<p class="auth-required-message">
+    Deve estar logado para postar e ver posts
+  </p>
+<script src="/public/javascript/interface.js"></script>
+<script src="/public/javascript/theme.js"></script>
 <script src="/public/javascript/script.js"></script>
 </body>
 </html>

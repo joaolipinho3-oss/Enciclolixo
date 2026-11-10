@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/public/CSS/styles.css" />
+    <link rel="stylesheet" href="/public/CSS/posts.css" />
+    <link rel="stylesheet" href="/public/CSS/profile.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -38,6 +40,7 @@
         <li>🧠 Brainrot</li>
       </ul>
       <button class="createPostButton">Criar Post <span>+</span></button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Modo escuro</button>
     </aside>
 
     <header>
@@ -71,20 +74,6 @@
     </header>
 
     <main class="posts-container">
-      <dialog class="loginModal" id="loginModal">
-        <form class="loginForm" method="dialog">
-          <h2>Login</h2>
-          <label for="email">Email:</label>
-          <input type="email" id="emailInput" name="email" required />
-          <label for="senha">Senha:</label>
-          <input type="password" id="passwordInput" name="senha" required />
-          <div class="buttonsForms">
-            <button type="submit">Entrar</button>
-            <button type="button" id="closeLoginForm">Fechar</button>
-          </div>
-        </form>
-      </dialog>
-
       <dialog class="createPostModal" id="createPostModal">
         <form class="createPostForm" id="createPostForm">
           <h2>Criar Post</h2>
@@ -180,7 +169,8 @@
         </ul>
       </dialog>
     </main>
-
+    <script src="/public/javascript/interface.js"></script>
+    <script src="/public/javascript/theme.js"></script>
     <script src="/public/javascript/script.js"></script>
   </body>
 </html>

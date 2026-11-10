@@ -24,7 +24,8 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
-  const postId = likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
+  const postId =
+    likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
   if (!postId || !loggedUser) {
     return;
   }
@@ -33,10 +34,13 @@ document.addEventListener("click", async (event) => {
   likeButton.disabled = true;
 
   try {
-    const response = await fetch(`${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`, {
-      method: liked ? "DELETE" : "PUT",
-      credentials: "include"
-    });
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`,
+      {
+        method: liked ? "DELETE" : "PUT",
+        credentials: "include",
+      },
+    );
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -57,8 +61,14 @@ document.addEventListener("click", async (event) => {
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
 const loginForm = document.querySelector(".loginForm");
+const emailInput = document.getElementById("emailInput");
+const senhaInput = document.getElementById("senhaInput");
 const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
+const demoCredentials = {
+  email: "teste@enciclolixo.com",
+  senha: "Senha123!",
+};
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
@@ -103,7 +113,7 @@ updateAuthUI(null);
 async function restoreAuthenticatedUser() {
   try {
     const response = await fetch("http://localhost:3000/auth/me", {
-      credentials: "include"
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -125,6 +135,13 @@ restoreAuthenticatedUser();
 
 if (loginButton && loginModal) {
   loginButton.addEventListener("click", () => {
+    if (emailInput) {
+      emailInput.value = demoCredentials.email;
+    }
+    if (senhaInput) {
+      senhaInput.value = demoCredentials.senha;
+    }
+
     if (!loginModal.open) {
       loginModal.showModal();
     }
@@ -150,30 +167,47 @@ if (closeLoginForm && loginModal) {
 
 if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const userLogin = new FormData(loginForm);
-   try {
-  const dados = await fetch("http://localhost:3000/auth/login", {
-        method : "POST",
+    event.preventDefault();
+
+    const userLogin = new FormData(loginForm);
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+
+    try {
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
         credentials: "include",
-        headers: {"Content-Type":"application/json"},
-        body : JSON.stringify({
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
           email: userLogin.get("email"),
-          senha: userLogin.get("senha")
+          senha: userLogin.get("senha"),
         }),
-    });
-    const resposta = await dados.json();
-    if (!dados.ok){
-      throw new Error("Não foi possível realizar o login, " + (resposta.e || resposta.error))
+      });
+
+      const resposta = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          resposta.e || resposta.error || "Não foi possível realizar o login.",
+        );
+      }
+
+      loggedUser = resposta;
+      updateAuthUI(loggedUser);
+
+      loginForm.reset();
+      loginModal.close();
+      loginModal.classList.remove("Modalactive");
+
+      showMessage("Login realizado com sucesso!", "success");
+    } catch (error) {
+      showMessage(error.message || "Erro de conexão com o servidor.", "error");
+    } finally {
+      submitButton.disabled = false;
     }
-    loggedUser = resposta;
-    updateAuthUI(loggedUser);
-    loginForm.reset();
-    loginModal.close();
-    loginModal.classList.remove("Modalactive");
-} catch(error) {
-      console.error("Usuário não encontrado! ", error)
-}
   });
 }
 
@@ -182,7 +216,7 @@ if (logoutButton) {
     try {
       await fetch("http://localhost:3000/auth/logout", {
         method: "POST",
-        credentials: "include"
+        credentials: "include",
       });
     } catch (error) {
       console.error("Não foi possível encerrar a sessão no servidor:", error);
@@ -193,7 +227,9 @@ if (logoutButton) {
 }
 
 // Criar post (posts.html)
-const createButtons = document.querySelectorAll(".createPostButton, .create-post");
+const createButtons = document.querySelectorAll(
+  ".createPostButton, .create-post",
+);
 const createPostModal = document.getElementById("createPostModal");
 const closeCreatePostModal = document.getElementById("closeCreatePostModal");
 const createPostForm = document.getElementById("createPostForm");
@@ -232,7 +268,7 @@ if (createPostForm && createPostModal) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content })
+        body: JSON.stringify({ title, content }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -241,53 +277,53 @@ if (createPostForm && createPostModal) {
 
       const postId = String(data.id);
       const article = document.createElement("article");
-    article.className = "post";
+      article.className = "post";
       article.dataset.postId = postId;
 
-    const postHeader = document.createElement("div");
-    postHeader.className = "post-header";
+      const postHeader = document.createElement("div");
+      postHeader.className = "post-header";
 
-    const authorName = document.createElement("h3");
-    authorName.className = "post-author";
-    authorName.textContent = loggedUser.username;
+      const authorName = document.createElement("h3");
+      authorName.className = "post-author";
+      authorName.textContent = loggedUser.username;
 
-    const postDate = document.createElement("span");
-    postDate.className = "post-date";
-    postDate.textContent = "agora";
+      const postDate = document.createElement("span");
+      postDate.className = "post-date";
+      postDate.textContent = "agora";
 
-    const postTitle = document.createElement("h3");
-    postTitle.className = "post-title";
-    postTitle.textContent = title;
+      const postTitle = document.createElement("h3");
+      postTitle.className = "post-title";
+      postTitle.textContent = title;
 
-    const postText = document.createElement("p");
-    postText.className = "post-content";
-    postText.textContent = content;
+      const postText = document.createElement("p");
+      postText.className = "post-content";
+      postText.textContent = content;
 
-    const postActions = document.createElement("div");
-    postActions.className = "post-actions";
+      const postActions = document.createElement("div");
+      postActions.className = "post-actions";
 
-    const likeButton = document.createElement("button");
-    likeButton.className = "btn-like";
-    likeButton.type = "button";
-    likeButton.dataset.postId = postId;
-    likeButton.textContent = "❤️Curtir";
+      const likeButton = document.createElement("button");
+      likeButton.className = "btn-like";
+      likeButton.type = "button";
+      likeButton.dataset.postId = postId;
+      likeButton.textContent = "❤️Curtir";
 
-    const commentButton = document.createElement("button");
-    commentButton.className = "btn-comment";
-    commentButton.type = "button";
-    commentButton.dataset.postId = postId;
-    commentButton.textContent = "💬Comentar";
+      const commentButton = document.createElement("button");
+      commentButton.className = "btn-comment";
+      commentButton.type = "button";
+      commentButton.dataset.postId = postId;
+      commentButton.textContent = "💬Comentar";
 
-    const commentsButton = document.createElement("button");
-    commentsButton.className = "btn-openComments";
-    commentsButton.type = "button";
-    commentsButton.dataset.postId = postId;
-    commentsButton.textContent = "👁️Comentários";
+      const commentsButton = document.createElement("button");
+      commentsButton.className = "btn-openComments";
+      commentsButton.type = "button";
+      commentsButton.dataset.postId = postId;
+      commentsButton.textContent = "👁️Comentários";
 
-    const commentModal = document.createElement("dialog");
-    commentModal.className = "comment-section";
-    commentModal.id = `comment-section-${postId}`;
-    commentModal.innerHTML = `
+      const commentModal = document.createElement("dialog");
+      commentModal.className = "comment-section";
+      commentModal.id = `comment-section-${postId}`;
+      commentModal.innerHTML = `
       <h4>Comentários</h4>
       <button class="closeComments" type="button">X</button>
       <form class="comment-form">
@@ -297,18 +333,26 @@ if (createPostForm && createPostModal) {
       <ul class="comments-list"></ul>
     `;
 
-    postHeader.append(authorName, postDate);
-    postActions.append(likeButton, commentButton, commentsButton);
-    article.append(postHeader, postTitle, postText, postActions, commentModal);
+      postHeader.append(authorName, postDate);
+      postActions.append(likeButton, commentButton, commentsButton);
+      article.append(
+        postHeader,
+        postTitle,
+        postText,
+        postActions,
+        commentModal,
+      );
 
-    const postsTarget = document.querySelector(".postsProfile") || document.querySelector(".posts-container");
-    if (postsTarget) {
-      postsTarget.appendChild(article);
-    }
+      const postsTarget =
+        document.querySelector(".postsProfile") ||
+        document.querySelector(".posts-container");
+      if (postsTarget) {
+        postsTarget.appendChild(article);
+      }
 
-    createPostForm.reset();
-    createPostModal.close();
-    createPostModal.classList.remove("Modalactive");
+      createPostForm.reset();
+      createPostModal.close();
+      createPostModal.classList.remove("Modalactive");
     } catch (error) {
       console.error("Erro ao criar post:", error);
     }
@@ -355,7 +399,9 @@ async function loadComments(postId, modal) {
 
     const comments = await response.json();
     commentsList.replaceChildren();
-    comments.forEach((item) => appendComment(commentsList, item.username, item.content));
+    comments.forEach((item) =>
+      appendComment(commentsList, item.username, item.content),
+    );
   } catch (error) {
     console.error("Erro ao carregar comentários:", error);
   }
@@ -414,12 +460,16 @@ document.addEventListener("submit", async (event) => {
     return;
   }
 
-  const commentsList = commentForm.closest(".comment-section")?.querySelector(".comments-list");
+  const commentsList = commentForm
+    .closest(".comment-section")
+    ?.querySelector(".comments-list");
   if (!commentsList) {
     return;
   }
 
-  const postId = commentForm.closest(".comment-section")?.id.replace("comment-section-", "");
+  const postId = commentForm
+    .closest(".comment-section")
+    ?.id.replace("comment-section-", "");
   if (!postId || !loggedUser) {
     return;
   }
@@ -511,31 +561,33 @@ if (editStatusButton && bioText) {
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(`http://localhost:3000/usuarios/${loggedUser.id}/bio`, {
-        method : "PUT",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json"
+      const requisicao = await fetch(
+        `http://localhost:3000/usuarios/${loggedUser.id}/bio`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            bio: novaBio,
+          }),
         },
-        body: JSON.stringify({
-          bio: novaBio
-        })
-      })
-      if(!requisicao.ok){
+      );
+      if (!requisicao.ok) {
         throw new Error("Não foi possível atualizar a bio: ", requisicao.error);
-        
       }
       const resposta = await requisicao.json();
 
       loggedUser.bio = resposta.bio;
-      bioText.textContent = resposta.bio
-      bioText.contentEditable = "false"
+      bioText.textContent = resposta.bio;
+      bioText.contentEditable = "false";
     } catch (error) {
       console.error("Erro ao atualizar a bio: ", error);
     }
   });
-  
-    bioText.addEventListener("blur", () => {
+
+  bioText.addEventListener("blur", () => {
     bioText.contentEditable = "false";
   });
 }
@@ -544,39 +596,43 @@ if (editStatusButton && bioText) {
 const formulario = document.getElementById("registerForm");
 const registerMessage = document.getElementById("registerMessage");
 
-formulario?.addEventListener("submit", async (event) =>{
-      event.preventDefault();
-      const formularioNormalizado = new FormData(formulario);
-      if (registerMessage) {
-        registerMessage.textContent = "Enviando cadastro...";
-      }
-      
-      try {
-        const dados = await fetch("http://localhost:3000/usuarios", {
-          method : "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            usuario: formularioNormalizado.get("usuario"),
-            email: formularioNormalizado.get("email"),
-            bio: formularioNormalizado.get("bio"),
-            senha: formularioNormalizado.get("senha"),
-          })
-        });
-        const resposta = await dados.json();
-        if (!dados.ok) {
-          throw new Error(resposta.error || "Não foi possível realizar o cadastro.");
-        }
-        if (registerMessage) {
-          registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
-        }
-        console.log("Cadastro realizado: ", resposta);
-      } catch (e) {
-        if (registerMessage) {
-          registerMessage.textContent =
-            e instanceof Error ? e.message : "Não foi possível realizar o cadastro.";
-        }
-        console.error("Erro no cadastro de usuário:", e);
-      }
-  });
+formulario?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formularioNormalizado = new FormData(formulario);
+  if (registerMessage) {
+    registerMessage.textContent = "Enviando cadastro...";
+  }
+
+  try {
+    const dados = await fetch("http://localhost:3000/usuarios", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        usuario: formularioNormalizado.get("usuario"),
+        email: formularioNormalizado.get("email"),
+        bio: formularioNormalizado.get("bio"),
+        senha: formularioNormalizado.get("senha"),
+      }),
+    });
+    const resposta = await dados.json();
+    if (!dados.ok) {
+      throw new Error(
+        resposta.error || "Não foi possível realizar o cadastro.",
+      );
+    }
+    if (registerMessage) {
+      registerMessage.textContent = `Usuário ${resposta.username} criado com sucesso!`;
+    }
+    console.log("Cadastro realizado: ", resposta);
+  } catch (e) {
+    if (registerMessage) {
+      registerMessage.textContent =
+        e instanceof Error
+          ? e.message
+          : "Não foi possível realizar o cadastro.";
+    }
+    console.error("Erro no cadastro de usuário:", e);
+  }
+});

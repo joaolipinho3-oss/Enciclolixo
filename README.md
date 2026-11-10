@@ -57,3 +57,13 @@ docs/     documentação
 - [Mídias](docs/api.md)
 - [Próximas tarefas](docs/roadmap.md)
 - [Testes](server/tests/tests.md)
+
+## Issue: Revisar o fluxo de login
+
+Durante o teste pela interface, foram identificados estes pontos:
+
+1. As credenciais de teste exibidas no login retornam “Email ou senha inválidos” (HTTP 401). Não foi possível confirmar se a conta existe no banco.
+2. O tratamento do login chama `showMessage`, mas essa função não está definida; por isso, o resultado não aparece no formulário.
+3. `interface.js` gera um erro ao carregar porque `notification` é acessada antes da inicialização.
+4. O botão “Login” do perfil não abre o formulário, pois a página não contém o modal de login.
+5. Os rótulos de email e senha usam atributos `for` que não correspondem aos IDs dos campos.

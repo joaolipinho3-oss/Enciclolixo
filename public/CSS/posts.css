@@ -1,0 +1,282 @@
+.posts-container {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.post {
+  background: var(--surface-color);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  transition: 0.3s;
+  width: 100%;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.post:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.post-header {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+  font-size: 0.85rem;
+  color: var(--muted-color);
+}
+
+.post-author {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.post-date {
+  font-style: italic;
+}
+
+.post-content {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.btn-like,
+.btn-comment,
+.btn-openComments {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 13px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.btn-like,
+.btn-openComments,
+.btn-comment {
+  background: var(--secondary-color);
+}
+
+.btn-comment {
+  color: #ffffff;
+}
+
+.btn-openComments:hover {
+  cursor: pointer;
+}
+
+.btn-like:hover,
+.btn-openComments:hover,
+.btn-comment:hover {
+  background: var(--hover-color);
+}
+
+.comment-section {
+  position: relative;
+  border: 1px solid var(--border-color);
+  padding: 24px;
+  background: var(--surface-color);
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.comment-section.Modalactive {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 500px);
+  max-height: 80vh;
+  transform: none;
+}
+
+.comment-section::backdrop {
+  background: rgba(8, 10, 30, 0.72);
+}
+
+.comment-section h4 {
+  margin-bottom: 14px;
+  color: #ffffff;
+}
+
+.closeComments {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.closeComments:hover {
+  background: var(--hover-color);
+  color: #ffffff;
+}
+
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.comment-form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--field-background);
+  color: #ffffff;
+  outline: none;
+}
+
+#submitComment {
+  background: var(--primary-color);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: none;
+  cursor: pointer;
+}
+
+#submitComment:hover {
+  background: var(--hover-color);
+}
+
+.postsProfile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: min(780px, calc(100vw - 80px)) !important;
+  margin: 18px auto 0 !important;
+}
+
+.postsProfile .post {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: var(--surface-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+  padding: 20px !important;
+}
+
+.postsProfile .post-header {
+  align-items: center !important;
+  gap: 12px !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  padding-bottom: 10px !important;
+}
+
+.postsProfile .post-author {
+  color: #dce3ff !important;
+  font-weight: 700 !important;
+}
+
+.postsProfile .post-date {
+  color: #aeb8dc !important;
+  font-style: italic !important;
+}
+
+.postsProfile .post-content {
+  color: #eef2ff !important;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  padding: 4px 0 !important;
+}
+
+.postsProfile .post-actions {
+  flex-direction: row !important;
+}
+
+.postsProfile .comments-list,
+.comment-section .comments-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  list-style: none !important;
+}
+
+.postsProfile .comments-list {
+  padding-left: 0 !important;
+  margin: 10px 0 0 !important;
+}
+
+.postsProfile .comment,
+.comment-section .comment {
+  background: var(--surface-raised-color) !important;
+  border: 1px solid var(--border-color) !important;
+  border-left: 4px solid var(--hover-color) !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+}
+
+.postsProfile .comment {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  color: #eef2ff !important;
+}
+
+.postsProfile .comment h4,
+.comment-section .comment h4 {
+  color: #d2d8ff !important;
+}
+
+.postsProfile .comment h4 {
+  margin: 0 !important;
+  font-size: 0.95rem !important;
+}
+
+.postsProfile .comment-date,
+.comment-section .comment-date {
+  color: #aeb8dc !important;
+  font-style: italic !important;
+}
+
+.postsProfile .comment-date {
+  font-size: 0.84rem !important;
+}
+
+.postsProfile .comment p,
+.comment-section .comment p {
+  color: #eef2ff !important;
+}
+
+.postsProfile .comment p {
+  margin: 0 !important;
+  line-height: 1.5 !important;
+}
+
+@media (max-width: 800px) {
+  .posts-container {
+    max-width: 100%;
+  }
+}

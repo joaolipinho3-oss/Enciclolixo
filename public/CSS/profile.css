@@ -92,3 +92,9 @@
   gap: 10px;
   opacity: 75%;
 }
+
+@media (max-width: 800px) {
+  .infoAccount {
+    width: 100%;
+  }
+}

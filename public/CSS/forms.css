@@ -1,0 +1,44 @@
+#formTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.form {
+  background: #6973ff;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 0 auto;
+  max-width: 700px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  resize: none;
+  font-weight: bold;
+  font-size: 18px;
+  padding: 20px;
+  border-radius: 15px;
+  color: rgb(255, 255, 255);
+  overflow: hidden;
+}
+
+#formBackground::before {
+  content: "";
+  background-size: cover;
+  background-position: center;
+  position: fixed;
+  inset: 0;
+  opacity: 15%;
+  background: url(../Photos/meme_maker_creator_app02.jpg);
+  background-repeat: no-repeat;
+  background-size: cover;
+  backdrop-filter: blur(10px);
+  z-index: -1;
+}
+
+#registerMessage {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: #ffffff;
+}

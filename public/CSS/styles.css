@@ -1,11 +1,31 @@
 /* Configurações gerais ABRE*/
 :root {
-  --primary-color: #4b51aa;
-  --secondary-color: #282b5a;
-  --text-color: #ffffff;
-  --background-color: #1e293b;
-  --hover-color: #3e438b;
+  color-scheme: dark;
+  --primary-color: #6574ad;
+  --secondary-color: #3f4b75;
+  --text-color: #f5f7fc;
+  --background-color: #29344f;
+  --hover-color: #7786b7;
+  --surface-color: #29344f;
+  --surface-raised-color: #222c44;
+  --field-background: #293653;
+  --border-color: #6474a5;
+  --page-gradient: linear-gradient(110deg, #3b496d 0%, #6577a0 100%);
   --border-radius: 15px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-color: #414e7b;
+  --secondary-color: #202a42;
+  --text-color: #eef2fb;
+  --background-color: #101725;
+  --hover-color: #52628f;
+  --surface-color: #182237;
+  --surface-raised-color: #131c2e;
+  --field-background: #101a2d;
+  --border-color: #3c4b70;
+  --page-gradient: linear-gradient(110deg, #101725 0%, #202c47 100%);
 }
 
 * {
@@ -13,33 +33,25 @@
   padding: 0;
   box-sizing: border-box;
 }
-header{
+header {
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 0;
-  background-image: linear-gradient(to right, #282b5a, #4b51aa);;
-  border-radius: 30px;
-  padding: 20px;
-}
-header{
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 0;
-  background-image: linear-gradient(to right, #282b5a, #4b51aa);;
+  background-image: var(--page-gradient);
   border-radius: 30px;
   padding: 20px;
 }
 body {
   font-family: Arial, sans-serif;
-  background-image: linear-gradient(to right, #282b5a, #4b51aa);
-  color: #ffffff;
+  background-image: var(--page-gradient);
+  color: var(--text-color);
   padding: 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 40px;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 /*Configurações gerais FECHA*/
 
@@ -68,10 +80,9 @@ nav ul {
   justify-content: center;
 }
 nav li:hover {
-  transform: scale(1.25);
   margin: 0;
-  transition: all 0.3s ease-in;
-  box-shadow: 0 2px 4px #282b5a;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 4px rgba(20, 30, 55, 0.2);
 }
 nav li button{
   border: none;
@@ -79,20 +90,20 @@ nav li button{
 }
 nav li button:hover{
   cursor: pointer;
-  transform: scale(1.25);
   margin: 0;
-  transition: all 0.3s ease-in;
-  box-shadow: 0 2px 4px #282b5a;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 4px rgba(20, 30, 55, 0.2);
 }
 nav li, button {
   list-style: none;
   border-radius: 15px;
   padding: 5px;
-  background: #4b51aa;
+  background: var(--primary-color);
   align-items: center;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
+  transition: background-color 0.25s ease, color 0.25s ease;
 } 
 /* -- FECHA Barra de navegação -- */
 
@@ -110,7 +121,7 @@ h2 {
   font-weight: 400;
   font-size: 1.5rem;
   line-height: 1.5;
-  color: #94a3b8;
+  color: #b7c1d5;
 }
 h3{
   margin: 0;
@@ -156,7 +167,7 @@ h3{
   top: 0;
   height: 100vh;
   width: 200px;
-  background: #1e293b;
+  background: var(--surface-color);
   border-radius: 0;
   padding: 20px 10px;
   z-index: 1000;
@@ -190,7 +201,18 @@ h3{
 }
 .side-nav a:hover {
   text-decoration: none;
-  background: #334155;
+  background: var(--hover-color);
+}
+.theme-toggle {
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--primary-color);
+  color: var(--text-color);
+  font: inherit;
 }
 @keyframes entradaBarraAside {
   from {

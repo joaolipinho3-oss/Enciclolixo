@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-  inset: 0;
-  margin: auto;
-  width: min(90vw, 500px);
-  max-height: 80vh;
-  transform: none;
-}
-.comment-section::backdrop {
-  background: rgba(8, 10, 30, 0.72);
-}
-.comment-section h4 {
-  margin-bottom: 14px;
-  color: #ffffff;
-}
-.closeComments {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  padding: 0;
-  background: transparent;
-  color: #cbd5e1;
-  font-size: 1rem;
-  cursor: pointer;
-}
-.closeComments:hover {
-  background: #3e438b;
-  color: #ffffff;
-}
-.comment-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.comment-form input {
-  min-width: 0;
-  flex: 1;
-  border: 1px solid #5961c7;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: #11152e;
-  color: #ffffff;
-  outline: none;
-}
-#submitComment {
   background: #4b51aa;
   color: #ffffff;
   border-radius: 8px;

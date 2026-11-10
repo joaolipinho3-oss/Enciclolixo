@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-}
-
-.comment-section .comments-list {
-  list-style: none !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-}
-
-.comment-section .comment {
-  background: #171b3b !important;
-  border: 1px solid #5961c7 !important;
-  border-left: 4px solid #565dcc !important;
-  border-radius: 10px !important;
-  padding: 12px !important;
-}
-
-.comment-section .comment h4 {
-  color: #d2d8ff !important;
-}
-
-.comment-section .comment-date {
-  color: #aeb8dc !important;
-}
-
-/* Página de configurações */
-.settings-container {
-  gap: 20px;
-}
-
-.settings-container h1 {
-  font-size: clamp(1.8rem, 7vw, 3rem);
-  line-height: 1.2;
-  margin-bottom: 0;
-}
-
-.settings-container .intro {
-  color: #e2e8f0;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.settings-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.settings-navigation a {
   text-decoration: none;
 }
 

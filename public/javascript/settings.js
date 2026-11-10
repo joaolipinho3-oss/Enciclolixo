@@ -16,231 +16,235 @@ const usernameMessage = document.getElementById("username-message");
 
 let loggedUser = null;
 
+function updateFeedback(element, message, isError = false) {
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = isError ? "feedback error" : "feedback success";
+}
+
 function showUsernameMessage(message, isError = false) {
-	if (!usernameMessage) {
-		return;
-	}
-	usernameMessage.textContent = message;
-	usernameMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(usernameMessage, message, isError);
 }
 
 function showSettingsMessage(message, isError = false) {
-	if (!settingsMessage) {
-		return;
-	}
-	settingsMessage.textContent = message;
-	settingsMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(settingsMessage, message, isError);
 }
 
 function showPhotoMessage(message, isError = false) {
-	if (!photoMessage) {
-		return;
-	}
-	photoMessage.textContent = message;
-	photoMessage.style.color = isError ? "#b00020" : "inherit";
+  updateFeedback(photoMessage, message, isError);
 }
 
 if (loggedUser?.profile_photo && profilePreview) {
-profilePreview.src = loggedUser.profile_photo;
+  profilePreview.src = loggedUser.profile_photo;
 }
 
 photoInput?.addEventListener("change", () => {
-	const file = photoInput.files?.[0];
-	if (!file) {
-		savePhotoButton.disabled = true;
-		return;
-	}
+  const file = photoInput.files?.[0];
+  if (!file) {
+    savePhotoButton.disabled = true;
+    return;
+  }
 
-	if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-		showPhotoMessage("Escolha uma imagem JPG, PNG ou WebP.", true);
-		savePhotoButton.disabled = true;
-		return;
-	}
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    showPhotoMessage("Escolha uma imagem JPG, PNG ou WebP.", true);
+    savePhotoButton.disabled = true;
+    return;
+  }
 
-	if (file.size > 5 * 1024 * 1024) {
-		showPhotoMessage("A imagem deve ter no máximo 5 MB.", true);
-		savePhotoButton.disabled = true;
-		return;
-	}
+  if (file.size > 5 * 1024 * 1024) {
+    showPhotoMessage("A imagem deve ter no máximo 5 MB.", true);
+    savePhotoButton.disabled = true;
+    return;
+  }
 
-	profilePreview.src = URL.createObjectURL(file);
-	savePhotoButton.disabled = false;
-	showPhotoMessage("");
+  profilePreview.src = URL.createObjectURL(file);
+  savePhotoButton.disabled = false;
+  showPhotoMessage("");
 });
 
 savePhotoButton?.addEventListener("click", async () => {
-	if (!loggedUser?.id || !photoInput?.files?.[0]) {
-		showPhotoMessage("Faça login e selecione uma imagem.", true);
-		return;
-	}
+  if (!loggedUser?.id || !photoInput?.files?.[0]) {
+    showPhotoMessage("Faça login e selecione uma imagem.", true);
+    return;
+  }
 
-	const formData = new FormData();
-	formData.append("photo", photoInput.files[0]);
-	savePhotoButton.disabled = true;
-	showPhotoMessage("Enviando foto...");
+  const formData = new FormData();
+  formData.append("photo", photoInput.files[0]);
+  savePhotoButton.disabled = true;
+  showPhotoMessage("Enviando foto...");
 
-	try {
-		const resposta = await fetch(
-			`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
-			{ method: "PUT", body: formData, credentials: "include" },
-		);
-		const data = await resposta.json();
-		if (!resposta.ok) {
-			throw new Error(data.error || "Não foi possível salvar a foto.");
-		}
+  try {
+    const resposta = await fetch(
+      `${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
+      { method: "PUT", body: formData, credentials: "include" },
+    );
+    const data = await resposta.json();
+    if (!resposta.ok) {
+      throw new Error(data.error || "Não foi possível salvar a foto.");
+    }
 
-		loggedUser.profile_photo = data.profile_photo;
-		profilePreview.src = data.profile_photo;
-		photoInput.value = "";
-		showPhotoMessage("Foto atualizada com sucesso.");
-	} catch (error) {
-		showPhotoMessage(
-			error instanceof Error ? error.message : "Erro de conexão com a API.",
-			true,
-		);
-	} finally {
-		savePhotoButton.disabled = false;
-	}
+    loggedUser.profile_photo = data.profile_photo;
+    profilePreview.src = data.profile_photo;
+    photoInput.value = "";
+    showPhotoMessage("Foto atualizada com sucesso.");
+  } catch (error) {
+    showPhotoMessage(
+      error instanceof Error ? error.message : "Erro de conexão com a API.",
+      true,
+    );
+  } finally {
+    savePhotoButton.disabled = false;
+  }
 });
 
 async function deleteAccount() {
-	if (!loggedUser?.id) {
-		showSettingsMessage("Faça login para excluir sua conta.", true);
-		return;
-	}
+  if (!loggedUser?.id) {
+    showSettingsMessage("Faça login para excluir sua conta.", true);
+    return;
+  }
 
-	if (!window.confirm("Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.")) {
-		return;
-	}
+  if (
+    !window.confirm(
+      "Tem certeza de que deseja excluir sua conta? Essa ação não pode ser desfeita.",
+    )
+  ) {
+    return;
+  }
 
-	const gatilho = deleteAccountButton || deleteAccountForm?.querySelector("button[type='submit']");
-	if (gatilho) {
-		// Desativa o botão para impedir cliques duplicados enquanto a exclusão é processada.
-		gatilho.disabled = true; 
-	}
-	// Informa ao usuário que a solicitação de exclusão da conta está em andamento.
-	showSettingsMessage("Excluindo conta...");
+  const gatilho =
+    deleteAccountButton ||
+    deleteAccountForm?.querySelector("button[type='submit']");
+  if (gatilho) {
+    // Desativa o botão para impedir cliques duplicados enquanto a exclusão é processada.
+    gatilho.disabled = true;
+  }
+  // Informa ao usuário que a solicitação de exclusão da conta está em andamento.
+  showSettingsMessage("Excluindo conta...");
 
-	try {
-		const resposta = await fetch(`${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`, {
-			method: "DELETE",
-			credentials: "include",
-			headers: {
-				Accept: "application/json",
-			},
-		});
+  try {
+    const resposta = await fetch(
+      `${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+        },
+      },
+    );
 
-		let data = {};
-		try {
-			data = await resposta.json();
-		} catch {
-			// A API pode responder sem conteúdo.
-		}
+    let data = {};
+    try {
+      data = await resposta.json();
+    } catch {
+      // A API pode responder sem conteúdo.
+    }
 
-		if (!resposta.ok) {
-			throw new Error(data.error || "Não foi possível excluir a conta.");
-		}
+    if (!resposta.ok) {
+      throw new Error(data.error || "Não foi possível excluir a conta.");
+    }
 
-		showSettingsMessage("Conta excluída com sucesso.");
-		window.location.href = "index.html";
-	} catch (error) {
-		showSettingsMessage( //Erro de instância tratado
-			error instanceof Error ? error.message : "Erro de conexão com a API.",
-			true,
-		);
-		if (gatilho) {
-			gatilho.disabled = false;
-		}
-	}
+    showSettingsMessage("Conta excluída com sucesso.");
+    window.location.href = "index.html";
+  } catch (error) {
+    showSettingsMessage(
+      //Erro de instância tratado
+      error instanceof Error ? error.message : "Erro de conexão com a API.",
+      true,
+    );
+    if (gatilho) {
+      gatilho.disabled = false;
+    }
+  }
 }
 
 deleteAccountButton?.addEventListener("click", deleteAccount);
 deleteAccountForm?.addEventListener("submit", (event) => {
-	event.preventDefault();
-	deleteAccount();
+  event.preventDefault();
+  deleteAccount();
 });
 
 async function loadAuthenticatedUser() {
-	try {
-		const response = await fetch(`${apiBaseUrl}/auth/me`, {
-			credentials: "include",
-		});
+  try {
+    const response = await fetch(`${apiBaseUrl}/auth/me`, {
+      credentials: "include",
+    });
 
-		if (!response.ok) {
-			throw new Error("Sua sessão expirou. Faça login novamente.");
-		}
+    if (!response.ok) {
+      throw new Error("Sua sessão expirou. Faça login novamente.");
+    }
 
-		loggedUser = await response.json();
-		if (profilePreview && loggedUser.profile_photo) {
-			profilePreview.src = loggedUser.profile_photo;
-		}
-		const currentUsername = document.getElementById("current-username");
-		if (currentUsername) {
-			currentUsername.textContent = loggedUser.username;
-		}
-		if (usernameInput) {
-			usernameInput.value = loggedUser.username;
-		}
-	} catch (error) {
-		window.alert(
-			error instanceof Error
-				? error.message
-				: "Você precisa estar logado para acessar as configurações.",
-		);
-		window.location.href = "index.html";
-	}
+    loggedUser = await response.json();
+    if (profilePreview && loggedUser.profile_photo) {
+      profilePreview.src = loggedUser.profile_photo;
+    }
+    const currentUsername = document.getElementById("current-username");
+    if (currentUsername) {
+      currentUsername.textContent = loggedUser.username;
+    }
+    if (usernameInput) {
+      usernameInput.value = loggedUser.username;
+    }
+  } catch (error) {
+    showMessage(error.message || "Você precisa estar logado.", "error");
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 2000);
+  }
 }
 
 loadAuthenticatedUser();
 
 usernameForm?.addEventListener("submit", async (event) => {
-	event.preventDefault();
+  event.preventDefault();
 
-	const username = usernameInput?.value.trim() || "";
-	if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
-		showUsernameMessage(
-			"Use de 3 a 24 caracteres: letras, números, ponto, hífen ou sublinhado.",
-			true,
-		);
-		return;
-	}
+  const username = usernameInput?.value.trim() || "";
+  if (!/^[A-Za-z0-9._-]{3,24}$/.test(username)) {
+    showUsernameMessage(
+      "Use de 3 a 24 caracteres: letras, números, ponto, hífen ou sublinhado.",
+      true,
+    );
+    return;
+  }
 
-	const submitButton = usernameForm.querySelector("button[type='submit']");
-	if (submitButton) {
-		submitButton.disabled = true;
-	}
-	showUsernameMessage("Salvando nome...");
+  const submitButton = usernameForm.querySelector("button[type='submit']");
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
+  showUsernameMessage("Salvando nome...");
 
-	try {
-		const response = await fetch(`${apiBaseUrl}/usuarios/me/username`, {
-			method: "PUT",
-			credentials: "include",
-			headers: {
-				"Content-Type": "application/json",
-				Accept: "application/json",
-			},
-			body: JSON.stringify({ username }),
-		});
-		const data = await response.json();
+  try {
+    const response = await fetch(`${apiBaseUrl}/usuarios/me/username`, {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ username }),
+    });
+    const data = await response.json();
 
-		if (!response.ok) {
-			throw new Error(data.e || "Não foi possível atualizar o nome.");
-		}
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível atualizar o nome.");
+    }
 
-		loggedUser = { ...loggedUser, username: data.username };
-		if (currentUsername) {
-			currentUsername.textContent = data.username;
-		}
-		usernameInput.value = data.username;
-		showUsernameMessage("Nome de usuário atualizado com sucesso.");
-	} catch (error) {
-		showUsernameMessage(
-			error instanceof Error ? error.message : "Erro de conexão com a API.",
-			true,
-		);
-	} finally {
-		if (submitButton) {
-			submitButton.disabled = false;
-		}
-	}
+    loggedUser = { ...loggedUser, username: data.username };
+    if (currentUsername) {
+      currentUsername.textContent = data.username;
+    }
+    usernameInput.value = data.username;
+    showUsernameMessage("Nome de usuário atualizado com sucesso.");
+  } catch (error) {
+    showUsernameMessage(
+      error instanceof Error ? error.message : "Erro de conexão com a API.",
+      true,
+    );
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  }
 });

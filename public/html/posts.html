@@ -67,6 +67,9 @@
       <dialog class="loginModal" id="loginModal">
         <form class="loginForm" method="dialog">
           <h2>Login</h2>
+
+          <p id="loginMessage" class="form-feedback"
+          aria-live="polite"></p>
           <label for="email">Email:</label>
           <input type="email" id="emailInput" name="email" required />
           <label for="senha">Senha:</label>
@@ -97,6 +100,7 @@
     <p class="auth-required-message">
     Deve estar logado para postar e ver posts
   </p>
+  <script src="/public/javascript/interface.js"></script>
     <script src="/public/javascript/theme.js"></script>
     <script src="/public/javascript/script.js"></script>
   </body>

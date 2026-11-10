@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-  background: #4b51aa;
-  color: #ffffff;
-  border-radius: 8px;
-  padding: 10px 12px;
-  border: none;
-  cursor: pointer;
-}
-#submitComment:hover {
-  background: #565dcc;
-  transform: translateY(-2px);
-}
-/*Página de Postagens FECHA*/
-
-/*Página de Perfil ABRE*/
-#sair{
-  font-family: inter;
-  font-size: 1rem;
-  border: none;
-  color: #ffffff;
-  border-radius: 15px;
-  padding: 5px;
-  background: #4b51aa;
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-}
-#sair:hover{
-  cursor: pointer;
-  transform: scale(1.25);
-  margin: 0;
-  transition: all 0.3s ease-in;
-  box-shadow: 0 2px 4px #282b5a;
-}
-.profilePhoto {
-  border-radius: 50%;
-  width: 100px;
-  height: 100px;
-  margin: 20px;
-  cursor: pointer;
-}
-.infoAccount {
-  display: flex;
-  position: sticky;
-  top: 0;
-  background-image: linear-gradient(to right, #282b5a, #4b51aa);;
-  border-radius: 30px;
-  padding: 20px;
-}
-.active-comments {
   visibility: visible;
   display: flex;
   flex-direction: column;

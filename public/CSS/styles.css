@@ -525,61 +525,29 @@ body.is-authenticated #logoutButton:hover {
 body.is-authenticated #logoutButton {
   cursor: pointer;
 }
-  transform: translate(y -5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-  transition: all ease-in-out 0.5s;
+.sendForm {
+  color: #000000;
+  border: #282b5a;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+  max-width: 100px;
+  cursor: pointer;
+  transition: 0.15s;
 }
-/*Configurações formulário FECHA*/
-
-/*Termos e condições ABRE*/
-
-.termsPage {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px 24px;
-  line-height: 1.7;
+.sendForm:hover {
+  transform: scale(1.05);
 }
-
-.termsPage h1 {
-  font-size: 2.2rem;
-  line-height: 1.25;
-  margin-bottom: 10px;
-}
-
-.termsPage h2 {
-  font-size: 1.4rem;
-  line-height: 1.35;
-  margin-bottom: 16px;
+body.is-authenticated #loginButton:hover,
+body.is-authenticated #logoutButton:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  transition: none;
 }
 
-.termsPage h3 {
-  font-size: 1.35rem;
-  line-height: 1.5;
-  margin: 24px 0 12px;
-  color: #ffffff;
+body.is-authenticated #logoutButton {
+  cursor: pointer;
 }
-
-.contentTerms {
-  font-size: 18px;
-  margin-bottom: 70px;
-  max-width: 900px;
-  text-align: left;
-  margin: 0;
-  padding-bottom: 20px;
-  line-height: 1.75;
-}
-
-.contentTerms li {
-  list-style: none;
-}
-
-.contentTerms span {
-  display: inline-block;
-  padding-left: 8px;
-}
-
-.emailSupport {
-  color: rgb(194, 227, 255);
   text-decoration: none;
 }
 

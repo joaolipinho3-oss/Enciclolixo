@@ -25,3 +25,11 @@ updateTheme(activeTheme);
 
 themeToggle?.addEventListener("click", () => {
   const nextTheme = activeTheme === "dark" ? "light" : "dark";
+  updateTheme(nextTheme);
+
+  try {
+    localStorage.setItem(themeStorageKey, nextTheme);
+  } catch (error) {
+    console.error("Não foi possível salvar o tema selecionado:", error);
+  }
+});

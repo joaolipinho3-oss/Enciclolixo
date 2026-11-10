@@ -10,6 +10,7 @@
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
+  transition: background-color 0.25s ease;
 }
 
 #sair:hover {
@@ -70,6 +71,7 @@
   display: flex;
   border: none;
   cursor: pointer;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .editProfileButton {
@@ -79,7 +81,6 @@
 
 .editStatusButton:hover {
   cursor: pointer;
-  transition: all 0.2s ease-in;
   box-shadow: 0 2px 4px #282b5a;
 }
 

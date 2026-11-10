@@ -587,56 +587,6 @@ body.is-authenticated #logoutButton {
 }
 /*Ajustes para mobile FECHA*/
 
-.post-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.btn-like, .btn-comment, .btn-openComments {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 8px;
-  padding: 9px 13px;
-  color: #ffffff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
-}
-.btn-like, .btn-openComments {
-  background: #3e438b;
-}
-.btn-comment {
-  background: #3e438b;
-  color: #ffffff;
-}
-.btn-openComments:hover{
-  cursor: pointer;
-  transform: scale(1.1);
-  transition: all 0.1s ease-in;
-}
-.btn-like:hover, .btn-openComments:hover {
-  background: #565dcc;
-  transform: translateY(-2px);
-}
-.btn-comment:hover {
-  background: #565dcc;
-  transform: translateY(-2px);
-}
-.comment-section {
-  position: relative;
-  border: 1px solid #5961c7;
-  padding: 24px;
-  background: #20254a;
-  color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-}
-.comment-section.Modalactive {
-  position: fixed;
   inset: 0;
   margin: auto;
   width: min(90vw, 500px);

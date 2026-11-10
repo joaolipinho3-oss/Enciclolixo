@@ -280,14 +280,50 @@ if (createPostForm && createPostModal) {
       article.className = "post";
       article.dataset.postId = postId;
 
-    commentsButton.type = "button";
-    commentsButton.dataset.postId = postId;
-    commentsButton.textContent = "👁️Comentários";
+      const postHeader = document.createElement("div");
+      postHeader.className = "post-header";
 
-    const commentModal = document.createElement("dialog");
-    commentModal.className = "comment-section";
-    commentModal.id = `comment-section-${postId}`;
-    commentModal.innerHTML = `
+      const authorName = document.createElement("h3");
+      authorName.className = "post-author";
+      authorName.textContent = loggedUser.username;
+
+      const postDate = document.createElement("span");
+      postDate.className = "post-date";
+      postDate.textContent = "agora";
+
+      const postTitle = document.createElement("h3");
+      postTitle.className = "post-title";
+      postTitle.textContent = title;
+
+      const postText = document.createElement("p");
+      postText.className = "post-content";
+      postText.textContent = content;
+
+      const postActions = document.createElement("div");
+      postActions.className = "post-actions";
+
+      const likeButton = document.createElement("button");
+      likeButton.className = "btn-like";
+      likeButton.type = "button";
+      likeButton.dataset.postId = postId;
+      likeButton.textContent = "❤️Curtir";
+
+      const commentButton = document.createElement("button");
+      commentButton.className = "btn-comment";
+      commentButton.type = "button";
+      commentButton.dataset.postId = postId;
+      commentButton.textContent = "💬Comentar";
+
+      const commentsButton = document.createElement("button");
+      commentsButton.className = "btn-openComments";
+      commentsButton.type = "button";
+      commentsButton.dataset.postId = postId;
+      commentsButton.textContent = "👁️Comentários";
+
+      const commentModal = document.createElement("dialog");
+      commentModal.className = "comment-section";
+      commentModal.id = `comment-section-${postId}`;
+      commentModal.innerHTML = `
       <h4>Comentários</h4>
       <button class="closeComments" type="button">X</button>
       <form class="comment-form">
@@ -297,14 +333,12 @@ if (createPostForm && createPostModal) {
       <ul class="comments-list"></ul>
     `;
 
-    postHeader.append(authorName, postDate);
-    postActions.append(likeButton, commentButton, commentsButton);
-    article.append(postHeader, postTitle, postText, postActions, commentModal);
-
-    const postsTarget = document.querySelector(".postsProfile") || document.querySelector(".posts-container");
-    if (postsTarget) {
-      postsTarget.appendChild(article);
-    }
+      postHeader.append(authorName, postDate);
+      postActions.append(likeButton, commentButton, commentsButton);
+      article.append(
+        postHeader,
+        postTitle,
+        postText,
 
     createPostForm.reset();
     createPostModal.close();

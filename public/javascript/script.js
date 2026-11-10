@@ -178,14 +178,20 @@ if (loginForm) {
       const response = await fetch("http://localhost:3000/auth/login", {
         method: "POST",
         credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: userLogin.get("email"),
+          senha: userLogin.get("senha"),
+        }),
+      });
 
       const resposta = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          resposta.e ||
-          resposta.error ||
-          "Não foi possível realizar o login."
+          resposta.e || resposta.error || "Não foi possível realizar o login.",
         );
       }
 
@@ -197,26 +203,20 @@ if (loginForm) {
       loginModal.classList.remove("Modalactive");
 
       showMessage("Login realizado com sucesso!", "success");
-
     } catch (error) {
-      showMessage(
-        error.message || "Erro de conexão com o servidor.",
-        "error"
-      );
-
+      showMessage(error.message || "Erro de conexão com o servidor.", "error");
     } finally {
       submitButton.disabled = false;
     }
   });
 }
 
-
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {
     try {
       await fetch("http://localhost:3000/auth/logout", {
         method: "POST",
-        credentials: "include"
+        credentials: "include",
       });
     } catch (error) {
       console.error("Não foi possível encerrar a sessão no servidor:", error);
@@ -227,7 +227,9 @@ if (logoutButton) {
 }
 
 // Criar post (posts.html)
-const createButtons = document.querySelectorAll(".createPostButton, .create-post");
+const createButtons = document.querySelectorAll(
+  ".createPostButton, .create-post",
+);
 const createPostModal = document.getElementById("createPostModal");
 const closeCreatePostModal = document.getElementById("closeCreatePostModal");
 const createPostForm = document.getElementById("createPostForm");
@@ -266,7 +268,7 @@ if (createPostForm && createPostModal) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content })
+        body: JSON.stringify({ title, content }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -275,45 +277,9 @@ if (createPostForm && createPostModal) {
 
       const postId = String(data.id);
       const article = document.createElement("article");
-    article.className = "post";
+      article.className = "post";
       article.dataset.postId = postId;
 
-    const postHeader = document.createElement("div");
-    postHeader.className = "post-header";
-
-    const authorName = document.createElement("h3");
-    authorName.className = "post-author";
-    authorName.textContent = loggedUser.username;
-
-    const postDate = document.createElement("span");
-    postDate.className = "post-date";
-    postDate.textContent = "agora";
-
-    const postTitle = document.createElement("h3");
-    postTitle.className = "post-title";
-    postTitle.textContent = title;
-
-    const postText = document.createElement("p");
-    postText.className = "post-content";
-    postText.textContent = content;
-
-    const postActions = document.createElement("div");
-    postActions.className = "post-actions";
-
-    const likeButton = document.createElement("button");
-    likeButton.className = "btn-like";
-    likeButton.type = "button";
-    likeButton.dataset.postId = postId;
-    likeButton.textContent = "❤️Curtir";
-
-    const commentButton = document.createElement("button");
-    commentButton.className = "btn-comment";
-    commentButton.type = "button";
-    commentButton.dataset.postId = postId;
-    commentButton.textContent = "💬Comentar";
-
-    const commentsButton = document.createElement("button");
-    commentsButton.className = "btn-openComments";
     commentsButton.type = "button";
     commentsButton.dataset.postId = postId;
     commentsButton.textContent = "👁️Comentários";

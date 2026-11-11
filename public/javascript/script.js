@@ -1,3 +1,5 @@
+import { showNotification } from "./interface.js";
+
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
@@ -75,6 +77,8 @@ const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const createPostAuthor = document.getElementById("createPostAuthor");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
+const postsList = document.getElementById("postsList");
+const isProfilePage = Boolean(document.querySelector(".postsProfile"));
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
@@ -110,6 +114,128 @@ function updateAuthUI(user) {
 let loggedUser = null;
 updateAuthUI(null);
 
+function createPostElement(post) {
+  const postId = String(post.id);
+  const article = document.createElement("article");
+  article.className = "post";
+  article.dataset.postId = postId;
+
+  const postHeader = document.createElement("div");
+  postHeader.className = "post-header";
+
+  const authorName = document.createElement("h3");
+  authorName.className = "post-author";
+  authorName.textContent =
+    post.author_name ||
+    (String(post.author) === String(loggedUser?.id)
+      ? loggedUser.username
+      : "Usuário");
+
+  const postDate = document.createElement("span");
+  postDate.className = "post-date";
+  postDate.textContent = post.created_at
+    ? new Date(post.created_at).toLocaleString("pt-BR")
+    : "agora";
+
+  const postTitle = document.createElement("h3");
+  postTitle.className = "post-title";
+  postTitle.textContent = post.title;
+
+  const postText = document.createElement("p");
+  postText.className = "post-content";
+  postText.textContent = post.content;
+
+  const postActions = document.createElement("div");
+  postActions.className = "post-actions";
+
+  const likeButton = document.createElement("button");
+  likeButton.className = "btn-like";
+  likeButton.type = "button";
+  likeButton.dataset.postId = postId;
+  likeButton.textContent = "❤️Curtir";
+
+  const commentButton = document.createElement("button");
+  commentButton.className = "btn-comment";
+  commentButton.type = "button";
+  commentButton.dataset.postId = postId;
+  commentButton.textContent = "💬Comentar";
+
+  const commentsButton = document.createElement("button");
+  commentsButton.className = "btn-openComments";
+  commentsButton.type = "button";
+  commentsButton.dataset.postId = postId;
+  commentsButton.textContent = "👁️Comentários";
+
+  const commentModal = document.createElement("dialog");
+  commentModal.className = "comment-section";
+  commentModal.id = `comment-section-${postId}`;
+  commentModal.innerHTML = `
+    <h4>Comentários</h4>
+    <button class="closeComments" type="button">X</button>
+    <form class="comment-form">
+      <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
+      <button type="submit">Publicar</button>
+    </form>
+    <ul class="comments-list"></ul>
+  `;
+
+  postHeader.append(authorName, postDate);
+  postActions.append(likeButton, commentButton, commentsButton);
+  article.append(postHeader, postTitle, postText, postActions, commentModal);
+  return article;
+}
+
+function renderPosts(posts) {
+  if (!postsList) {
+    return;
+  }
+
+  postsList.replaceChildren();
+
+  if (posts.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-posts-message";
+    emptyMessage.textContent =
+      "Ainda não existem posts, seja o primeiro a postar";
+    postsList.appendChild(emptyMessage);
+    return;
+  }
+
+  posts.forEach((post) => postsList.appendChild(createPostElement(post)));
+}
+
+async function loadPosts() {
+  if (!postsList || !loggedUser) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${postsApiUrl}/posts`, {
+      credentials: "include",
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível carregar os posts.");
+    }
+
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta da API de posts é inválida.");
+    }
+
+    const visiblePosts = isProfilePage
+      ? data.filter((post) => String(post.author) === String(loggedUser.id))
+      : data;
+    renderPosts(visiblePosts);
+  } catch (error) {
+    console.error("Erro ao carregar posts:", error);
+  }
+}
+
+function clearPosts() {
+  postsList?.replaceChildren();
+}
+
 async function restoreAuthenticatedUser() {
   try {
     const response = await fetch("http://localhost:3000/auth/me", {
@@ -124,6 +250,7 @@ async function restoreAuthenticatedUser() {
 
     loggedUser = await response.json();
     updateAuthUI(loggedUser);
+    await loadPosts();
   } catch (error) {
     loggedUser = null;
     updateAuthUI(null);
@@ -197,14 +324,15 @@ if (loginForm) {
 
       loggedUser = resposta;
       updateAuthUI(loggedUser);
+      await loadPosts();
 
       loginForm.reset();
       loginModal.close();
       loginModal.classList.remove("Modalactive");
 
-      showMessage("Login realizado com sucesso!", "success");
+      showNotification("Login realizado com sucesso!", "success");
     } catch (error) {
-      showMessage(error.message || "Erro de conexão com o servidor.", "error");
+      showNotification(error.message || "Erro de conexão com o servidor.", "error");
     } finally {
       submitButton.disabled = false;
     }
@@ -223,6 +351,7 @@ if (logoutButton) {
     }
     loggedUser = null;
     updateAuthUI(null);
+    clearPosts();
   });
 }
 
@@ -275,80 +404,7 @@ if (createPostForm && createPostModal) {
         throw new Error(data.e || "Não foi possível criar o post.");
       }
 
-      const postId = String(data.id);
-      const article = document.createElement("article");
-      article.className = "post";
-      article.dataset.postId = postId;
-
-      const postHeader = document.createElement("div");
-      postHeader.className = "post-header";
-
-      const authorName = document.createElement("h3");
-      authorName.className = "post-author";
-      authorName.textContent = loggedUser.username;
-
-      const postDate = document.createElement("span");
-      postDate.className = "post-date";
-      postDate.textContent = "agora";
-
-      const postTitle = document.createElement("h3");
-      postTitle.className = "post-title";
-      postTitle.textContent = title;
-
-      const postText = document.createElement("p");
-      postText.className = "post-content";
-      postText.textContent = content;
-
-      const postActions = document.createElement("div");
-      postActions.className = "post-actions";
-
-      const likeButton = document.createElement("button");
-      likeButton.className = "btn-like";
-      likeButton.type = "button";
-      likeButton.dataset.postId = postId;
-      likeButton.textContent = "❤️Curtir";
-
-      const commentButton = document.createElement("button");
-      commentButton.className = "btn-comment";
-      commentButton.type = "button";
-      commentButton.dataset.postId = postId;
-      commentButton.textContent = "💬Comentar";
-
-      const commentsButton = document.createElement("button");
-      commentsButton.className = "btn-openComments";
-      commentsButton.type = "button";
-      commentsButton.dataset.postId = postId;
-      commentsButton.textContent = "👁️Comentários";
-
-      const commentModal = document.createElement("dialog");
-      commentModal.className = "comment-section";
-      commentModal.id = `comment-section-${postId}`;
-      commentModal.innerHTML = `
-      <h4>Comentários</h4>
-      <button class="closeComments" type="button">X</button>
-      <form class="comment-form">
-        <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
-        <button type="submit">Publicar</button>
-      </form>
-      <ul class="comments-list"></ul>
-    `;
-
-      postHeader.append(authorName, postDate);
-      postActions.append(likeButton, commentButton, commentsButton);
-      article.append(
-        postHeader,
-        postTitle,
-        postText,
-        postActions,
-        commentModal,
-      );
-
-      const postsTarget =
-        document.querySelector(".postsProfile") ||
-        document.querySelector(".posts-container");
-      if (postsTarget) {
-        postsTarget.appendChild(article);
-      }
+      await loadPosts();
 
       createPostForm.reset();
       createPostModal.close();

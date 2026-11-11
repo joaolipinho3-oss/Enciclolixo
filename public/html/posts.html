@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/public/CSS/styles.css" />
     <link rel="stylesheet" href="/public/CSS/posts.css" />
+    <link rel="stylesheet" href="/public/CSS/notifications.css" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -96,12 +97,12 @@
           </div>
         </form>
       </dialog>
+      <section class="posts-feed" id="postsList" aria-live="polite"></section>
     </main>
     <p class="auth-required-message">
     Deve estar logado para postar e ver posts
   </p>
-  <script src="/public/javascript/interface.js"></script>
     <script src="/public/javascript/theme.js"></script>
-    <script src="/public/javascript/script.js"></script>
+    <script type="module" src="/public/javascript/script.js"></script>
   </body>
 </html>

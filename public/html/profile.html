@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="/public/CSS/styles.css" />
     <link rel="stylesheet" href="/public/CSS/posts.css" />
     <link rel="stylesheet" href="/public/CSS/profile.css" />
+    <link rel="stylesheet" href="/public/CSS/notifications.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -125,52 +126,11 @@
           </p>
         </div>
       </section>
-
-      <section class="postsProfile">
-        <article class="post">
-          <div class="post-header">
-            <h3 class="post-author">Usuário 1</h3>
-            <span class="post-date">há 2 horas</span>
-          </div>
-          <p class="post-content">
-            Este é o primeiro post da comunidade. Compartilhe suas ideias e
-            experiências!
-          </p>
-          <div class="post-actions">
-            <button class="btn-like" type="button">❤️Curtir</button>
-            <button class="btn-openComments" data-post-id="1" type="button">
-              👁️Comentários
-            </button>
-          </div>
-        </article>
+      <section class="postsProfile" id="postsList" aria-live="polite">
       </section>
-
-      <dialog class="comment-section" id="comment-section-1">
-        <h4>Comentários</h4>
-        <button class="closeComments" type="button">X</button>
-        <form class="comment-form">
-          <input
-            type="text"
-            name="comment"
-            placeholder="Escreva um comentário"
-            maxlength="300"
-            required
-          />
-          <button type="submit" id="submitComment">Publicar</button>
-        </form>
-        <ul class="comments-list">
-          <li>
-            <div class="comment">
-              <h4>Usuário 1</h4>
-              <div class="comment-date">há 1 hora</div>
-              <p>Ótimo post! Estou ansioso para ver mais conteúdo.</p>
-            </div>
-          </li>
-        </ul>
       </dialog>
     </main>
-    <script src="/public/javascript/interface.js"></script>
     <script src="/public/javascript/theme.js"></script>
-    <script src="/public/javascript/script.js"></script>
+    <script type="module" src="/public/javascript/script.js"></script>
   </body>
 </html>

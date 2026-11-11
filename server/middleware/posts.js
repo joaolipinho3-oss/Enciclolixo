@@ -15,9 +15,11 @@ async function postExists(postId) {
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
-      `SELECT id, author, title, content, created_at
+      `SELECT posts.id, posts.author, users.username AS author_name,
+              posts.title, posts.content, posts.created_at
        FROM posts
-       ORDER BY created_at DESC`
+       INNER JOIN users ON users.id = posts.author
+       ORDER BY posts.created_at DESC`
     );
     return res.json(postList);
   } catch (error) {

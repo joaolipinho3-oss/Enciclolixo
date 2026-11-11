@@ -226,6 +226,15 @@ TEST_POST_ID="1" \
 TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
 node --test server/tests/mediaTests.js
 ```
+Para testar cadastro:
+
+```bash
+TEST_NOVO_EMAIL="novo@test.com" \
+TEST_NOVO_PASSWORD="@Senha123" \
+TEST_NOVO_USUARIO="novo_usuario" \
+TEST_NOVA_BIO_USUARIO="Esta é a nova biografia do novo usuário." \
+node --test server/tests/cadastroTests.js
+```
 
 Depois, no terminal 2:
 

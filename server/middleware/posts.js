@@ -9,9 +9,11 @@ async function postExists(postId) {
     "SELECT id FROM posts WHERE id = ? LIMIT 1",
     [postId]
   );
+
   return posts.length > 0;
 }
 
+// Lista posts de moderadores com mídia aprovada.
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
@@ -38,11 +40,14 @@ routes.get("/", protectRoute, async (_req, res) => {
     const [mediaList] = await pool.execute(
       `SELECT id, post_id, url, media_type
        FROM media
-       WHERE status = 'approved' AND post_id IN (${placeholders})
+       WHERE status = 'approved'
+         AND post_id IN (${placeholders})
        ORDER BY id ASC`,
       postIds
     );
+
     const mediaByPostId = new Map();
+
     for (const media of mediaList) {
       const postMedia = mediaByPostId.get(media.post_id) ?? [];
       postMedia.push(media);
@@ -63,6 +68,7 @@ routes.get("/", protectRoute, async (_req, res) => {
   }
 });
 
+// Cria um post.
 routes.post("/", protectRoute, async (req, res) => {
   const { title, content } = req.body;
 
@@ -78,17 +84,20 @@ routes.post("/", protectRoute, async (req, res) => {
   }
 
   try {
+    const normalizedTitle = title.trim();
+    const normalizedContent = content.trim();
+
     const [result] = await pool.execute(
       `INSERT INTO posts (author, title, content, type)
        VALUES (?, ?, ?, ?)`,
-      [req.user.id, title.trim(), content.trim(), "text"]
+      [req.user.id, normalizedTitle, normalizedContent, "text"]
     );
 
     return res.status(201).json({
       id: result.insertId,
       author: req.user.id,
-      title: title.trim(),
-      content: content.trim(),
+      title: normalizedTitle,
+      content: normalizedContent,
       type: "text"
     });
   } catch (error) {
@@ -99,6 +108,7 @@ routes.post("/", protectRoute, async (req, res) => {
   }
 });
 
+// Lista os comentários de um post.
 routes.get("/:postId/comments", protectRoute, async (req, res) => {
   const postId = Number(req.params.postId);
 
@@ -120,13 +130,17 @@ routes.get("/:postId/comments", protectRoute, async (req, res) => {
        ORDER BY comments.created_at ASC`,
       [postId]
     );
+
     return res.json(comments);
   } catch (error) {
     console.error("Erro ao listar comentários:", error);
-    return res.status(500).json({ e: "Não foi possível carregar os comentários." });
+    return res.status(500).json({
+      e: "Não foi possível carregar os comentários."
+    });
   }
 });
 
+// Adiciona um comentário a um post.
 routes.post("/:postId/comments", protectRoute, async (req, res) => {
   const postId = Number(req.params.postId);
   const content = req.body?.content;
@@ -134,7 +148,12 @@ routes.post("/:postId/comments", protectRoute, async (req, res) => {
   if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({ e: "ID de post inválido." });
   }
-  if (typeof content !== "string" || !content.trim() || content.trim().length > 300) {
+
+  if (
+    typeof content !== "string" ||
+    !content.trim() ||
+    content.trim().length > 300
+  ) {
     return res.status(400).json({
       e: "O comentário deve ter entre 1 e 300 caracteres."
     });
@@ -161,10 +180,13 @@ routes.post("/:postId/comments", protectRoute, async (req, res) => {
     });
   } catch (error) {
     console.error("Erro ao criar comentário:", error);
-    return res.status(500).json({ e: "Não foi possível salvar o comentário." });
+    return res.status(500).json({
+      e: "Não foi possível salvar o comentário."
+    });
   }
 });
 
+// Curte um post.
 routes.put("/:postId/like", protectRoute, async (req, res) => {
   const postId = Number(req.params.postId);
 
@@ -187,10 +209,13 @@ routes.put("/:postId/like", protectRoute, async (req, res) => {
     return res.status(204).send();
   } catch (error) {
     console.error("Erro ao salvar curtida:", error);
-    return res.status(500).json({ e: "Não foi possível salvar a curtida." });
+    return res.status(500).json({
+      e: "Não foi possível salvar a curtida."
+    });
   }
 });
 
+// Remove a curtida de um post.
 routes.delete("/:postId/like", protectRoute, async (req, res) => {
   const postId = Number(req.params.postId);
 
@@ -211,10 +236,13 @@ routes.delete("/:postId/like", protectRoute, async (req, res) => {
     return res.status(204).send();
   } catch (error) {
     console.error("Erro ao remover curtida:", error);
-    return res.status(500).json({ e: "Não foi possível remover a curtida." });
+    return res.status(500).json({
+      e: "Não foi possível remover a curtida."
+    });
   }
 });
 
+// Edita um post do usuário autenticado.
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
   const { title, content } = req.body;
@@ -222,6 +250,7 @@ routes.put("/:id", protectRoute, async (req, res) => {
   if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({ e: "ID de post inválido." });
   }
+
   if (
     typeof title !== "string" ||
     !title.trim() ||
@@ -234,11 +263,14 @@ routes.put("/:id", protectRoute, async (req, res) => {
   }
 
   try {
+    const normalizedTitle = title.trim();
+    const normalizedContent = content.trim();
+
     const [result] = await pool.execute(
       `UPDATE posts
        SET title = ?, content = ?
-      WHERE id = ? AND author = ?`,
-      [title.trim(), content.trim(), postId, req.user.id]
+       WHERE id = ? AND author = ?`,
+      [normalizedTitle, normalizedContent, postId, req.user.id]
     );
 
     if (result.affectedRows === 0) {
@@ -246,25 +278,30 @@ routes.put("/:id", protectRoute, async (req, res) => {
         "SELECT id FROM posts WHERE id = ? LIMIT 1",
         [postId]
       );
+
       return res.status(posts.length === 0 ? 404 : 403).json({
-        e: posts.length === 0
-          ? "Post não encontrado."
-          : "Você não pode editar este post."
+        e:
+          posts.length === 0
+            ? "Post não encontrado."
+            : "Você não pode editar este post."
       });
     }
 
     return res.json({
       id: postId,
       author: req.user.id,
-      title: title.trim(),
-      content: content.trim()
+      title: normalizedTitle,
+      content: normalizedContent
     });
   } catch (error) {
     console.error("Erro ao editar post:", error);
-    return res.status(500).json({ e: "Não foi possível editar o post." });
+    return res.status(500).json({
+      e: "Não foi possível editar o post."
+    });
   }
 });
 
+// Exclui um post do usuário autenticado.
 routes.delete("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
 
@@ -283,17 +320,21 @@ routes.delete("/:id", protectRoute, async (req, res) => {
         "SELECT id FROM posts WHERE id = ? LIMIT 1",
         [postId]
       );
+
       return res.status(posts.length === 0 ? 404 : 403).json({
-        e: posts.length === 0
-          ? "Post não encontrado."
-          : "Você não pode excluir este post."
+        e:
+          posts.length === 0
+            ? "Post não encontrado."
+            : "Você não pode excluir este post."
       });
     }
 
     return res.status(204).send();
   } catch (error) {
     console.error("Erro ao excluir post:", error);
-    return res.status(500).json({ e: "Não foi possível excluir o post." });
+    return res.status(500).json({
+      e: "Não foi possível excluir o post."
+    });
   }
 });
 

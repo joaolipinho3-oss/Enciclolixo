@@ -6,14 +6,26 @@ A conexão fica em `server/src/config/db.js`.
 Os dados de acesso ficam no `.env`.
 
 Nunca envie o `.env` para o GitHub.
+O projeto usa MySQL.
 
+A conexão fica em `server/src/config/db.js`.
+Os dados de acesso ficam no `.env`.
+
+Nunca envie o `.env` para o GitHub.
+
+## Antes de mudar uma tabela
+
+Confira:
 ## Antes de mudar uma tabela
 
 Confira:
 
 - o que precisa ser salvo;
 - quem é o dono do dado;
+- o que precisa ser salvo;
+- quem é o dono do dado;
 - quais campos são obrigatórios;
+- se dados repetidos devem ser bloqueados;
 - se dados repetidos devem ser bloqueados;
 - quais rotas vão usar a tabela.
 

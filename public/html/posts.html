@@ -91,12 +91,20 @@
           <input class="formData" type="text" id="createPostTitle" name="title" required />
           <label for="createPostContent">Texto:</label>
           <textarea id="createPostContent" name="content" required minlength="5"></textarea>
+          <div id="moderatorMediaField" hidden>
+            <label for="createPostMedia">Imagem ou vídeo (até 50 MB):</label>
+            <input id="createPostMedia" name="media" type="file" accept="image/*,video/*" />
+          </div>
           <div class="buttonsForms">
             <button class="sendForm" type="submit">Publicar</button>
             <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
           </div>
         </form>
       </dialog>
+      <section id="moderationQueue" class="moderation-queue" hidden>
+        <h2>Mídias aguardando aprovação</h2>
+        <div id="pendingMediaList"></div>
+      </section>
       <section class="posts-feed" id="postsList" aria-live="polite"></section>
     </main>
     <p class="auth-required-message">

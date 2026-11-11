@@ -2,7 +2,10 @@ import { Router } from "express";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import pool from "../config/db.js";
-import { protectRoute } from "../../middleware/routesProtector.js";
+import {
+  protectRoute,
+  requireModerator
+} from "../../middleware/routesProtector.js";
 
 const routes = Router();
 cloudinary.config({
@@ -112,8 +115,8 @@ routes.get("/", async (request, response) => {
 
   try {
     const query = postId === undefined
-      ? "SELECT id, post_id, url, media_type, status FROM media ORDER BY id DESC"
-      : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? ORDER BY id DESC";
+      ? "SELECT id, post_id, url, media_type, status FROM media WHERE status = 'approved' ORDER BY id DESC"
+      : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? AND status = 'approved' ORDER BY id DESC";
     const parameters = postId === undefined ? [] : [Number(postId)];
     const [medias] = await pool.execute(query, parameters);
     return response.json(medias);
@@ -123,8 +126,27 @@ routes.get("/", async (request, response) => {
   }
 });
 
+// GET /medias/pending
+routes.get("/pending", protectRoute, requireModerator, async (_request, response) => {
+  try {
+    const [medias] = await pool.execute(
+      `SELECT media.id, media.post_id, media.url, media.media_type, media.status,
+              posts.title, users.username AS author_name
+       FROM media
+       INNER JOIN posts ON posts.id = media.post_id
+       INNER JOIN users ON users.id = posts.author
+       WHERE media.status = 'pending'
+       ORDER BY media.id ASC`
+    );
+    return response.json(medias);
+  } catch (error) {
+    console.error("Erro ao consultar mídias pendentes:", error);
+    return response.status(500).json({ e: "Não foi possível consultar as mídias pendentes." });
+  }
+});
+
 // POST /medias
-routes.post("/", protectRoute, parseUpload, async (request, response) => {
+routes.post("/", protectRoute, requireModerator, parseUpload, async (request, response) => {
   const postId = Number(request.body.post_id);
 
   if (!Number.isInteger(postId) || postId <= 0) {
@@ -168,8 +190,43 @@ routes.post("/", protectRoute, parseUpload, async (request, response) => {
   }
 });
 
+// PUT /medias/:id/approve
+routes.put("/:id/approve", protectRoute, requireModerator, async (request, response) => {
+  const mediaId = getMediaId(request, response);
+  if (!mediaId) {
+    return;
+  }
+
+  try {
+    const [result] = await pool.execute(
+      `UPDATE media
+       SET status = 'approved'
+       WHERE id = ? AND status = 'pending'`,
+      [mediaId]
+    );
+
+    if (result.affectedRows === 0) {
+      const [medias] = await pool.execute(
+        "SELECT id, status FROM media WHERE id = ? LIMIT 1",
+        [mediaId]
+      );
+      if (medias.length === 0) {
+        return response.status(404).json({ e: "Mídia não encontrada." });
+      }
+      if (medias[0].status !== "approved") {
+        return response.status(409).json({ e: "A mídia não está pendente de aprovação." });
+      }
+    }
+
+    return response.json({ id: mediaId, status: "approved" });
+  } catch (error) {
+    console.error("Erro ao aprovar mídia:", error);
+    return response.status(500).json({ e: "Não foi possível aprovar a mídia." });
+  }
+});
+
 // PUT /medias/:id
-routes.put("/:id", protectRoute, parseUpload, async (request, response) => {
+routes.put("/:id", protectRoute, requireModerator, parseUpload, async (request, response) => {
   const mediaId = getMediaId(request, response);
   if (!mediaId) {
     return;
@@ -214,7 +271,7 @@ routes.put("/:id", protectRoute, parseUpload, async (request, response) => {
 });
 
 // DELETE /medias/:id
-routes.delete("/:id", protectRoute, async (request, response) => {
+routes.delete("/:id", protectRoute, requireModerator, async (request, response) => {
   const mediaId = getMediaId(request, response);
   if (!mediaId) {
     return;

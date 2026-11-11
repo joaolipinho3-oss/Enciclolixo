@@ -47,6 +47,8 @@ arquivo no Cloudinary.
 
 Cada mídia precisa de um `post_id`.
 A mídia também guarda o tipo do arquivo e o status, que começa como `pending`.
+Somente moderadores podem enviar mídias. Elas só aparecem no feed depois que
+um moderador aprova o envio e o status passa para `approved`.
 
 Os arquivos são enviados para:
 
@@ -59,3 +61,25 @@ Para adicionar esse campo em um banco que já existe, rode:
 ```bash
 mysql -u seu_usuario -p seu_banco < docs/sql/media.sql
 ```
+
+## Moderação
+
+O arquivo [`sql/moderation.sql`](./sql/moderation.sql) adiciona o papel `role`
+à tabela `users` (novos usuários começam como `user`) e permite os status
+`pending` e `approved` para mídias. Rode-o uma vez em um banco existente:
+
+```bash
+mysql -u seu_usuario -p seu_banco < docs/sql/moderation.sql
+```
+
+Para conceder o papel de moderador, atualize a conta diretamente no banco,
+usando o ID correto:
+
+```sql
+UPDATE users SET role = 'moderator' WHERE id = ID_DO_USUARIO;
+```
+
+Não existe rota pública para alterar papéis. Moderadores podem consultar a fila
+em `GET /medias/pending` e aprovar uma mídia com `PUT /medias/:id/approve`.
+O `GET /posts` retorna apenas posts de moderadores que tenham pelo menos uma
+mídia aprovada, incluindo as URLs das mídias aprovadas.

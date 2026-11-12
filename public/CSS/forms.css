@@ -6,21 +6,26 @@
 }
 
 .form {
-  background: var(--primary-color);
+  background: var(--surface-color);
   display: flex;
   flex-direction: column;
   gap: 15px;
   margin: 0 auto;
   max-width: 700px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 16px 40px rgba(48, 34, 73, 0.1);
   width: 100%;
   resize: none;
   font-weight: bold;
   font-size: 18px;
   padding: 20px;
-  border-radius: 15px;
+  border-radius: 20px;
   color: var(--text-color);
+  border: 1px solid var(--border-color);
   overflow: hidden;
+}
+
+html[data-theme="dark"] .form {
+  background: var(--primary-color);
 }
 
 #formBackground::before {
@@ -40,5 +45,12 @@
 #registerMessage {
   min-height: 1.5em;
   margin: 8px 0 0;
-  color: #ffffff;
+  color: var(--text-color);
+}
+
+@media (max-width: 600px) {
+  .form {
+    padding: 16px;
+    font-size: 1rem;
+  }
 }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/public/CSS/styles.css" />
     <link rel="stylesheet" href="/public/CSS/posts.css" />
+    <link rel="stylesheet" href="/public/CSS/notifications.css" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -38,7 +39,6 @@
         <li>😂 Clássicos</li>
         <li>🧠 Brainrot</li>
       </ul>
-      <button class="createPostButton">Criar Post <span>+</span></button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Modo escuro</button>
     </aside>
     <header>
@@ -81,27 +81,16 @@
         </form>
       </dialog>
 
-      <dialog class="createPostModal" id="createPostModal">
-        <form class="createPostForm" id="createPostForm">
-          <h2>Criar Post</h2>
-          <label for="createPostAuthor">Autor:</label>
-          <input class="formData" type="text" id="createPostAuthor" name="author" readonly />
-          <label for="createPostTitle">Título:</label>
-          <input class="formData" type="text" id="createPostTitle" name="title" required />
-          <label for="createPostContent">Texto:</label>
-          <textarea id="createPostContent" name="content" required minlength="5"></textarea>
-          <div class="buttonsForms">
-            <button class="sendForm" type="submit">Publicar</button>
-            <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
-          </div>
-        </form>
-      </dialog>
+      <section id="moderationQueue" class="moderation-queue" hidden>
+        <h2>Mídias aguardando aprovação</h2>
+        <div id="pendingMediaList"></div>
+      </section>
+      <section class="posts-feed" id="postsList" aria-live="polite"></section>
     </main>
     <p class="auth-required-message">
     Deve estar logado para postar e ver posts
   </p>
-  <script src="/public/javascript/interface.js"></script>
     <script src="/public/javascript/theme.js"></script>
-    <script src="/public/javascript/script.js"></script>
+    <script type="module" src="/public/javascript/script.js"></script>
   </body>
 </html>

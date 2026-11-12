@@ -1,5 +1,5 @@
 .termsPage {
-  max-width: 900px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 20px 24px;
   line-height: 1.7;
@@ -21,17 +21,17 @@
   font-size: 1.35rem;
   line-height: 1.5;
   margin: 24px 0 12px;
-  color: #ffffff;
+  color: var(--text-color);
 }
 
 .contentTerms {
-  font-size: 18px;
-  margin-bottom: 70px;
+  font-size: 1.05rem;
+  margin-bottom: 40px;
   max-width: 900px;
   text-align: left;
   margin: 0;
   padding-bottom: 20px;
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
 .contentTerms li {
@@ -44,6 +44,10 @@
 }
 
 .emailSupport {
-  color: rgb(194, 227, 255);
+  color: var(--primary-color);
   text-decoration: none;
+}
+
+html[data-theme="dark"] .emailSupport {
+  color: rgb(194, 227, 255);
 }

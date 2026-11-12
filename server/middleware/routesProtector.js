@@ -67,7 +67,7 @@ export async function protectRoute(req, res, next) {
 
   try {
     const [users] = await pool.execute(
-      `SELECT id, username, email, bio, profile_photo
+      `SELECT id, username, email, bio, profile_photo, role
        FROM users
        WHERE id = ?
        LIMIT 1`,
@@ -105,6 +105,16 @@ export function requireOwner(req, res, next) {
   if (req.user.id !== requestedUserId) {
     return res.status(403).json({
       e: "Você não pode alterar os dados de outro usuário."
+    });
+  }
+
+  return next();
+}
+
+export function requireModerator(req, res, next) {
+  if (req.user?.role !== "moderator") {
+    return res.status(403).json({
+      e: "Apenas moderadores podem realizar esta ação."
     });
   }
 

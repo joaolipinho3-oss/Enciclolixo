@@ -39,6 +39,11 @@ npm install
 npm start
 ```
 
+Ao iniciar, o servidor cria ou atualiza a conta moderadora root usando
+`USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` do `.env`. A senha é
+armazenada com hash bcrypt. Somente moderadores autenticados podem criar posts
+e enviar mídias; as mídias enviadas aguardam aprovação antes de aparecerem no feed.
+
 ## Pastas
 
 ```text

@@ -1,3 +1,5 @@
+import { showNotification } from "./interface.js";
+
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
 const apiBaseUrl = "http://localhost:3000";
@@ -187,7 +189,7 @@ async function loadAuthenticatedUser() {
       usernameInput.value = loggedUser.username;
     }
   } catch (error) {
-    showMessage(error.message || "Você precisa estar logado.", "error");
+    showNotification(error.message || "Você precisa estar logado.", "error");
 
     setTimeout(() => {
       window.location.href = "index.html";

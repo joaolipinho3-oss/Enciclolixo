@@ -1,3 +1,5 @@
+import { showNotification } from "./interface.js";
+
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
 const sideNav = document.querySelector(".side-nav");
@@ -74,7 +76,14 @@ const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const createPostAuthor = document.getElementById("createPostAuthor");
+const moderatorUploadButton = document.querySelector(".uploadSource");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
+const postsList = document.getElementById("postsList");
+const isProfilePage = Boolean(document.querySelector(".postsProfile"));
+const moderatorMediaField = document.getElementById("moderatorMediaField");
+const createPostMedia = document.getElementById("createPostMedia");
+const moderationQueue = document.getElementById("moderationQueue");
+const pendingMediaList = document.getElementById("pendingMediaList");
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
@@ -99,6 +108,15 @@ function updateAuthUI(user) {
   if (createPostAuthor) {
     createPostAuthor.value = user?.username || "";
   }
+  if (moderatorUploadButton) {
+    moderatorUploadButton.hidden = user?.role !== "moderator";
+  }
+  if (moderatorMediaField) {
+    moderatorMediaField.hidden = user?.role !== "moderator";
+  }
+  if (moderationQueue) {
+    moderationQueue.hidden = user?.role !== "moderator";
+  }
   if (loginButton) {
     loginButton.style.display = user ? "none" : "";
   }
@@ -109,6 +127,210 @@ function updateAuthUI(user) {
 
 let loggedUser = null;
 updateAuthUI(null);
+
+function createPostElement(post) {
+  const postId = String(post.id);
+  const article = document.createElement("article");
+  article.className = "post";
+  article.dataset.postId = postId;
+
+  const postIdLabel = document.createElement("span");
+  postIdLabel.className = "post-id";
+  postIdLabel.textContent = `#${postId}`;
+
+  const postText = document.createElement("p");
+  postText.className = "post-content";
+  postText.textContent = post.content;
+
+  const postMedia = document.createElement("div");
+  postMedia.className = "post-media";
+  for (const media of post.media ?? []) {
+    const mediaLink = document.createElement("a");
+    mediaLink.className = "post-media-link";
+    mediaLink.href = media.url;
+    mediaLink.setAttribute("aria-label", `Abrir mídia do post #${postId}`);
+
+    const mediaElement = document.createElement(
+      media.media_type === "video" ? "video" : "img",
+    );
+    mediaElement.src = media.url;
+    if (media.media_type === "video") {
+      mediaElement.preload = "metadata";
+      mediaElement.playsInline = true;
+    } else {
+      mediaElement.alt = `Mídia do post #${postId}`;
+      mediaElement.loading = "lazy";
+    }
+    mediaLink.appendChild(mediaElement);
+    postMedia.appendChild(mediaLink);
+  }
+
+  const postActions = document.createElement("div");
+  postActions.className = "post-actions";
+
+  const likeButton = document.createElement("button");
+  likeButton.className = "btn-like";
+  likeButton.type = "button";
+  likeButton.dataset.postId = postId;
+  likeButton.textContent = "❤️Curtir";
+
+  const commentButton = document.createElement("button");
+  commentButton.className = "btn-comment";
+  commentButton.type = "button";
+  commentButton.dataset.postId = postId;
+  commentButton.textContent = "💬Comentar";
+
+  const commentsButton = document.createElement("button");
+  commentsButton.className = "btn-openComments";
+  commentsButton.type = "button";
+  commentsButton.dataset.postId = postId;
+  commentsButton.textContent = "👁️Comentários";
+
+  const commentModal = document.createElement("dialog");
+  commentModal.className = "comment-section";
+  commentModal.id = `comment-section-${postId}`;
+  commentModal.innerHTML = `
+    <h4>Comentários</h4>
+    <button class="closeComments" type="button">X</button>
+    <form class="comment-form">
+      <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
+      <button type="submit">Publicar</button>
+    </form>
+    <ul class="comments-list"></ul>
+  `;
+
+  postActions.append(likeButton, commentButton, commentsButton);
+  article.append(postMedia, postIdLabel, postText, postActions, commentModal);
+  return article;
+}
+
+function renderPosts(posts) {
+  if (!postsList) {
+    return;
+  }
+
+  postsList.replaceChildren();
+
+  if (posts.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-posts-message";
+    emptyMessage.textContent = "Ainda não há posts de moderadores com mídia aprovada.";
+    postsList.appendChild(emptyMessage);
+    return;
+  }
+
+  posts.forEach((post) => postsList.appendChild(createPostElement(post)));
+}
+
+async function loadPosts() {
+  if (!postsList || !loggedUser) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${postsApiUrl}/posts`, {
+      credentials: "include",
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível carregar os posts.");
+    }
+
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta da API de posts é inválida.");
+    }
+
+    const visiblePosts = isProfilePage
+      ? data.filter((post) => String(post.author) === String(loggedUser.id))
+      : data;
+    renderPosts(visiblePosts);
+  } catch (error) {
+    console.error("Erro ao carregar posts:", error);
+  }
+}
+
+async function loadPendingMedia() {
+  if (!pendingMediaList || loggedUser?.role !== "moderator") {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${postsApiUrl}/medias/pending`, {
+      credentials: "include",
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível carregar as mídias pendentes.");
+    }
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta de mídias pendentes é inválida.");
+    }
+
+    pendingMediaList.replaceChildren();
+    if (data.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.textContent = "Não há mídias aguardando aprovação.";
+      pendingMediaList.appendChild(emptyMessage);
+      return;
+    }
+
+    for (const media of data) {
+      const item = document.createElement("article");
+      item.className = "pending-media-item";
+      const description = document.createElement("p");
+      description.textContent = `${media.title} — ${media.author_name}`;
+      const preview = document.createElement(media.media_type === "video" ? "video" : "img");
+      preview.src = media.url;
+      if (media.media_type === "video") {
+        preview.controls = true;
+      } else {
+        preview.alt = `Mídia pendente do post ${media.title}`;
+      }
+      const approveButton = document.createElement("button");
+      approveButton.className = "approve-media";
+      approveButton.type = "button";
+      approveButton.dataset.mediaId = media.id;
+      approveButton.textContent = "Aprovar";
+      item.append(description, preview, approveButton);
+      pendingMediaList.appendChild(item);
+    }
+  } catch (error) {
+    console.error("Erro ao carregar mídias pendentes:", error);
+    showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+  }
+}
+
+document.addEventListener("click", async (event) => {
+  const approveButton = event.target.closest(".approve-media");
+  if (!approveButton || loggedUser?.role !== "moderator") {
+    return;
+  }
+
+  approveButton.disabled = true;
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/medias/${encodeURIComponent(approveButton.dataset.mediaId)}/approve`,
+      { method: "PUT", credentials: "include" },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível aprovar a mídia.");
+    }
+
+    await Promise.all([loadPendingMedia(), loadPosts()]);
+    showNotification("Mídia aprovada.", "success");
+  } catch (error) {
+    console.error("Erro ao aprovar mídia:", error);
+    showNotification(error.message || "Não foi possível aprovar a mídia.", "error");
+    approveButton.disabled = false;
+  }
+});
+
+function clearPosts() {
+  postsList?.replaceChildren();
+  pendingMediaList?.replaceChildren();
+}
 
 async function restoreAuthenticatedUser() {
   try {
@@ -124,6 +346,7 @@ async function restoreAuthenticatedUser() {
 
     loggedUser = await response.json();
     updateAuthUI(loggedUser);
+    await Promise.all([loadPosts(), loadPendingMedia()]);
   } catch (error) {
     loggedUser = null;
     updateAuthUI(null);
@@ -197,14 +420,15 @@ if (loginForm) {
 
       loggedUser = resposta;
       updateAuthUI(loggedUser);
+      await Promise.all([loadPosts(), loadPendingMedia()]);
 
       loginForm.reset();
       loginModal.close();
       loginModal.classList.remove("Modalactive");
 
-      showMessage("Login realizado com sucesso!", "success");
+      showNotification("Login realizado com sucesso!", "success");
     } catch (error) {
-      showMessage(error.message || "Erro de conexão com o servidor.", "error");
+      showNotification(error.message || "Erro de conexão com o servidor.", "error");
     } finally {
       submitButton.disabled = false;
     }
@@ -223,13 +447,12 @@ if (logoutButton) {
     }
     loggedUser = null;
     updateAuthUI(null);
+    clearPosts();
   });
 }
 
 // Criar post (posts.html)
-const createButtons = document.querySelectorAll(
-  ".createPostButton, .create-post",
-);
+const createButtons = document.querySelectorAll(".uploadSource");
 const createPostModal = document.getElementById("createPostModal");
 const closeCreatePostModal = document.getElementById("closeCreatePostModal");
 const createPostForm = document.getElementById("createPostForm");
@@ -258,8 +481,17 @@ if (createPostForm && createPostModal) {
 
     const title = createPostForm.elements.title.value.trim();
     const content = createPostForm.elements.content.value.trim();
+    const mediaFile = createPostMedia?.files?.[0];
 
-    if (!loggedUser || !title || !content) {
+    if (
+      loggedUser?.role !== "moderator" ||
+      !title ||
+      !content ||
+      !mediaFile
+    ) {
+      if (!mediaFile) {
+        showNotification("Selecione uma imagem ou vídeo para publicar.", "error");
+      }
       return;
     }
 
@@ -275,80 +507,42 @@ if (createPostForm && createPostModal) {
         throw new Error(data.e || "Não foi possível criar o post.");
       }
 
-      const postId = String(data.id);
-      const article = document.createElement("article");
-      article.className = "post";
-      article.dataset.postId = postId;
-
-      const postHeader = document.createElement("div");
-      postHeader.className = "post-header";
-
-      const authorName = document.createElement("h3");
-      authorName.className = "post-author";
-      authorName.textContent = loggedUser.username;
-
-      const postDate = document.createElement("span");
-      postDate.className = "post-date";
-      postDate.textContent = "agora";
-
-      const postTitle = document.createElement("h3");
-      postTitle.className = "post-title";
-      postTitle.textContent = title;
-
-      const postText = document.createElement("p");
-      postText.className = "post-content";
-      postText.textContent = content;
-
-      const postActions = document.createElement("div");
-      postActions.className = "post-actions";
-
-      const likeButton = document.createElement("button");
-      likeButton.className = "btn-like";
-      likeButton.type = "button";
-      likeButton.dataset.postId = postId;
-      likeButton.textContent = "❤️Curtir";
-
-      const commentButton = document.createElement("button");
-      commentButton.className = "btn-comment";
-      commentButton.type = "button";
-      commentButton.dataset.postId = postId;
-      commentButton.textContent = "💬Comentar";
-
-      const commentsButton = document.createElement("button");
-      commentsButton.className = "btn-openComments";
-      commentsButton.type = "button";
-      commentsButton.dataset.postId = postId;
-      commentsButton.textContent = "👁️Comentários";
-
-      const commentModal = document.createElement("dialog");
-      commentModal.className = "comment-section";
-      commentModal.id = `comment-section-${postId}`;
-      commentModal.innerHTML = `
-      <h4>Comentários</h4>
-      <button class="closeComments" type="button">X</button>
-      <form class="comment-form">
-        <input type="text" name="comment" placeholder="Escreva um comentário" maxlength="300" required />
-        <button type="submit">Publicar</button>
-      </form>
-      <ul class="comments-list"></ul>
-    `;
-
-      postHeader.append(authorName, postDate);
-      postActions.append(likeButton, commentButton, commentsButton);
-      article.append(
-        postHeader,
-        postTitle,
-        postText,
-        postActions,
-        commentModal,
-      );
-
-      const postsTarget =
-        document.querySelector(".postsProfile") ||
-        document.querySelector(".posts-container");
-      if (postsTarget) {
-        postsTarget.appendChild(article);
+      if (mediaFile) {
+        const formData = new FormData();
+        formData.append("post_id", String(data.id));
+        formData.append("media", mediaFile);
+        const mediaResponse = await fetch(`${postsApiUrl}/medias`, {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+        const mediaData = await mediaResponse.json();
+        if (!mediaResponse.ok) {
+          try {
+            const deleteResponse = await fetch(`${postsApiUrl}/posts/${data.id}`, {
+              method: "DELETE",
+              credentials: "include",
+            });
+            if (!deleteResponse.ok) {
+              console.error("Não foi possível remover o post após falha no upload.", {
+                postId: data.id,
+                mediaError: mediaData.e,
+                deleteStatus: deleteResponse.status,
+              });
+            }
+          } catch (cleanupError) {
+            console.error("Não foi possível remover o post após falha no upload.", {
+              postId: data.id,
+              mediaError: mediaData.e,
+              cleanupError,
+            });
+          }
+          throw new Error(mediaData.e || "Não foi possível enviar a mídia.");
+        }
+        showNotification("Post criado; a mídia aguardará aprovação.", "success");
       }
+
+      await Promise.all([loadPosts(), loadPendingMedia()]);
 
       createPostForm.reset();
       createPostModal.close();

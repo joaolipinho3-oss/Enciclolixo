@@ -1,18 +1,23 @@
 /* Configurações gerais ABRE*/
 :root {
-  color-scheme: dark;
-  --primary-color: #6574ad;
-  --secondary-color: #3f4b75;
-  --text-color: #f5f7fc;
-  --background-color: #29344f;
-  --hover-color: #7786b7;
-  --surface-color: #29344f;
-  --surface-raised-color: #222c44;
-  --field-background: #293653;
-  --border-color: #6474a5;
-  --muted-color: #b7c1d5;
-  --page-gradient: linear-gradient(110deg, #3b496d 0%, #6577a0 100%);
+  color-scheme: light;
+  --primary-color: #6d3cc8;
+  --secondary-color: #f1ebfa;
+  --accent-foreground: #ffffff;
+  --secondary-foreground: #4b2d70;
+  --text-color: #29243a;
+  --background-color: #faf9fc;
+  --hover-color: #562da8;
+  --surface-color: #ffffff;
+  --surface-raised-color: #f1ebfa;
+  --field-background: #ffffff;
+  --border-color: #e5ddf0;
+  --muted-color: #6d6878;
+  --page-gradient: linear-gradient(110deg, #faf9fc 0%, #f5f0fa 100%);
   --border-radius: 15px;
+}
+header h1 {
+  margin-bottom: 2px;
 }
 
 :root[data-theme="dark"] {
@@ -20,6 +25,8 @@
   --primary-color: #414e7b;
   --secondary-color: #202a42;
   --text-color: #eef2fb;
+  --accent-foreground: #eef2fb;
+  --secondary-foreground: #eef2fb;
   --background-color: #101725;
   --hover-color: #52628f;
   --surface-color: #182237;
@@ -40,19 +47,25 @@ header {
   flex-direction: column;
   position: sticky;
   top: 0;
-  background-image: var(--page-gradient);
-  border-radius: 30px;
-  padding: 20px;
+  z-index: 20;
+  width: min(100%, 1200px);
+  gap: 4px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 18px 24px;
+  box-shadow: 0 12px 32px rgba(48, 34, 73, 0.07);
 }
 body {
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background-image: var(--page-gradient);
   color: var(--text-color);
   padding: 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: 24px;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 /*Configurações gerais FECHA*/
@@ -62,7 +75,7 @@ body {
   display: flex;
   flex-direction: row;
   padding: 15px;
-  color: white;
+  color: var(--secondary-foreground);
   gap: 20px;
   text-decoration: none;
   border-radius: 15px;
@@ -71,6 +84,7 @@ body {
 nav {
   display: flex;
   justify-content: center;
+  margin-top: 2px;
 }
 ul {
   display: flex;
@@ -84,7 +98,7 @@ nav ul {
 nav li:hover {
   margin: 0;
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: 0 2px 4px rgba(20, 30, 55, 0.2);
+  box-shadow: 0 4px 12px rgba(48, 34, 73, 0.12);
 }
 nav li button{
   border: none;
@@ -98,15 +112,16 @@ nav li button:hover{
 }
 nav li, button {
   list-style: none;
-  border-radius: 15px;
+  border-radius: 12px;
   padding: 5px;
-  background: var(--primary-color);
+  background: var(--secondary-color);
+  color: var(--secondary-foreground);
   align-items: center;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   transition: background-color 0.25s ease, color 0.25s ease;
-} 
+}
 /* -- FECHA Barra de navegação -- */
 
 /* Configurações gerais FECHA */
@@ -114,24 +129,26 @@ nav li, button {
 /* Configurações dos títulos ABRE */
 h1 {
   text-align: center;
-  font-size: 3rem;
+  font-size: clamp(2rem, 5vw, 3rem);
   margin-bottom: 10px;
-  font-weight: 1000;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
 }
 h2 {
   text-align: center;
-  font-weight: 400;
-  font-size: 1.5rem;
+  font-weight: 500;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
   line-height: 1.5;
   color: var(--muted-color);
 }
 h3{
   margin: 0;
-  font-weight: 400;
+  font-weight: 650;
   margin-bottom: 30px;
   font-size: 1.5rem;
   line-height: 1.5;
-  color: #ffffff;
+  color: var(--text-color);
 }
 .important{
   font-weight: bold;
@@ -143,7 +160,7 @@ h3{
 .layout {
   display: flex !important;
   gap: 40px;
-  width: 100%;  
+  width: 100%;
   max-width: 1200px;
   align-items: flex-start;
 }
@@ -170,6 +187,8 @@ h3{
   height: 100vh;
   width: 200px;
   background: var(--surface-color);
+  border-right: 1px solid var(--border-color);
+  box-shadow: 12px 0 32px rgba(48, 34, 73, 0.08);
   border-radius: 0;
   padding: 20px 10px;
   z-index: 1000;
@@ -181,7 +200,7 @@ h3{
 .side-nav-title {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #ffffff;
+  color: var(--text-color);
   margin-bottom: 20px;
 }
 .side-nav ul {
@@ -194,7 +213,7 @@ h3{
   list-style: none;
 }
 .side-nav a {
-  color: #ffffff;
+  color: var(--text-color);
   text-decoration: none;
   display: block;
   padding: 10px;
@@ -212,14 +231,14 @@ h3{
   padding: 10px 12px;
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: var(--primary-color);
-  color: var(--text-color);
+  background: var(--secondary-color);
+  color: var(--secondary-foreground);
   font: inherit;
   cursor: pointer;
 }
 
 .theme-toggle:hover {
-  background: var(--hover-color);
+  background: var(--surface-raised-color);
 }
 
 @keyframes entradaBarraAside {
@@ -244,7 +263,7 @@ h3{
 .side-list li:hover{
   border-radius: 10px;
   cursor: pointer;
-  background: var(--hover-color);
+  background: var(--surface-raised-color);
   transition: background-color 0.25s ease;
 }
 .create-post {
@@ -253,7 +272,7 @@ h3{
   font-family:"Inter", sans-serif ;
   border-radius: 10px;
   background: var(--primary-color);
-  color: rgb(255, 255, 255);
+  color: var(--accent-foreground);
   padding: 10px;
   font-size: 18px;
 }
@@ -273,12 +292,13 @@ h3{
   font-family: inter;
   font-size: 1rem;
   font-weight: 600;
-  color: whitesmoke;
-  border: solid 1px whitesmoke;
+  color: var(--secondary-foreground);
+  border: solid 1px var(--border-color);
+  background: var(--secondary-color);
 }
 .createPostButton:hover{
   cursor: pointer;
-  background: var(--hover-color);
+  background: var(--surface-raised-color);
 }
 .loginModal{
   visibility: hidden;
@@ -297,7 +317,7 @@ h3{
   border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 16px;
-  color: #ffffff;
+  color: var(--text-color);
   animation: loginModalAnimation 0.3s ease-in-out;
   background: var(--surface-color);
   position: absolute;
@@ -316,14 +336,14 @@ h3{
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-raised-color);
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #f1f5f9;
+  color: var(--text-color);
 }
 
 .demo-credentials strong {
-  color: #ffffff;
+  color: var(--text-color);
 }
 
 .createPostModal {
@@ -331,7 +351,7 @@ h3{
   border: 1px solid var(--border-color);
   padding: 24px;
   background: var(--surface-color);
-  color: #ffffff;
+  color: var(--text-color);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
@@ -347,7 +367,7 @@ h3{
   border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 16px;
-  color: #ffffff;
+  color: var(--text-color);
   animation: modalFadeIn 0.25s ease-out;
   background: var(--surface-color);
 }
@@ -363,12 +383,12 @@ h3{
 }
 
 .createPostForm h2 {
-  color: #ffffff;
+  color: var(--text-color);
   margin-bottom: 10px;
 }
 
 .createPostForm label {
-  color: #e2e8f0;
+  color: var(--muted-color);
   font-weight: 600;
 }
 
@@ -380,7 +400,7 @@ h3{
   border: none;
   outline: none;
   background: var(--field-background);
-  color: #ffffff;
+  color: var(--text-color);
 }
 
 .createPostForm textarea {
@@ -396,7 +416,7 @@ h3{
 
 .createPostForm .buttonsForms button {
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--accent-foreground);
   border-radius: 10px;
   padding: 10px;
   font-size: 18px;
@@ -404,9 +424,9 @@ h3{
 }
 
 .createPostForm .closeCreatePostModal {
-  background: transparent;
-  color: #ffffff;
-  border: 1px solid #ffffff;
+  background: var(--secondary-color);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
 }
 .buttonsForms{
   display: flex;
@@ -420,7 +440,7 @@ h3{
 }
 .loginForm button{
   background: var(--primary-color);
-  color: #ffffff;
+  color: var(--accent-foreground);
   border-radius: 10px;
   padding: 10px;
   font-size: 18px;
@@ -457,7 +477,7 @@ textarea {
 }
 .formData {
   outline: none;
-  color: #ffffff;
+  color: var(--text-color);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background: var(--field-background);
@@ -472,22 +492,23 @@ textarea {
   padding-bottom: 20px;
 }
 .sendForm {
-  color: #1d263b;
+  color: var(--accent-foreground);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #f5f7fc;
+  background: var(--secondary-color);
+  color: var(--secondary-foreground);
   padding: 10px;
   max-width: 100px;
   cursor: pointer;
   transition: 0.15s;
 }
 .sendForm:hover {
-  background: var(--hover-color);
-  color: var(--text-color);
+  background: var(--surface-raised-color);
+  color: var(--secondary-foreground);
 }
 html[data-theme="dark"] .sendForm {
   background: var(--primary-color);
-  color: var(--text-color);
+  color: var(--accent-foreground);
 }
 body.is-authenticated #loginButton:hover,
 body.is-authenticated #logoutButton:hover {
@@ -512,6 +533,21 @@ input,
 textarea,
 button {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+button,
+a,
+input,
+textarea {
+  accent-color: var(--primary-color);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
 }
 
 .formData:hover {
@@ -548,13 +584,57 @@ button {
 /*Autenticação e login obrigatórios ABRE*/
 .auth-required-message {
   display: none;
-  min-height: 60vh;
+  width: min(100%, 680px);
+  min-height: 280px;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  gap: 14px;
+  padding: clamp(24px, 5vw, 40px);
   text-align: center;
-  font-size: 1.2rem;
-  color: #f3e3e3;
+  font-size: 1rem;
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  box-shadow: 0 18px 48px rgba(48, 34, 73, 0.08);
+}
+
+.auth-required-message h2 {
+  color: var(--text-color);
+  font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.auth-required-message p {
+  max-width: 46ch;
+  color: var(--muted-color);
+  line-height: 1.65;
+}
+
+.guest-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: var(--accent-foreground);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.guest-cta:hover {
+  background: var(--hover-color);
+  transform: translateY(-1px);
+}
+
+.guest-signin-hint {
+  font-size: 0.92rem;
 }
 
 body.auth-required > main {

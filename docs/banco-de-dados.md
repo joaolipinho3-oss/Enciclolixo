@@ -6,14 +6,26 @@ A conexão fica em `server/src/config/db.js`.
 Os dados de acesso ficam no `.env`.
 
 Nunca envie o `.env` para o GitHub.
+O projeto usa MySQL.
 
+A conexão fica em `server/src/config/db.js`.
+Os dados de acesso ficam no `.env`.
+
+Nunca envie o `.env` para o GitHub.
+
+## Antes de mudar uma tabela
+
+Confira:
 ## Antes de mudar uma tabela
 
 Confira:
 
 - o que precisa ser salvo;
 - quem é o dono do dado;
+- o que precisa ser salvo;
+- quem é o dono do dado;
 - quais campos são obrigatórios;
+- se dados repetidos devem ser bloqueados;
 - se dados repetidos devem ser bloqueados;
 - quais rotas vão usar a tabela.
 
@@ -47,6 +59,8 @@ arquivo no Cloudinary.
 
 Cada mídia precisa de um `post_id`.
 A mídia também guarda o tipo do arquivo e o status, que começa como `pending`.
+Somente moderadores podem enviar mídias. Elas só aparecem no feed depois que
+um moderador aprova o envio e o status passa para `approved`.
 
 Os arquivos são enviados para:
 
@@ -59,3 +73,25 @@ Para adicionar esse campo em um banco que já existe, rode:
 ```bash
 mysql -u seu_usuario -p seu_banco < docs/sql/media.sql
 ```
+
+## Moderação
+
+O arquivo [`sql/moderation.sql`](./sql/moderation.sql) adiciona o papel `role`
+à tabela `users` (novos usuários começam como `user`) e permite os status
+`pending` e `approved` para mídias. Rode-o uma vez em um banco existente:
+
+```bash
+mysql -u seu_usuario -p seu_banco < docs/sql/moderation.sql
+```
+
+Para conceder o papel de moderador, atualize a conta diretamente no banco,
+usando o ID correto:
+
+```sql
+UPDATE users SET role = 'moderator' WHERE id = ID_DO_USUARIO;
+```
+
+Não existe rota pública para alterar papéis. Moderadores podem consultar a fila
+em `GET /medias/pending` e aprovar uma mídia com `PUT /medias/:id/approve`.
+O `GET /posts` retorna apenas posts de moderadores que tenham pelo menos uma
+mídia aprovada, incluindo as URLs das mídias aprovadas.

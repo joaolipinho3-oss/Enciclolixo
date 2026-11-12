@@ -1,20 +1,22 @@
-let container = document.getElementById("container");
+export function showNotification(message, status = "info", duration = 3000) {
+  let container = document.getElementById("message-container");
 
-if (!notification) {
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "message-container";
+    document.body.appendChild(container);
+  }
+
   const notification = document.createElement("div");
-  notification.id = "notification";
-  notification.setAttribute("aria-live", "polite");
-  notification.setAttribute("aria-atomic", "true");
-  document.body.appendChild(container);
+  notification.className = `notification notification-${status}`;
+  notification.setAttribute("role", status === "error" ? "alert" : "status");
+  notification.textContent = message;
+  container.appendChild(notification);
+
+  window.setTimeout(() => {
+    notification.remove();
+    if (container.childElementCount === 0) {
+      container.remove();
+    }
+  }, duration);
 }
-
-const notification = document.createElement("div");
-notification.className = `notification notification-${type}`;
-notification.setAttribute("role", type === "error" ? "alert" : "status");
-notification.textContent = message;
-
-container.appendChild(notification);
-
-setTimeout(() => {
-  notification.remove();
-}, duration);

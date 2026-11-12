@@ -21,7 +21,8 @@ function getUserData(user) {
     username: user.username,
     email: user.email,
     bio: user.bio,
-    profile_photo: user.profile_photo
+    profile_photo: user.profile_photo,
+    role: user.role
   };
 }
 
@@ -57,7 +58,7 @@ routes.post("/login", async (req, res) => {
 
   try {
     const [users] = await pool.execute(
-      "SELECT id, username, email, bio, profile_photo, senha_hash FROM users WHERE email = ? LIMIT 1",
+      "SELECT id, username, email, bio, profile_photo, role, senha_hash FROM users WHERE email = ? LIMIT 1",
       [email.trim().toLowerCase()]
     );
 
@@ -98,7 +99,7 @@ routes.get("/me", async (req, res) => {
     }
 
     const [users] = await pool.execute(
-      "SELECT id, username, email, bio, profile_photo FROM users WHERE id = ? LIMIT 1",
+      "SELECT id, username, email, bio, profile_photo, role FROM users WHERE id = ? LIMIT 1",
       [payload.sub]
     );
 

@@ -104,7 +104,8 @@ routes.post("/", async (req, res) => {
       username: usernameNormalized,
       email: emailNormalizado,
       bio: bioNormalizada,
-      profile_photo: null
+      profile_photo: null,
+      role: "user"
     });
   } catch (e) {
     if (e.code === "ER_DUP_ENTRY") {

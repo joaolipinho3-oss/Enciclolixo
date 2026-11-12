@@ -87,7 +87,7 @@ para criar o post.
 
 O teste de mídia precisa de:
 
-- um usuário existente no banco;
+- um usuário moderador existente no banco;
 - um post criado por esse mesmo usuário;
 - o ID desse post;
 - um arquivo de imagem ou vídeo válido;
@@ -106,6 +106,9 @@ node --test server/tests/mediaTests.js
 `TEST_POST_ID` deve ser o ID de um post pertencente ao usuário informado em
 `TEST_EMAIL`. O arquivo indicado por `TEST_MEDIA_PATH` deve existir e ter um
 tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`.
+O papel do usuário precisa ser `moderator`; consulte
+[`docs/banco-de-dados.md`](../../docs/banco-de-dados.md#moderação) para conceder
+esse papel com segurança.
 
 Se a API estiver em outro endereço, inclua `API_URL`:
 
@@ -225,6 +228,15 @@ TEST_PASSWORD="@Senha123" \
 TEST_POST_ID="1" \
 TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
 node --test server/tests/mediaTests.js
+```
+Para testar cadastro:
+
+```bash
+TEST_NOVO_EMAIL="novo@test.com" \
+TEST_NOVO_PASSWORD="@Senha123" \
+TEST_NOVO_USUARIO="novo_usuario" \
+TEST_NOVA_BIO_USUARIO="Esta é a nova biografia do novo usuário." \
+node --test server/tests/cadastroTests.js
 ```
 
 Depois, no terminal 2:

@@ -6,6 +6,7 @@ const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
 let sessionCookie;
+let loggedUserRole;
 
 describe("Teste de criação de post", () => {
   before(async () => {
@@ -28,6 +29,7 @@ describe("Teste de criação de post", () => {
     });
 
     assert.equal(result.response.status, 200);
+    loggedUserRole = result.body.role;
 
     sessionCookie = cookieHeader(result.cookies);
 
@@ -48,7 +50,7 @@ describe("Teste de criação de post", () => {
     }
   });
 
-  it("Deve criar um post com sucesso", async () => {
+  it("Deve permitir criação de posts somente para moderadores", async () => {
     const result = await request("/posts", {
       method: "POST",
       headers: {
@@ -59,6 +61,15 @@ describe("Teste de criação de post", () => {
         content: "Conteúdo de teste"
       })
     });
+
+    if (loggedUserRole !== "moderator") {
+      assert.equal(result.response.status, 403);
+      assert.equal(
+        result.body.e,
+        "Apenas moderadores podem realizar esta ação."
+      );
+      return;
+    }
 
     assert.equal(result.response.status, 201);
     assert.ok(result.body.id);

@@ -47,6 +47,8 @@
 }
 
 .uploadSource {
+  display: flex;
+  justify-content: center;
   text-align: center;
   margin-top: 10px;
   font-family: "Inter", sans-serif;
@@ -58,6 +60,10 @@
   border: 1px solid transparent;
   font-weight: 700;
   transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.uploadSource[hidden] {
+  display: none;
 }
 
 .uploadSource:hover {

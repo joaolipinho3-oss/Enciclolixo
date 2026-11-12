@@ -1,6 +1,6 @@
 import { Router } from "express";
 import pool from "../src/config/db.js";
-import { protectRoute } from "./routesProtector.js";
+import { protectRoute, requireModerator } from "./routesProtector.js";
 
 const routes = Router();
 
@@ -69,7 +69,7 @@ routes.get("/", protectRoute, async (_req, res) => {
 });
 
 // Cria um post.
-routes.post("/", protectRoute, async (req, res) => {
+routes.post("/", protectRoute, requireModerator, async (req, res) => {
   const { title, content } = req.body;
 
   if (

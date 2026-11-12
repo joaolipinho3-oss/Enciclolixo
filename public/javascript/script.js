@@ -76,6 +76,7 @@ const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const createPostAuthor = document.getElementById("createPostAuthor");
+const moderatorUploadButton = document.querySelector(".uploadSource");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 const postsList = document.getElementById("postsList");
 const isProfilePage = Boolean(document.querySelector(".postsProfile"));
@@ -106,6 +107,9 @@ function updateAuthUI(user) {
   }
   if (createPostAuthor) {
     createPostAuthor.value = user?.username || "";
+  }
+  if (moderatorUploadButton) {
+    moderatorUploadButton.hidden = user?.role !== "moderator";
   }
   if (moderatorMediaField) {
     moderatorMediaField.hidden = user?.role !== "moderator";
@@ -448,9 +452,7 @@ if (logoutButton) {
 }
 
 // Criar post (posts.html)
-const createButtons = document.querySelectorAll(
-  ".createPostButton, .create-post",
-);
+const createButtons = document.querySelectorAll(".uploadSource");
 const createPostModal = document.getElementById("createPostModal");
 const closeCreatePostModal = document.getElementById("closeCreatePostModal");
 const createPostForm = document.getElementById("createPostForm");
@@ -481,7 +483,15 @@ if (createPostForm && createPostModal) {
     const content = createPostForm.elements.content.value.trim();
     const mediaFile = createPostMedia?.files?.[0];
 
-    if (!loggedUser || !title || !content) {
+    if (
+      loggedUser?.role !== "moderator" ||
+      !title ||
+      !content ||
+      !mediaFile
+    ) {
+      if (!mediaFile) {
+        showNotification("Selecione uma imagem ou vídeo para publicar.", "error");
+      }
       return;
     }
 

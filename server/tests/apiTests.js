@@ -6,6 +6,7 @@ const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
 let sessionCookie = "";
+let loggedUserRole;
 
 describe("API Enciclolixo", () => {
   before(async () => {
@@ -28,6 +29,7 @@ describe("API Enciclolixo", () => {
     });
 
     assert.equal(result.response.status, 200);
+    loggedUserRole = result.body.role;
     sessionCookie = cookieHeader(result.cookies);
     assert.ok(sessionCookie, "A API não retornou o cookie de autenticação.");
   });
@@ -85,6 +87,11 @@ describe("API Enciclolixo", () => {
       })
     });
 
+    if (loggedUserRole !== "moderator") {
+      assert.equal(result.response.status, 403);
+      return;
+    }
+
     assert.equal(result.response.status, 400);
     assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
   });
@@ -99,6 +106,11 @@ describe("API Enciclolixo", () => {
         title: "Título de teste"
       })
     });
+
+    if (loggedUserRole !== "moderator") {
+      assert.equal(result.response.status, 403);
+      return;
+    }
 
     assert.equal(result.response.status, 400);
     assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");

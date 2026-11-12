@@ -44,6 +44,7 @@ html[data-theme="dark"] .settings-container .notice {
   gap: 14px;
   border: 1px solid var(--border-color);
   background: var(--surface-color);
+  box-shadow: 0 8px 24px rgba(48, 34, 73, 0.06);
 }
 
 .settings-card h2 {
@@ -156,7 +157,7 @@ html[data-theme="dark"] .settings-container .notice {
 
 .settings-card .danger-note {
   padding: 12px;
-  border-left: 4px solid #565dcc;
+  border-left: 4px solid var(--primary-color);
   border-radius: 8px;
   background: var(--field-background);
   color: var(--text-color);

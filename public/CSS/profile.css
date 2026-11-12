@@ -32,9 +32,11 @@
   display: flex;
   position: sticky;
   top: 0;
-  background-image: var(--page-gradient);
-  border-radius: 30px;
-  padding: 20px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(48, 34, 73, 0.07);
 }
 
 .active-comments {
@@ -90,7 +92,7 @@
   display: flex;
   border-radius: 15px;
   gap: 10px;
-  opacity: 75%;
+  opacity: 1;
 }
 
 @media (max-width: 800px) {

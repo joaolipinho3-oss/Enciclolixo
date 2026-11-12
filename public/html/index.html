@@ -23,9 +23,6 @@
             <li>
                <button class="navegation" id="menuButton">Menu</button>
             </li>
-            <li>  
-                <a href="forms.html" class="navegation">Cadastro</a>
-            </li>
             <li>
                 <a href="posts.html" class="navegation">Posts</a>
             </li>
@@ -85,9 +82,12 @@
 </div>
 </div>
 </main>
-<p class="auth-required-message">
-    Deve estar logado para postar e ver posts
-  </p>
+<section class="auth-required-message" aria-labelledby="guestTitle">
+    <h2 id="guestTitle">Seu próximo meme favorito está por aqui.</h2>
+    <p>Entre para explorar o feed, acompanhar a comunidade e compartilhar conteúdo com a Memeflix.</p>
+    <a class="guest-cta" href="forms.html">Criar minha conta</a>
+    <p class="guest-signin-hint">Já tem uma conta? Use o botão <strong>Login</strong> no topo da página.</p>
+  </section>
 <script src="/public/javascript/theme.js"></script>
 <script type="module" src="/public/javascript/script.js"></script>
 </body>

@@ -1,33 +1,50 @@
-# Login
+# Autenticação
 
-O login usa JWT dentro de um cookie protegido.
+A sessão usa um JWT assinado pelo servidor e armazenado em um cookie
+`HttpOnly`. As rotas autenticadas leem o cookie e consultam o usuário atual no
+banco; não confiam em um papel ou ID fornecido pelo navegador.
 
-## O que já existe
+## Login e sessão
 
-- login;
-- cookie HttpOnly;
-- `GET /auth/me`;
-- `POST /auth/logout`;
-- `JWT_SECRET` no `.env`;
-- `credentials: "include"` no navegador.
+1. O cliente envia email e senha para `POST /auth/login`.
+2. O servidor procura o email normalizado e compara a senha com o hash bcrypt.
+3. Se as credenciais forem válidas, o servidor assina um JWT com validade de um
+   dia e define o cookie `enciclolixo_token`.
+4. A resposta JSON contém os dados públicos do usuário, incluindo seu papel,
+   mas não contém a senha nem o token.
+5. O navegador envia o cookie nas chamadas autenticadas usando
+   `credentials: "include"`.
 
-## Como o login funciona
+`GET /auth/me` valida o cookie, consulta o usuário atual no banco e retorna os
+dados públicos da sessão. `POST /auth/logout` remove o cookie.
 
-1. O usuário envia email e senha.
-2. O servidor procura o usuário no banco.
-3. O servidor compara a senha com o hash salvo.
-4. O servidor cria um JWT.
-5. O JWT vai para um cookie HttpOnly.
-6. O servidor retorna apenas os dados públicos do usuário.
+O cookie usa `HttpOnly`, `SameSite=Lax`, `Path=/` e expiração de um dia. A opção
+`Secure` é ativada quando `NODE_ENV=production`. O segredo de assinatura vem
+de `JWT_SECRET`.
 
-O token não deve aparecer no JSON nem no `localStorage`.
+## Proteção de rotas e papéis
 
-## Cookie
+O middleware de autenticação valida a assinatura e a validade do JWT, consulta
+o usuário no banco e disponibiliza os dados em `req.user`. O papel atual é
+obtido do banco em cada request autenticado.
 
-O cookie precisa ter:
+- `user`: pode usar as ações autenticadas comuns, como comentar e curtir;
+- `moderator`: também pode criar posts, enviar mídias e moderar mídias
+  pendentes.
 
-- `httpOnly: true`;
-- `sameSite` configurado;
-- `secure: true` em produção;
-- tempo de expiração;
-- `path` correto.
+A interface esconde os controles de publicação para quem não é moderador, mas
+a autorização é aplicada no backend e não depende da interface.
+
+## Moderador root
+
+Na inicialização, o servidor cria ou atualiza a conta root a partir de
+`USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD`. Configure as três
+variáveis no `.env` do servidor. A senha é salva com bcrypt. Se nenhuma estiver
+configurada, o bootstrap não cria a conta; se apenas parte estiver definida ou
+os dados forem inválidos, a inicialização falha para não ocultar uma
+configuração incompleta.
+
+O bootstrap pode ser executado novamente com os mesmos dados: atualiza a conta
+correspondente e garante que ela tenha papel `moderator`. Se o nome ou o email
+configurados pertencerem a contas diferentes, o servidor falha em vez de
+promover uma conta ambígua.

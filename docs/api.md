@@ -1,165 +1,85 @@
 # API
 
-As rotas ficam em `server/src/routes`.
+A API Express roda na porta `3000`. As rotas são registradas em
+`server/src/application.js`. O navegador deve enviar cookies nas chamadas
+autenticadas (`credentials: "include"`).
 
-## Métodos
-
-- `GET`: buscar;
-- `POST`: criar;
-- `PUT` ou `PATCH`: atualizar;
-- `DELETE`: remover.
-
-## Login
+## Autenticação
 
 ```text
 POST /auth/login
-```
-
-Envia `email` e `senha`. Se estiver certo, o servidor cria o cookie da sessão
-e retorna os dados públicos do usuário.
-
-```text
-GET /auth/me
-```
-
-Mostra o usuário do cookie atual.
-
-```text
+GET  /auth/me
 POST /auth/logout
 ```
 
-Apaga o cookie da sessão.
+O login recebe JSON com `email` e `senha` (também aceita `password`). Sucesso
+define o cookie HttpOnly `enciclolixo_token` e retorna os dados públicos do
+usuário, inclusive `role`. `/auth/me` retorna a sessão atual; logout remove o
+cookie.
 
-## Ao criar uma rota
+## Usuários
 
-Explique:
+| Método e rota | Autenticação | Descrição |
+|---|---|---|
+| `GET /usuarios` | Não | Lista `id`, `username`, `email` e `profile_photo`. |
+| `GET /usuarios/:id` | Não | Consulta os dados públicos do usuário. |
+| `POST /usuarios` | Não | Cria conta comum; recebe nome, email, senha e bio opcional. |
+| `PUT /usuarios/me/username` | Sim | Atualiza o nome da conta atual; recebe `username`. |
+| `PUT /usuarios/:id/photo` | Dono da conta | Atualiza a foto; multipart com campo `photo`, JPG/PNG/WebP até 5 MB. |
+| `DELETE /usuarios/:id` | Dono da conta | Exclui a conta atual. |
+| `PUT /usuarios/:id/bio` | Dono da conta | Atualiza a bio da conta indicada. |
+| `PUT /usuarios/me/bio` | Sim | Atualiza a bio da conta autenticada. |
 
-- método e caminho;
-- o que a rota faz;
-- dados enviados;
-- resposta de sucesso;
-- possíveis erros;
-- se precisa de login.
-
-As rotas devem validar os dados antes de mudar o banco.
-
-## Usuário
-
-```text
-GET /usuarios
-```
-
-Lista os usuários sem mostrar senhas.
-
-```text
-GET /usuarios/:id
-```
-
-Mostra os dados públicos de um usuário.
-
-```text
-POST /usuarios
-```
-
-Cria um usuário. Envia nome, email, senha e, opcionalmente, bio.
-
-```text
-PUT /usuarios/me/username
-```
-
-Altera o nome do usuário logado.
-
-Envia um JSON com `username`.
-
-O nome precisa ter de 3 a 24 caracteres e pode usar letras, números, ponto,
-hífen e sublinhado. Nomes repetidos não são aceitos.
+O nome de usuário aceito em `/usuarios/me/username` tem de 3 a 24 caracteres,
+usando letras, números, ponto, hífen ou sublinhado. Nomes repetidos retornam
+`409`. O cadastro aceita `username` ou `usuario`, `password` ou `senha`.
+Senhas são salvas com bcrypt.
 
 ## Posts
 
-```text
-GET /posts
-```
+| Método e rota | Autenticação | Descrição |
+|---|---|---|
+| `GET /posts` | Sim | Lista posts de moderadores que tenham mídia aprovada. |
+| `POST /posts` | Moderador | Cria post com `title` e `content`. |
+| `PUT /posts/:id` | Dono do post | Atualiza `title` e `content`. |
+| `DELETE /posts/:id` | Dono do post | Exclui o post. |
+| `GET /posts/:postId/comments` | Sim | Lista comentários em ordem de criação. |
+| `POST /posts/:postId/comments` | Sim | Cria comentário com `content` entre 1 e 300 caracteres. |
+| `PUT /posts/:postId/like` | Sim | Cria curtida; chamadas repetidas não duplicam. |
+| `DELETE /posts/:postId/like` | Sim | Remove a curtida atual. |
 
-Lista os posts mais recentes. Precisa de login.
-
-```text
-POST /posts
-```
-
-Cria um post para o usuário logado. Envia `title` e `content`.
-
-```text
-PUT /posts/:id
-```
-
-Edita um post próprio. Envia `title` e `content`.
-
-```text
-DELETE /posts/:id
-```
-
-Apaga um post próprio.
-
-## Comentários
-
-```text
-GET /posts/:postId/comments
-```
-
-Lista os comentários de um post.
-
-```text
-POST /posts/:postId/comments
-```
-
-Cria um comentário. O campo `content` deve ter de 1 a 300 caracteres.
-
-## Curtidas
-
-```text
-PUT /posts/:postId/like
-```
-
-Curte um post. Repetir o request não cria outra curtida.
-
-```text
-DELETE /posts/:postId/like
-```
-
-Retira a curtida do usuário logado.
+O feed inclui `id`, autor, título, conteúdo, data de criação e a lista de mídias
+aprovadas (`id`, `post_id`, `url`, `media_type`). Rotas de edição e exclusão
+validam que o recurso pertença ao usuário autenticado.
 
 ## Mídias
 
-```text
-GET /medias
-```
+| Método e rota | Autenticação | Descrição |
+|---|---|---|
+| `GET /medias` | Não | Lista mídias aprovadas; aceita `post_id` positivo. |
+| `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação. |
+| `POST /medias` | Moderador | Envia mídia e associa a um post próprio. |
+| `PUT /medias/:id/approve` | Moderador | Aprova uma mídia pendente. |
+| `PUT /medias/:id` | Moderador e dono do post | Substitui uma mídia; o novo arquivo fica pendente. |
+| `DELETE /medias/:id` | Moderador e dono do post | Remove a mídia do banco e do Cloudinary. |
 
-Lista as mídias salvas no banco. Pode receber `post_id` para mostrar apenas as
-mídias de um post.
+O upload usa `multipart/form-data` com `media` (imagem ou vídeo) e `post_id`.
+O limite é 50 MB. A API guarda URL, tipo, identificador do Cloudinary e status.
 
-```text
-POST /medias
-```
+## Erros e autorização
 
-Envia uma imagem ou vídeo para o Cloudinary e salva o link no banco.
+As respostas de erro usam JSON com a propriedade `e`. Os status mais comuns
+são `400` para dados inválidos, `401` para ausência ou invalidade de sessão,
+`403` para falta de permissão ou propriedade, `404` para recurso inexistente,
+`409` para conflito e `500` para falhas internas.
 
-O request precisa ser `multipart/form-data` e enviar:
+O papel é carregado do banco em cada request autenticado. Não envie um papel do
+usuário no corpo para obter permissões. A conta root é criada ou atualizada na
+inicialização usando `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD`.
 
-- `media`: arquivo de imagem ou vídeo;
-- `post_id`: ID de um post do usuário logado.
+## Limitação conhecida
 
-O arquivo pode ter no máximo 50 MB.
-
-```text
-PUT /medias/:id
-```
-
-Troca o arquivo de uma mídia própria. O novo arquivo volta para `pending`.
-
-```text
-DELETE /medias/:id
-```
-
-Apaga uma mídia própria do banco e do Cloudinary.
-
-Os arquivos ficam na pasta `enciclolixo/media` dentro do Cloudinary.
+Embora `GET /medias` esteja definido como rota pública, a implementação atual
+registra outra rota dentro do handler e pode não enviar resposta à requisição.
+Até essa implementação ser corrigida, use `GET /posts` para obter o feed
+aprovado; não dependa de `GET /medias`.

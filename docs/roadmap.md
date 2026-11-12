@@ -78,6 +78,11 @@ código atual.
 - mostrar erros de publicação e upload na interface em todos os casos;
 - conectar à interface a edição e a exclusão de mídias existentes.
 
+**Ainda falta no backend:**
+
+- corrigir o handler de `GET /medias`, que atualmente registra a rota novamente
+  dentro do próprio handler e pode deixar a requisição sem resposta.
+
 ## 5. Testes e documentação
 
 **Pronto:**
@@ -97,5 +102,6 @@ código atual.
 1. Carregar o estado inicial das curtidas e exibi-lo nos cards.
 2. Conectar edição e exclusão de posts e mídias à interface.
 3. Melhorar a apresentação de erros e de sessão expirada.
-4. Completar o perfil com posts não publicados e remover os dados de exemplo.
-5. Ampliar a cobertura automatizada de mídia, moderação e interface.
+4. Corrigir `GET /medias`.
+5. Completar o perfil com posts não publicados e remover os dados de exemplo.
+6. Ampliar a cobertura automatizada de mídia, moderação e interface.

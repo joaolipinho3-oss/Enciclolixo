@@ -2,7 +2,7 @@
   font-family: inter;
   font-size: 1rem;
   border: none;
-  color: #ffffff;
+  color: var(--accent-foreground);
   border-radius: 15px;
   padding: 5px;
   background: var(--primary-color);
@@ -45,7 +45,7 @@
 }
 
 .userName {
-  color: #ffffff;
+  color: var(--text-color);
   text-align: left;
 }
 

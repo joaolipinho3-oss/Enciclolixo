@@ -6,7 +6,7 @@
 }
 
 .form {
-  background: var(--primary-color);
+  background: var(--surface-color);
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -20,7 +20,12 @@
   padding: 20px;
   border-radius: 15px;
   color: var(--text-color);
+  border: 1px solid var(--border-color);
   overflow: hidden;
+}
+
+html[data-theme="dark"] .form {
+  background: var(--primary-color);
 }
 
 #formBackground::before {
@@ -40,5 +45,5 @@
 #registerMessage {
   min-height: 1.5em;
   margin: 8px 0 0;
-  color: #ffffff;
+  color: var(--text-color);
 }

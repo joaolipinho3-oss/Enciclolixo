@@ -21,7 +21,7 @@
   font-size: 1.35rem;
   line-height: 1.5;
   margin: 24px 0 12px;
-  color: #ffffff;
+  color: var(--text-color);
 }
 
 .contentTerms {
@@ -44,6 +44,10 @@
 }
 
 .emailSupport {
-  color: rgb(194, 227, 255);
+  color: var(--primary-color);
   text-decoration: none;
+}
+
+html[data-theme="dark"] .emailSupport {
+  color: rgb(194, 227, 255);
 }

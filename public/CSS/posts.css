@@ -82,6 +82,44 @@ main.posts-container {
   color: var(--text-color);
 }
 
+.post-title {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.community-post-button {
+  align-self: center;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--accent-foreground);
+  background: var(--primary-color);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.community-post-button[hidden] {
+  display: none;
+}
+
+.community-post-button:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.post-media-placeholder {
+  display: grid;
+  min-height: 150px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--muted-color);
+  background: var(--surface-raised-color);
+}
+
 .post-id {
   align-self: flex-start;
   color: var(--muted-color);

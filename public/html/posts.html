@@ -63,28 +63,43 @@
         </ul>
       </nav>
     </header>
+    <dialog class="loginModal" id="loginModal">
+      <form class="loginForm" method="dialog">
+        <h2>Login</h2>
+        <p id="loginMessage" class="form-feedback" aria-live="polite"></p>
+        <label for="email">Email:</label>
+        <input type="email" id="emailInput" name="email" required />
+        <label for="senha">Senha:</label>
+        <input type="password" id="senhaInput" name="senha" required />
+        <div class="buttonsForms">
+          <button type="submit" id="enterAccount">Entrar</button>
+          <button type="button" id="closeLoginForm">Fechar</button>
+        </div>
+      </form>
+    </dialog>
     <main class="posts-container protectedContent">
-      <dialog class="loginModal" id="loginModal">
-        <form class="loginForm" method="dialog">
-          <h2>Login</h2>
-
-          <p id="loginMessage" class="form-feedback"
-          aria-live="polite"></p>
-          <label for="email">Email:</label>
-          <input type="email" id="emailInput" name="email" required />
-          <label for="senha">Senha:</label>
-          <input type="password" id="senhaInput" name="senha" required />
-          <div class="buttonsForms">
-            <button type="submit" id="enterAccount">Entrar</button>
-            <button type="button" id="closeLoginForm">Fechar</button>
-          </div>
-        </form>
-      </dialog>
-
       <section id="moderationQueue" class="moderation-queue" hidden>
         <h2>Mídias aguardando aprovação</h2>
         <div id="pendingMediaList"></div>
       </section>
+      <button class="community-post-button" id="openCommunityPost" type="button" hidden>
+        Criar post
+      </button>
+      <dialog class="createPostModal" id="communityPostModal">
+        <form class="createPostForm" id="communityPostForm">
+          <h2>Novo post da comunidade</h2>
+          <label for="communityPostTitle">Título:</label>
+          <input id="communityPostTitle" name="title" maxlength="200" required />
+          <label for="communityPostContent">Descrição:</label>
+          <textarea id="communityPostContent" name="content" required minlength="1"></textarea>
+          <label for="communityPostMedia">Imagem ou vídeo opcional (até 50 MB):</label>
+          <input id="communityPostMedia" name="media" type="file" accept="image/*,video/*" />
+          <div class="buttonsForms">
+            <button class="sendForm" type="submit">Publicar</button>
+            <button type="button" id="closeCommunityPost">Fechar</button>
+          </div>
+        </form>
+      </dialog>
       <section class="posts-feed" id="postsList" aria-live="polite"></section>
     </main>
     <p class="auth-required-message">

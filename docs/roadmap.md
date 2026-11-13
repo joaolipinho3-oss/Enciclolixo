@@ -11,7 +11,7 @@ código atual.
 - fazer login e logout pela interface e pela API;
 - consultar a sessão atual com `/auth/me`;
 - armazenar o JWT em cookie HttpOnly;
-- proteger rotas autenticadas e restringir publicação e moderação a moderadores;
+- restringir publicação do catálogo e moderação de mídia a moderadores;
 - não salvar senha nem token no `localStorage`;
 - mostrar sucesso e erros do login na interface.
 
@@ -38,19 +38,22 @@ código atual.
 - exibir no perfil os posts do usuário que ainda não estão publicados no feed,
   como posts sem mídia aprovada.
 
-## 3. Posts, comentários e curtidas
+## 3. Comunidade e catálogo
 
 **Pronto no backend:**
 
-- criar, listar, editar e excluir posts;
-- restringir a criação de posts a moderadores;
-- salvar e listar comentários e criar e remover curtidas;
-- validar conteúdo e existência dos posts.
+- criar posts da comunidade para usuários autenticados;
+- criar itens do catálogo Memeflix somente para moderadores;
+- separar tipos de publicação e manter o título do catálogo como `NULL`;
+- salvar e listar comentários e criar e remover curtidas apenas na comunidade;
+- validar conteúdo e existência das publicações.
 
 **Pronto no front-end:**
 
-- carregar dinamicamente o feed de posts publicados;
-- criar post junto com o envio de uma mídia na Memeflix;
+- carregar posts da comunidade e itens do catálogo;
+- criar posts com título, descrição e mídia opcional na comunidade;
+- criar itens do catálogo apenas com descrição e mídia;
+- exibir miniaturas clicáveis no catálogo;
 - carregar e enviar comentários;
 - adicionar e remover curtidas.
 
@@ -66,10 +69,10 @@ código atual.
 
 - enviar imagens e vídeos ao Cloudinary e salvar seus dados no banco;
 - validar o tipo de arquivo e limitar uploads a 50 MB;
-- disponibilizar o envio pela página da Memeflix somente para moderadores;
-- exigir que a mídia seja enviada junto de um post do moderador;
+- disponibilizar upload para publicações próprias de usuário autenticado;
 - manter mídias novas pendentes até um moderador aprová-las;
-- exibir no feed mídias aprovadas de posts de moderadores;
+- exibir no catálogo mídias aprovadas de moderadores e na comunidade as mídias
+  aprovadas quando existirem;
 - disponibilizar a fila e a ação de aprovação na interface;
 - editar e excluir mídias próprias pela API.
 
@@ -77,11 +80,6 @@ código atual.
 
 - mostrar erros de publicação e upload na interface em todos os casos;
 - conectar à interface a edição e a exclusão de mídias existentes.
-
-**Ainda falta no backend:**
-
-- corrigir o handler de `GET /medias`, que atualmente registra a rota novamente
-  dentro do próprio handler e pode deixar a requisição sem resposta.
 
 ## 5. Testes e documentação
 
@@ -102,6 +100,5 @@ código atual.
 1. Carregar o estado inicial das curtidas e exibi-lo nos cards.
 2. Conectar edição e exclusão de posts e mídias à interface.
 3. Melhorar a apresentação de erros e de sessão expirada.
-4. Corrigir `GET /medias`.
-5. Completar o perfil com posts não publicados e remover os dados de exemplo.
-6. Ampliar a cobertura automatizada de mídia, moderação e interface.
+4. Completar o perfil com posts não publicados e remover os dados de exemplo.
+5. Ampliar a cobertura automatizada de mídia, moderação e interface.

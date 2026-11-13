@@ -21,6 +21,7 @@ O projeto é dividido entre interface web, API Express e banco MySQL.
 - `server/src/routes/usuarios.js`: cadastro e gerenciamento de conta;
 - `server/src/routes/medias.js`: upload, consulta, aprovação, edição e exclusão
   de mídias;
+- `server/middleware/catalog.js`: listagem e publicação do catálogo Memeflix;
 - `server/middleware/posts.js`: posts, comentários e curtidas;
 - `server/middleware/routesProtector.js`: autenticação, propriedade de recursos
   e autorização de moderador;
@@ -42,13 +43,18 @@ conexão MySQL, `JWT_SECRET` e as credenciais do Cloudinary.
 5. Para mídia, o servidor também pode enviar ou remover o arquivo no Cloudinary.
 6. A API responde e a interface atualiza a página ou apresenta o resultado.
 
-## Publicação e feed da Memeflix
+## Publicação da comunidade e catálogo Memeflix
 
-Somente um moderador autenticado pode criar um post. Na página inicial, o
-moderador preenche título, descrição e escolhe uma imagem ou vídeo. O post é
-criado e a mídia é enviada separadamente; o upload só é permitido para um post
-do próprio moderador.
+`posts.html` é o espaço da comunidade: qualquer usuário autenticado publica
+título e descrição e pode anexar mídia opcional. Comentários e curtidas ficam
+disponíveis somente nesses posts. `/posts` lista publicações da comunidade e
+suas mídias aprovadas.
 
-Mídias novas ficam `pending`. Um moderador pode consultar a fila e aprová-las;
-o feed retorna somente posts de moderadores com pelo menos uma mídia
-`approved`, junto das URLs aprovadas.
+`index.html` é o catálogo Memeflix: apenas moderadores criam itens com descrição
+e mídia, sem título, comentários ou curtidas. A descrição é salva em
+`posts.content`, o campo `title` fica `NULL` e `post_type` distingue `catalog`
+de `community`. `/catalog` lista itens de moderadores com mídia aprovada.
+
+O upload usa `/medias` para ambos os espaços e exige que a publicação pertença
+ao usuário autenticado. Mídias novas ficam `pending`; um moderador pode
+consultar a fila e aprová-las.

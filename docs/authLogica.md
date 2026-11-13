@@ -28,12 +28,14 @@ O middleware de autenticação valida a assinatura e a validade do JWT, consulta
 o usuário no banco e disponibiliza os dados em `req.user`. O papel atual é
 obtido do banco em cada request autenticado.
 
-- `user`: pode usar as ações autenticadas comuns, como comentar e curtir;
-- `moderator`: também pode criar posts, enviar mídias e moderar mídias
-  pendentes.
+- `user`: pode criar posts da comunidade, anexar mídia aos próprios posts,
+  comentar e curtir;
+- `moderator`: também pode criar itens do catálogo, publicar em ambas as áreas
+  e moderar mídias pendentes.
 
-A interface esconde os controles de publicação para quem não é moderador, mas
-a autorização é aplicada no backend e não depende da interface.
+A interface mostra a publicação na comunidade para qualquer usuário logado e
+o formulário do catálogo somente para moderadores. As mesmas restrições são
+validadas no backend e não dependem da interface.
 
 ## Moderador root
 

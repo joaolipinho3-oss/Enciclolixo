@@ -1,17 +1,28 @@
 # Enciclolixo
 
-O Enciclolixo é uma aplicação web para compartilhar memes e mídias. A
-Memeflix exibe posts publicados por moderadores com imagens ou vídeos
-aprovados. Usuários autenticados podem comentar e curtir o conteúdo.
+O Enciclolixo é uma aplicação web para compartilhar memes e mídias. A Memeflix
+é um catálogo de itens publicados por moderadores, com miniaturas, descrições
+e mídias aprovadas. Usuários autenticados também publicam posts na comunidade.
 
 ## Funcionalidades
 
 - cadastro, login e sessão com cookie HttpOnly;
 - perfil com edição de nome, bio e foto;
-- publicação de posts e envio de imagens e vídeos somente por moderadores;
+- posts da comunidade com título, descrição e mídia opcional para usuários
+  autenticados;
+- catálogo Memeflix com descrição e mídia, publicado somente por moderadores;
 - fila de moderação: novas mídias ficam pendentes até serem aprovadas;
-- feed de mídias aprovadas, comentários e curtidas;
+- comentários e curtidas nos posts da comunidade;
 - configurações e exclusão da própria conta.
+
+## Publicações
+
+Em `posts.html`, qualquer usuário autenticado pode publicar na comunidade com
+título e descrição e anexar uma mídia opcional. Comentários e curtidas continuam
+disponíveis nesse espaço. Em `index.html`, moderadores podem adicionar itens ao
+catálogo Memeflix com descrição e imagem ou vídeo, sem título, comentários ou
+curtidas. O título desses itens é salvo como `NULL`; as mídias ficam pendentes
+até a aprovação de um moderador.
 
 ## Tecnologias
 
@@ -62,7 +73,10 @@ papel de moderador. A senha é salva com bcrypt.
 
 Prepare o banco MySQL e aplique os arquivos SQL necessários de
 [`docs/sql/`](docs/sql/), conforme o schema existente. As instruções e a ordem
-de aplicação estão em [Banco de dados](docs/banco-de-dados.md).
+de aplicação estão em [Banco de dados](docs/banco-de-dados.md). Em bancos já
+existentes, aplique `docs/sql/post_types.sql` uma única vez para separar os
+posts antigos como itens do catálogo Memeflix; o título desses itens passa a
+ser `NULL`.
 
 ## Executar
 
@@ -86,16 +100,17 @@ TEST_PASSWORD="senha_do_usuario" \
 node --test server/tests/apiTests.js
 ```
 
-Para executar o teste de criação de post, use as mesmas variáveis com:
+Para executar o teste de criação de post da comunidade, use as mesmas
+variáveis com:
 
 ```bash
-TEST_EMAIL="moderador@example.com" \
-TEST_PASSWORD="senha_do_moderador" \
+TEST_EMAIL="usuario@example.com" \
+TEST_PASSWORD="senha_do_usuario" \
 node --test server/tests/postsTests.js
 ```
 
-O usuário desse teste precisa ser moderador. Para upload de mídia, também são
-necessários `TEST_POST_ID` de um post pertencente ao moderador e
+O usuário pode ser comum ou moderador. Para upload de mídia, também são
+necessários `TEST_POST_ID` de um post pertencente ao usuário autenticado e
 `TEST_MEDIA_PATH` apontando para um arquivo de imagem ou vídeo válido:
 
 ```bash
@@ -130,8 +145,6 @@ docs/     documentação, roadmap e arquivos SQL
 
 ## Limitações conhecidas
 
-- a rota `GET /medias` pode não responder devido a um problema em sua
-  implementação; use `GET /posts` para carregar o feed aprovado;
 - edição e exclusão de posts e mídias ainda não estão conectadas aos controles
   da interface;
 - o estado inicial das curtidas ainda não é carregado nos cards.

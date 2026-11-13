@@ -2,10 +2,11 @@
 
 ## Páginas
 
-- `index.html`: Memeflix, feed de mídias aprovadas e formulário de publicação
-  exclusivo para moderadores;
+- `index.html`: catálogo Memeflix com miniaturas, descrições e publicação
+  exclusiva para moderadores;
 - `forms.html`: cadastro;
-- `posts.html`: feed de posts, comentários e curtidas;
+- `posts.html`: posts da comunidade com título, descrição, mídia opcional,
+  comentários e curtidas;
 - `profile.html`: dados e posts disponíveis do perfil;
 - `settings.html`: nome, foto e exclusão da conta;
 - `terms.html`: termos do site.
@@ -22,8 +23,10 @@
 
 ## Posts e interações
 
-- somente moderadores autenticados podem criar posts;
-- o feed da Memeflix mostra posts de moderadores com mídia aprovada;
+- usuários autenticados podem publicar posts da comunidade;
+- moderadores podem publicar na comunidade e adicionar itens ao catálogo;
+- o catálogo Memeflix mostra itens de moderadores com mídia aprovada, sem
+  título, comentários ou curtidas;
 - comentários autenticados e curtidas podem ser criados e removidos pela API e
   pela interface;
 - edição e exclusão de posts próprios estão disponíveis pela API, mas ainda não
@@ -32,11 +35,12 @@
 ## Mídia e moderação
 
 - upload de imagens e vídeos para o Cloudinary, com limite de 50 MB;
-- upload de mídia associado a um post próprio de moderador;
+- upload de mídia associado a uma publicação própria;
 - aprovação de mídia pendente por um moderador;
 - edição e exclusão de mídia pela API, com remoção do arquivo anterior do
   Cloudinary;
-- feed servido por `/posts`, contendo somente mídia aprovada.
+- posts da comunidade servidos por `/posts`, com mídias aprovadas quando
+  existirem; catálogo servido por `/catalog`.
 
 ## Limitações conhecidas
 
@@ -47,7 +51,5 @@
 - o estado inicial de curtidas não é carregado nos cards;
 - o perfil ainda contém texto e foto de exemplo e não lista posts que não
   aparecem no feed público.
-- a rota pública `GET /medias` tem um problema na implementação atual e pode
-  não responder; o feed usa `/posts`.
 
 O plano de trabalho está em [roadmap.md](roadmap.md).

@@ -8,7 +8,8 @@ versione esse arquivo nem compartilhe seus valores.
 
 - `users`: contas, hash de senha, dados de perfil e papel (`user` ou
   `moderator`);
-- `posts`: autor, título, conteúdo, tipo e data de criação;
+- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`)
+  e data de criação;
 - `media`: post associado, URL, identificador do Cloudinary, tipo e estado de
   moderação (`pending` ou `approved`);
 - `comments`: comentários ligados a post e usuário;
@@ -35,7 +36,9 @@ mysql -u seu_usuario -p seu_banco < docs/sql/media.sql
 
 `posts.sql` descreve a estrutura usada pela API para criar a tabela `posts`.
 Antes de aplicá-lo, confirme que a tabela `users` já existe e que não há uma
-tabela `posts` anterior com schema diferente.
+tabela `posts` anterior com schema diferente. Para bancos existentes, aplique
+`post_types.sql` uma única vez: os posts que já existiam passam a ser itens do
+catálogo, com título `NULL`, preservando sua descrição e mídia.
 
 ## Papéis e moderador root
 
@@ -44,12 +47,15 @@ mídia. Contas cadastradas começam como `user`. Na inicialização, o servidor
 cria ou atualiza a conta indicada por `USER_ROOT`, `USER_ROOT_EMAIL` e
 `USER_ROOT_PASSWORD`, atribuindo o papel `moderator`.
 
-Não existe rota pública para alterar papéis. A criação de posts, envio de
-mídias e ações de moderação exigem papel de moderador conferido pelo backend.
+Não existe rota pública para alterar papéis. Usuários autenticados podem criar
+posts da comunidade; somente moderadores podem criar itens do catálogo e
+aprovar mídias. O envio de mídia exige autenticação e que o post associado
+pertença ao usuário autenticado.
 
 ## Mídias
 
 Os arquivos são armazenados no Cloudinary, dentro da pasta
 `enciclolixo/media`. `media.public_id` permite substituir ou remover um arquivo
 remoto. Um upload novo começa com estado `pending`; o feed inclui somente
-mídias `approved` de posts de moderadores.
+mídias `approved`. O catálogo inclui apenas itens de moderadores com mídia
+aprovada; os posts da comunidade também podem ser publicados sem mídia.

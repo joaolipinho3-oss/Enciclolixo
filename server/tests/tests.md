@@ -87,7 +87,7 @@ para criar o post.
 
 O teste de mídia precisa de:
 
-- um usuário moderador existente no banco;
+- um usuário existente no banco;
 - um post criado por esse mesmo usuário;
 - o ID desse post;
 - um arquivo de imagem ou vídeo válido;
@@ -105,10 +105,9 @@ node --test server/tests/mediaTests.js
 
 `TEST_POST_ID` deve ser o ID de um post pertencente ao usuário informado em
 `TEST_EMAIL`. O arquivo indicado por `TEST_MEDIA_PATH` deve existir e ter um
-tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`.
-O papel do usuário precisa ser `moderator`; consulte
-[`docs/banco-de-dados.md`](../../docs/banco-de-dados.md#moderação) para conceder
-esse papel com segurança.
+tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`. Usuários comuns podem
+anexar mídia aos próprios posts da comunidade; a aprovação continua restrita a
+moderadores.
 
 Se a API estiver em outro endereço, inclua `API_URL`:
 

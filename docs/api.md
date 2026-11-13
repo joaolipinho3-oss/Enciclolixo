@@ -39,18 +39,22 @@ Senhas são salvas com bcrypt.
 
 | Método e rota | Autenticação | Descrição |
 |---|---|---|
-| `GET /posts` | Sim | Lista posts de moderadores que tenham mídia aprovada. |
-| `POST /posts` | Moderador | Cria post com `title` e `content`. |
-| `PUT /posts/:id` | Dono do post | Atualiza `title` e `content`. |
+| `GET /posts` | Sim | Lista posts da comunidade, com mídias aprovadas quando existirem. |
+| `POST /posts` | Sim | Cria post da comunidade com `title` (1–200 caracteres) e `content`; qualquer usuário autenticado pode publicar. |
+| `PUT /posts/:id` | Dono do post | Atualiza a descrição; exige título na comunidade e mantém `title = NULL` no catálogo. |
 | `DELETE /posts/:id` | Dono do post | Exclui o post. |
 | `GET /posts/:postId/comments` | Sim | Lista comentários em ordem de criação. |
 | `POST /posts/:postId/comments` | Sim | Cria comentário com `content` entre 1 e 300 caracteres. |
 | `PUT /posts/:postId/like` | Sim | Cria curtida; chamadas repetidas não duplicam. |
 | `DELETE /posts/:postId/like` | Sim | Remove a curtida atual. |
+| `GET /catalog` | Sim | Lista itens de moderadores com mídia aprovada; título é `null`. |
+| `POST /catalog` | Moderador | Cria item do catálogo apenas com `content` (descrição); `title` é salvo como `NULL`. |
 
-O feed inclui `id`, autor, título, conteúdo, data de criação e a lista de mídias
-aprovadas (`id`, `post_id`, `url`, `media_type`). Rotas de edição e exclusão
-validam que o recurso pertença ao usuário autenticado.
+Os feeds incluem autor, descrição (`content`), data de criação e mídias
+aprovadas (`id`, `post_id`, `url`, `media_type`). Só posts da comunidade têm
+título e aceitam comentários ou curtidas. O catálogo não exibe nem aceita
+interações. Rotas de edição e exclusão validam que o recurso pertença ao usuário
+autenticado.
 
 ## Mídias
 
@@ -58,7 +62,7 @@ validam que o recurso pertença ao usuário autenticado.
 |---|---|---|
 | `GET /medias` | Não | Lista mídias aprovadas; aceita `post_id` positivo. |
 | `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação. |
-| `POST /medias` | Moderador | Envia mídia e associa a um post próprio. |
+| `POST /medias` | Dono do post | Envia mídia e associa a um post próprio; novos arquivos ficam pendentes. |
 | `PUT /medias/:id/approve` | Moderador | Aprova uma mídia pendente. |
 | `PUT /medias/:id` | Moderador e dono do post | Substitui uma mídia; o novo arquivo fica pendente. |
 | `DELETE /medias/:id` | Moderador e dono do post | Remove a mídia do banco e do Cloudinary. |
@@ -76,10 +80,3 @@ são `400` para dados inválidos, `401` para ausência ou invalidade de sessão,
 O papel é carregado do banco em cada request autenticado. Não envie um papel do
 usuário no corpo para obter permissões. A conta root é criada ou atualizada na
 inicialização usando `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD`.
-
-## Limitação conhecida
-
-Embora `GET /medias` esteja definido como rota pública, a implementação atual
-registra outra rota dentro do handler e pode não enviar resposta à requisição.
-Até essa implementação ser corrigida, use `GET /posts` para obter o feed
-aprovado; não dependa de `GET /medias`.

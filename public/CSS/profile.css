@@ -86,15 +86,6 @@
   box-shadow: 0 2px 4px #282b5a;
 }
 
-.profileSettings {
-  justify-content: flex-end;
-  align-items: center;
-  display: flex;
-  border-radius: 15px;
-  gap: 10px;
-  opacity: 1;
-}
-
 @media (max-width: 800px) {
   .infoAccount {
     width: 100%;

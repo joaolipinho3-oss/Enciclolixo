@@ -6,7 +6,7 @@ const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
 
 let sessionCookie;
-let loggedUserRole;
+let createdPostId;
 
 describe("Teste de criação de post", () => {
   before(async () => {
@@ -29,8 +29,6 @@ describe("Teste de criação de post", () => {
     });
 
     assert.equal(result.response.status, 200);
-    loggedUserRole = result.body.role;
-
     sessionCookie = cookieHeader(result.cookies);
 
     assert.ok(
@@ -41,6 +39,14 @@ describe("Teste de criação de post", () => {
 
   after(async () => {
     if (sessionCookie) {
+      if (createdPostId) {
+        await request(`/posts/${createdPostId}`, {
+          method: "DELETE",
+          headers: {
+            Cookie: sessionCookie
+          }
+        });
+      }
       await request("/auth/logout", {
         method: "POST",
         headers: {
@@ -50,7 +56,7 @@ describe("Teste de criação de post", () => {
     }
   });
 
-  it("Deve permitir criação de posts somente para moderadores", async () => {
+  it("Deve permitir que qualquer usuário autenticado crie post da comunidade", async () => {
     const result = await request("/posts", {
       method: "POST",
       headers: {
@@ -62,18 +68,11 @@ describe("Teste de criação de post", () => {
       })
     });
 
-    if (loggedUserRole !== "moderator") {
-      assert.equal(result.response.status, 403);
-      assert.equal(
-        result.body.e,
-        "Apenas moderadores podem realizar esta ação."
-      );
-      return;
-    }
-
     assert.equal(result.response.status, 201);
     assert.ok(result.body.id);
     assert.ok(result.body.author);
+    createdPostId = result.body.id;
+    assert.equal(result.body.post_type, "community");
     assert.equal(result.body.title, "Título de teste");
     assert.equal(result.body.content, "Conteúdo de teste");
     assert.equal(result.body.type, "text");

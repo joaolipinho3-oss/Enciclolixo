@@ -118,40 +118,29 @@ cloudinary.config({
 // GET /medias
 routes.get("/", async (request, response) => {
   const { post_id: postId } = request.query;
-  routes.get("/", async (request, response) => {
-    const { post_id: postId } = request.query;
-
-    if (postId !== undefined) {
-      const parsedPostId = Number(postId);
-      if (!Number.isInteger(parsedPostId) || parsedPostId <= 0) {
-        return response
-          .status(400)
-          .json({ e: "post_id deve ser um inteiro positivo." });
-        return response
-          .status(400)
-          .json({ e: "post_id deve ser um inteiro positivo." });
-      }
-    }
-
-    try {
-      const query =
-        postId === undefined
-          ? "SELECT id, post_id, url, media_type, status FROM media WHERE status = 'approved' ORDER BY id DESC"
-          : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? AND status = 'approved' ORDER BY id DESC";
-      const parameters = postId === undefined ? [] : [Number(postId)];
-      const [medias] = await pool.execute(query, parameters);
-      return response.json(medias);
-      return response.json(medias);
-    } catch (error) {
-      console.error("Erro ao consultar mídias:", error);
+  if (postId !== undefined) {
+    const parsedPostId = Number(postId);
+    if (!Number.isInteger(parsedPostId) || parsedPostId <= 0) {
       return response
-        .status(500)
-        .json({ e: "Não foi possível consultar as mídias." });
-      return response
-        .status(500)
-        .json({ e: "Não foi possível consultar as mídias." });
+        .status(400)
+        .json({ e: "post_id deve ser um inteiro positivo." });
     }
-  });
+  }
+
+  try {
+    const query =
+      postId === undefined
+        ? "SELECT id, post_id, url, media_type, status FROM media WHERE status = 'approved' ORDER BY id DESC"
+        : "SELECT id, post_id, url, media_type, status FROM media WHERE post_id = ? AND status = 'approved' ORDER BY id DESC";
+    const parameters = postId === undefined ? [] : [Number(postId)];
+    const [medias] = await pool.execute(query, parameters);
+    return response.json(medias);
+  } catch (error) {
+    console.error("Erro ao consultar mídias:", error);
+    return response
+      .status(500)
+      .json({ e: "Não foi possível consultar as mídias." });
+  }
 });
 
 // GET /medias/pending
@@ -163,7 +152,7 @@ routes.get(
     try {
       const [medias] = await pool.execute(
         `SELECT media.id, media.post_id, media.url, media.media_type, media.status,
-              posts.title, users.username AS author_name
+              posts.title, posts.content, users.username AS author_name
        FROM media
        INNER JOIN posts ON posts.id = media.post_id
        INNER JOIN users ON users.id = posts.author
@@ -184,7 +173,6 @@ routes.get(
 routes.post(
   "/",
   protectRoute,
-  requireModerator,
   parseUpload,
   async (request, response) => {
     const postId = Number(request.body.post_id);

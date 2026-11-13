@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.js';
 import userRoutes from './routes/usuarios.js';
 import mediaRoutes from './routes/medias.js';
 import postRoutes from '../middleware/posts.js';
+import catalogRoutes from '../middleware/catalog.js';
 import cookieParser from 'cookie-parser';
 
 /* Importei o modulo express e o módulo cors e 
@@ -31,6 +32,7 @@ application.use("/usuarios", userRoutes);
 application.use("/auth", authRoutes);
 application.use("/medias", mediaRoutes);
 application.use("/posts", postRoutes);
+application.use("/catalog", catalogRoutes);
 application.use("/public", express.static(publicDirectory));
 application.use(express.static(htmlDirectory));
 

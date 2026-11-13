@@ -87,11 +87,6 @@ describe("API Enciclolixo", () => {
       })
     });
 
-    if (loggedUserRole !== "moderator") {
-      assert.equal(result.response.status, 403);
-      return;
-    }
-
     assert.equal(result.response.status, 400);
     assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
   });
@@ -107,13 +102,66 @@ describe("API Enciclolixo", () => {
       })
     });
 
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
+  });
+
+  it("deve permitir criar item de catálogo somente para moderadores", async () => {
+    const result = await request("/catalog", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        content: "Descrição de teste do catálogo"
+      })
+    });
+
     if (loggedUserRole !== "moderator") {
       assert.equal(result.response.status, 403);
       return;
     }
 
-    assert.equal(result.response.status, 400);
-    assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
+    assert.equal(result.response.status, 201);
+    assert.equal(result.body.title, null);
+    assert.equal(result.body.post_type, "catalog");
+    const comments = await request(`/posts/${result.body.id}/comments`, {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(comments.response.status, 404);
+    const addComment = await request(`/posts/${result.body.id}/comments`, {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        content: "Comentário de teste"
+      })
+    });
+    assert.equal(addComment.response.status, 404);
+    const like = await request(`/posts/${result.body.id}/like`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(like.response.status, 404);
+    const unlike = await request(`/posts/${result.body.id}/like`, {
+      method: "DELETE",
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(unlike.response.status, 404);
+    const cleanup = await request(`/posts/${result.body.id}`, {
+      method: "DELETE",
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(cleanup.response.status, 204);
   });
 
   it("deve rejeitar um ID de post inválido ao listar comentários", async () => {

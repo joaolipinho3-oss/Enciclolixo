@@ -6,6 +6,9 @@ SQL_BASICS.TXT
 /userdata
 .env
 cookies.txt
+.env
+.env.*
+!.env.example
 # ignore all files ending with .json
 *.json
 

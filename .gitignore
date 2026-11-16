@@ -1,11 +1,12 @@
-# .gitignore
+# .gitignore óbvio
 SQL_BASICS.TXT
 /Movies
 /Icons
 /node_modules
 /userdata
-.env
 cookies.txt
+# ignore all files ending with .env
+.env
 .env
 .env.*
 !.env.example

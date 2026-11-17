@@ -1,13 +1,15 @@
 CREATE TABLE posts (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  author_id INT UNSIGNED NOT NULL,
-  title VARCHAR(200) NOT NULL,
+  author INT UNSIGNED NOT NULL,
+  title VARCHAR(200) NULL,
   content TEXT NOT NULL,
+  type VARCHAR(20) NOT NULL DEFAULT 'text',
+  post_type ENUM('community', 'catalog') NOT NULL DEFAULT 'community',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  INDEX idx_posts_author_id (author_id),
+  INDEX idx_posts_author (author),
   CONSTRAINT fk_posts_author
-    FOREIGN KEY (author_id) REFERENCES users(id)
+    FOREIGN KEY (author) REFERENCES users(id)
     ON DELETE CASCADE
 );

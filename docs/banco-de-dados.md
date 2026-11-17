@@ -1,97 +1,61 @@
 # Banco de dados
 
-O projeto usa MySQL.
+O projeto usa MySQL e um pool de conexões definido em
+`server/src/config/db.js`. A configuração vem de `server/src/.env`. Não
+versione esse arquivo nem compartilhe seus valores.
 
-A conexão fica em `server/src/config/db.js`.
-Os dados de acesso ficam no `.env`.
+## Tabelas usadas
 
-Nunca envie o `.env` para o GitHub.
-O projeto usa MySQL.
+- `users`: contas, hash de senha, dados de perfil e papel (`user` ou
+  `moderator`);
+- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`)
+  e data de criação;
+- `media`: post associado, URL, identificador do Cloudinary, tipo e estado de
+  moderação (`pending` ou `approved`);
+- `comments`: comentários ligados a post e usuário;
+- `post_likes`: curtidas ligadas a post e usuário; a chave composta impede
+  curtidas repetidas.
 
-A conexão fica em `server/src/config/db.js`.
-Os dados de acesso ficam no `.env`.
+As tabelas de posts, comentários, curtidas e mídias usam chaves estrangeiras
+para relacionar os registros. Confira os arquivos em [`sql/`](sql/) antes de
+alterar o schema.
 
-Nunca envie o `.env` para o GitHub.
+## SQL e banco existente
 
-## Antes de mudar uma tabela
+Os arquivos SQL em `sql/` são alterações de schema que devem ser aplicadas
+conforme a situação do banco. As migrações `media.sql` e `moderation.sql` são
+para bancos que ainda não possuem as respectivas colunas; não as execute
+repetidamente, pois `ALTER TABLE ... ADD COLUMN` falha quando a coluna já
+existe.
 
-Confira:
-## Antes de mudar uma tabela
-
-Confira:
-
-- o que precisa ser salvo;
-- quem é o dono do dado;
-- o que precisa ser salvo;
-- quem é o dono do dado;
-- quais campos são obrigatórios;
-- se dados repetidos devem ser bloqueados;
-- se dados repetidos devem ser bloqueados;
-- quais rotas vão usar a tabela.
-
-Depois da mudança, explique aqui o que foi alterado.
-
-## Posts
-
-O arquivo [`sql/posts.sql`](./sql/posts.sql) mostra a estrutura dos posts.
-No banco atual, cada post usa `author` para guardar o ID do usuário que criou.
-O campo `type` é obrigatório e os posts comuns usam o valor `text`.
-
-Quando um usuário é excluído, seus posts também podem ser excluídos.
-Para editar ou apagar, o usuário precisa ser o dono do post.
-
-## Comentários e curtidas
-
-O arquivo [`sql/interactions.sql`](./sql/interactions.sql) cria:
-
-- `comments`: comentários ligados a posts e usuários;
-- `post_likes`: curtidas ligadas a posts e usuários.
-
-A chave de `post_likes` impede curtidas repetidas.
-Comentários e curtidas relacionados podem ser removidos quando o post ou o
-usuário é excluído.
-
-## Mídias
-
-A tabela `media` guarda o link do arquivo no Cloudinary.
-O campo `public_id` guarda o identificador usado para trocar ou excluir o
-arquivo no Cloudinary.
-
-Cada mídia precisa de um `post_id`.
-A mídia também guarda o tipo do arquivo e o status, que começa como `pending`.
-Somente moderadores podem enviar mídias. Elas só aparecem no feed depois que
-um moderador aprova o envio e o status passa para `approved`.
-
-Os arquivos são enviados para:
-
-```text
-enciclolixo/media
-```
-
-Para adicionar esse campo em um banco que já existe, rode:
+Exemplo de execução:
 
 ```bash
 mysql -u seu_usuario -p seu_banco < docs/sql/media.sql
 ```
 
-## Moderação
+`posts.sql` descreve a estrutura usada pela API para criar a tabela `posts`.
+Antes de aplicá-lo, confirme que a tabela `users` já existe e que não há uma
+tabela `posts` anterior com schema diferente. Para bancos existentes, aplique
+`post_types.sql` uma única vez: os posts que já existiam passam a ser itens do
+catálogo, com título `NULL`, preservando sua descrição e mídia.
 
-O arquivo [`sql/moderation.sql`](./sql/moderation.sql) adiciona o papel `role`
-à tabela `users` (novos usuários começam como `user`) e permite os status
-`pending` e `approved` para mídias. Rode-o uma vez em um banco existente:
+## Papéis e moderador root
 
-```bash
-mysql -u seu_usuario -p seu_banco < docs/sql/moderation.sql
-```
+`docs/sql/moderation.sql` adiciona o papel `role` e os estados de moderação de
+mídia. Contas cadastradas começam como `user`. Na inicialização, o servidor
+cria ou atualiza a conta indicada por `USER_ROOT`, `USER_ROOT_EMAIL` e
+`USER_ROOT_PASSWORD`, atribuindo o papel `moderator`.
 
-Para conceder o papel de moderador, atualize a conta diretamente no banco,
-usando o ID correto:
+Não existe rota pública para alterar papéis. Usuários autenticados podem criar
+posts da comunidade; somente moderadores podem criar itens do catálogo e
+aprovar mídias. O envio de mídia exige autenticação e que o post associado
+pertença ao usuário autenticado.
 
-```sql
-UPDATE users SET role = 'moderator' WHERE id = ID_DO_USUARIO;
-```
+## Mídias
 
-Não existe rota pública para alterar papéis. Moderadores podem consultar a fila
-em `GET /medias/pending` e aprovar uma mídia com `PUT /medias/:id/approve`.
-O `GET /posts` retorna apenas posts de moderadores que tenham pelo menos uma
-mídia aprovada, incluindo as URLs das mídias aprovadas.
+Os arquivos são armazenados no Cloudinary, dentro da pasta
+`enciclolixo/media`. `media.public_id` permite substituir ou remover um arquivo
+remoto. Um upload novo começa com estado `pending`; o feed inclui somente
+mídias `approved`. O catálogo inclui apenas itens de moderadores com mídia
+aprovada; os posts da comunidade também podem ser publicados sem mídia.

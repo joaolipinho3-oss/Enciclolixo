@@ -3,7 +3,7 @@
 Este guia mostra como testar a interface do Enciclolixo com Playwright. Como o
 projeto usa HTML, CSS e JavaScript sem framework, Playwright abre a página em um
 navegador real e permite preencher formulários, clicar em botões e conferir o
-que aparece na tela.
+que aparece na tela. **Este conteúdo foi feito por I.A(Pode conter erros).**
 
 ## 1. Entenda o que será testado
 

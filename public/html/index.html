@@ -54,50 +54,47 @@
     <li>😂 Clássicos</li>
     <li>🧠 Brainrot</li>
       </ul>
-      <button class="uploadSource" type="button" hidden>Enviar novo conteúdo</button>
+      <button class="uploadSource" type="button" hidden>Adicionar ao catálogo</button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Modo escuro</button>
     </aside>
+    <dialog class="loginModal" id="loginModal">
+        <form class="loginForm" method="dialog">
+            <h2>Login</h2>
+            <p id="loginMessage" class="form-feedback" aria-live="polite"></p>
+            <p class="demo-credentials">
+                Email de teste: <strong>teste@enciclolixo.com</strong><br>
+                Senha: <strong>Senha123!</strong>
+            </p>
+            <label for="email">Email:</label>
+            <input type="email" id="emailInput" name="email" required>
+            <label for="senha">Senha:</label>
+            <input type="password" id="senhaInput" name="senha" required>
+            <div class="buttonsForms">
+                <button type="submit">Entrar</button>
+                <button type="button" id="closeLoginForm">Fechar</button>
+            </div>
+        </form>
+    </dialog>
     <main>
     <div class="modalBackdrop">
-        <dialog class="loginModal" id="loginModal">
-            <form class="loginForm" method="dialog">
-                <h2>Login</h2>
-                <p id="loginMessage" class="form-feedback"
-                aria-live="polite"></p>
-                <p class="demo-credentials">
-                    Email de teste: <strong>teste@enciclolixo.com</strong><br>
-                    Senha: <strong>Senha123!</strong>
-                </p>
-                <label for="email">Email:</label>
-                <input type="email" id="emailInput" name="email" required>
-                <label for="senha">Senha:</label>
-                <input type="password" id="senhaInput" name="senha" required>
+        <dialog class="createPostModal" id="createCatalogModal">
+            <form class="createPostForm" id="createCatalogForm">
+                <h2>Adicionar ao catálogo Memeflix</h2>
+                <label for="catalogDescription">Descrição:</label>
+                <textarea id="catalogDescription" name="content" required minlength="5"></textarea>
+                <label for="catalogMedia">Miniatura (imagem ou vídeo, até 50 MB):</label>
+                <input id="catalogMedia" name="media" type="file" accept="image/*,video/*" required>
                 <div class="buttonsForms">
-                    <button type="submit">Entrar</button>
-                    <button type="button" id="closeLoginForm">Fechar</button>
+                    <button class="sendForm" type="submit">Adicionar</button>
+                    <button class="closeCreatePostModal" type="button" id="closeCatalogModal">Fechar</button>
                 </div>
             </form>
         </dialog>
-        <dialog class="createPostModal" id="createPostModal">
-            <form class="createPostForm" id="createPostForm">
-                <h2>Enviar novo conteúdo</h2>
-                <label for="createPostAuthor">Autor:</label>
-                <input class="formData" type="text" id="createPostAuthor" name="author" readonly>
-                <label for="createPostTitle">Título:</label>
-                <input class="formData" type="text" id="createPostTitle" name="title" required>
-                <label for="createPostContent">Descrição:</label>
-                <textarea id="createPostContent" name="content" required minlength="5"></textarea>
-                <div id="moderatorMediaField" hidden>
-                    <label for="createPostMedia">Imagem ou vídeo (até 50 MB):</label>
-                    <input id="createPostMedia" name="media" type="file" accept="image/*,video/*" required>
-                </div>
-                <div class="buttonsForms">
-                    <button class="sendForm" type="submit">Publicar</button>
-                    <button class="closeCreatePostModal" type="button" id="closeCreatePostModal">Fechar</button>
-                </div>
-            </form>
+        <section class="container catalog-grid" id="catalogList" aria-live="polite"></section>
+        <dialog class="catalog-detail-modal" id="catalogItemModal">
+            <button type="button" class="close-catalog-detail" id="closeCatalogDetail">Fechar</button>
+            <div id="catalogItemDetail"></div>
         </dialog>
-      <section class="posts-feed" id="postsList" aria-live="polite"></section>
 </div>
 </div>
 </main>

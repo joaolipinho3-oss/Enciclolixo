@@ -75,15 +75,16 @@ const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
-const createPostAuthor = document.getElementById("createPostAuthor");
 const moderatorUploadButton = document.querySelector(".uploadSource");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 const postsList = document.getElementById("postsList");
+const catalogList = document.getElementById("catalogList");
 const isProfilePage = Boolean(document.querySelector(".postsProfile"));
-const moderatorMediaField = document.getElementById("moderatorMediaField");
-const createPostMedia = document.getElementById("createPostMedia");
 const moderationQueue = document.getElementById("moderationQueue");
 const pendingMediaList = document.getElementById("pendingMediaList");
+const communityPostButton = document.getElementById("openCommunityPost");
+const catalogItemModal = document.getElementById("catalogItemModal");
+const catalogItemDetail = document.getElementById("catalogItemDetail");
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
@@ -105,14 +106,11 @@ function updateAuthUI(user) {
   if (profileBio && user?.bio) {
     profileBio.textContent = user.bio;
   }
-  if (createPostAuthor) {
-    createPostAuthor.value = user?.username || "";
-  }
   if (moderatorUploadButton) {
     moderatorUploadButton.hidden = user?.role !== "moderator";
   }
-  if (moderatorMediaField) {
-    moderatorMediaField.hidden = user?.role !== "moderator";
+  if (communityPostButton) {
+    communityPostButton.hidden = !user;
   }
   if (moderationQueue) {
     moderationQueue.hidden = user?.role !== "moderator";
@@ -134,10 +132,9 @@ function createPostElement(post) {
   article.className = "post";
   article.dataset.postId = postId;
 
-  const postIdLabel = document.createElement("span");
-  postIdLabel.className = "post-id";
-  postIdLabel.textContent = `#${postId}`;
-
+  const postTitle = document.createElement("h3");
+  postTitle.className = "post-title";
+  postTitle.textContent = post.title;
   const postText = document.createElement("p");
   postText.className = "post-content";
   postText.textContent = post.content;
@@ -148,7 +145,9 @@ function createPostElement(post) {
     const mediaLink = document.createElement("a");
     mediaLink.className = "post-media-link";
     mediaLink.href = media.url;
-    mediaLink.setAttribute("aria-label", `Abrir mídia do post #${postId}`);
+    mediaLink.target = "_blank";
+    mediaLink.rel = "noopener noreferrer";
+    mediaLink.setAttribute("aria-label", `Abrir mídia do post ${post.title}`);
 
     const mediaElement = document.createElement(
       media.media_type === "video" ? "video" : "img",
@@ -163,6 +162,12 @@ function createPostElement(post) {
     }
     mediaLink.appendChild(mediaElement);
     postMedia.appendChild(mediaLink);
+  }
+  if (!post.media?.length) {
+    const emptyMedia = document.createElement("div");
+    emptyMedia.className = "post-media-placeholder";
+    emptyMedia.textContent = "Sem mídia anexada";
+    postMedia.appendChild(emptyMedia);
   }
 
   const postActions = document.createElement("div");
@@ -200,7 +205,7 @@ function createPostElement(post) {
   `;
 
   postActions.append(likeButton, commentButton, commentsButton);
-  article.append(postMedia, postIdLabel, postText, postActions, commentModal);
+  article.append(postMedia, postTitle, postText, postActions, commentModal);
   return article;
 }
 
@@ -214,7 +219,7 @@ function renderPosts(posts) {
   if (posts.length === 0) {
     const emptyMessage = document.createElement("p");
     emptyMessage.className = "empty-posts-message";
-    emptyMessage.textContent = "Ainda não há posts de moderadores com mídia aprovada.";
+    emptyMessage.textContent = "Ainda não há posts da comunidade.";
     postsList.appendChild(emptyMessage);
     return;
   }
@@ -250,6 +255,95 @@ async function loadPosts() {
   }
 }
 
+function createCatalogCard(post) {
+  const card = document.createElement("button");
+  card.className = "card catalog-card";
+  card.type = "button";
+  card.dataset.postId = post.id;
+  card.setAttribute("aria-label", `Abrir item: ${post.content}`);
+
+  const media = post.media?.[0];
+  if (media) {
+    const preview = document.createElement(
+      media.media_type === "video" ? "video" : "img",
+    );
+    preview.src = media.url;
+    if (media.media_type === "video") {
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.preload = "metadata";
+    } else {
+      preview.alt = "";
+      preview.loading = "lazy";
+    }
+    card.appendChild(preview);
+  }
+
+  const description = document.createElement("p");
+  description.textContent = post.content;
+  card.appendChild(description);
+  card.addEventListener("click", () => openCatalogItem(post));
+  return card;
+}
+
+function openCatalogItem(post) {
+  if (!catalogItemModal || !catalogItemDetail) {
+    return;
+  }
+
+  catalogItemDetail.replaceChildren();
+  for (const media of post.media ?? []) {
+    const mediaElement = document.createElement(
+      media.media_type === "video" ? "video" : "img",
+    );
+    mediaElement.src = media.url;
+    if (media.media_type === "video") {
+      mediaElement.controls = true;
+      mediaElement.playsInline = true;
+    } else {
+      mediaElement.alt = post.content;
+    }
+    catalogItemDetail.appendChild(mediaElement);
+  }
+
+  const description = document.createElement("p");
+  description.textContent = post.content;
+  catalogItemDetail.appendChild(description);
+  catalogItemModal.showModal();
+}
+
+async function loadCatalog() {
+  if (!catalogList || !loggedUser) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${postsApiUrl}/catalog`, {
+      credentials: "include",
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível carregar o catálogo.");
+    }
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta do catálogo é inválida.");
+    }
+
+    catalogList.replaceChildren();
+    if (data.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.className = "empty-posts-message";
+      emptyMessage.textContent = "O catálogo ainda não tem itens publicados.";
+      catalogList.appendChild(emptyMessage);
+      return;
+    }
+    data.forEach((post) => catalogList.appendChild(createCatalogCard(post)));
+  } catch (error) {
+    console.error("Erro ao carregar o catálogo:", error);
+    showNotification(error.message || "Não foi possível carregar o catálogo.", "error");
+  }
+}
+
 async function loadPendingMedia() {
   if (!pendingMediaList || loggedUser?.role !== "moderator") {
     return;
@@ -279,13 +373,13 @@ async function loadPendingMedia() {
       const item = document.createElement("article");
       item.className = "pending-media-item";
       const description = document.createElement("p");
-      description.textContent = `${media.title} — ${media.author_name}`;
+      description.textContent = `${media.content} — ${media.author_name}`;
       const preview = document.createElement(media.media_type === "video" ? "video" : "img");
       preview.src = media.url;
       if (media.media_type === "video") {
         preview.controls = true;
       } else {
-        preview.alt = `Mídia pendente do post ${media.title}`;
+        preview.alt = `Mídia pendente: ${media.content}`;
       }
       const approveButton = document.createElement("button");
       approveButton.className = "approve-media";
@@ -329,6 +423,7 @@ document.addEventListener("click", async (event) => {
 
 function clearPosts() {
   postsList?.replaceChildren();
+  catalogList?.replaceChildren();
   pendingMediaList?.replaceChildren();
 }
 
@@ -346,7 +441,7 @@ async function restoreAuthenticatedUser() {
 
     loggedUser = await response.json();
     updateAuthUI(loggedUser);
-    await Promise.all([loadPosts(), loadPendingMedia()]);
+    await Promise.all([loadPosts(), loadCatalog(), loadPendingMedia()]);
   } catch (error) {
     loggedUser = null;
     updateAuthUI(null);
@@ -420,7 +515,7 @@ if (loginForm) {
 
       loggedUser = resposta;
       updateAuthUI(loggedUser);
-      await Promise.all([loadPosts(), loadPendingMedia()]);
+      await Promise.all([loadPosts(), loadCatalog(), loadPendingMedia()]);
 
       loginForm.reset();
       loginModal.close();
@@ -451,52 +546,142 @@ if (logoutButton) {
   });
 }
 
-// Criar post (posts.html)
-const createButtons = document.querySelectorAll(".uploadSource");
-const createPostModal = document.getElementById("createPostModal");
-const closeCreatePostModal = document.getElementById("closeCreatePostModal");
-const createPostForm = document.getElementById("createPostForm");
+async function uploadMediaForPost(postId, mediaFile) {
+  const formData = new FormData();
+  formData.append("post_id", String(postId));
+  formData.append("media", mediaFile);
+  const response = await fetch(`${postsApiUrl}/medias`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.e || "Não foi possível enviar a mídia.");
+  }
+}
 
-if (createButtons.length && createPostModal) {
-  createButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!createPostModal.open) {
-        createPostModal.showModal();
-      }
-      createPostModal.classList.add("Modalactive");
+async function removePostAfterCatalogUploadFailure(postId, mediaError) {
+  try {
+    const response = await fetch(`${postsApiUrl}/posts/${postId}`, {
+      method: "DELETE",
+      credentials: "include",
     });
+    if (!response.ok) {
+      console.error("Não foi possível remover o item do catálogo após falha no upload.", {
+        postId,
+        mediaError,
+        status: response.status,
+      });
+    }
+  } catch (cleanupError) {
+    console.error("Não foi possível remover o item do catálogo após falha no upload.", {
+      postId,
+      mediaError,
+      cleanupError,
+    });
+  }
+}
+
+const createCatalogButton = document.querySelector(".uploadSource");
+const createCatalogModal = document.getElementById("createCatalogModal");
+const createCatalogForm = document.getElementById("createCatalogForm");
+const closeCatalogModal = document.getElementById("closeCatalogModal");
+
+if (createCatalogButton && createCatalogModal) {
+  createCatalogButton.addEventListener("click", () => {
+    if (loggedUser?.role !== "moderator") {
+      return;
+    }
+    createCatalogModal.showModal();
+    createCatalogModal.classList.add("Modalactive");
   });
 }
 
-if (closeCreatePostModal && createPostModal) {
-  closeCreatePostModal.addEventListener("click", () => {
-    createPostModal.close();
-    createPostModal.classList.remove("Modalactive");
+if (closeCatalogModal && createCatalogModal) {
+  closeCatalogModal.addEventListener("click", () => {
+    createCatalogModal.close();
+    createCatalogModal.classList.remove("Modalactive");
   });
 }
 
-if (createPostForm && createPostModal) {
-  createPostForm.addEventListener("submit", async (event) => {
+if (createCatalogForm && createCatalogModal) {
+  createCatalogForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const content = createCatalogForm.elements.content.value.trim();
+    const mediaFile = createCatalogForm.elements.media.files[0];
 
-    const title = createPostForm.elements.title.value.trim();
-    const content = createPostForm.elements.content.value.trim();
-    const mediaFile = createPostMedia?.files?.[0];
-
-    if (
-      loggedUser?.role !== "moderator" ||
-      !title ||
-      !content ||
-      !mediaFile
-    ) {
-      if (!mediaFile) {
-        showNotification("Selecione uma imagem ou vídeo para publicar.", "error");
-      }
+    if (loggedUser?.role !== "moderator" || !content || !mediaFile) {
+      showNotification("Informe a descrição e selecione uma imagem ou vídeo.", "error");
       return;
     }
 
     try {
-      const response = await fetch("http://localhost:3000/posts", {
+      const response = await fetch(`${postsApiUrl}/catalog`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível criar o item do catálogo.");
+      }
+
+      try {
+        await uploadMediaForPost(data.id, mediaFile);
+      } catch (error) {
+        await removePostAfterCatalogUploadFailure(data.id, error.message);
+        throw error;
+      }
+
+      await Promise.all([loadCatalog(), loadPendingMedia()]);
+      createCatalogForm.reset();
+      createCatalogModal.close();
+      createCatalogModal.classList.remove("Modalactive");
+      showNotification("Item adicionado; a mídia aguardará aprovação.", "success");
+    } catch (error) {
+      console.error("Erro ao adicionar item ao catálogo:", error);
+      showNotification(error.message || "Não foi possível adicionar o item.", "error");
+    }
+  });
+}
+
+const communityPostModal = document.getElementById("communityPostModal");
+const communityPostForm = document.getElementById("communityPostForm");
+const closeCommunityPost = document.getElementById("closeCommunityPost");
+
+if (communityPostButton && communityPostModal) {
+  communityPostButton.addEventListener("click", () => {
+    if (!loggedUser) {
+      return;
+    }
+    communityPostModal.showModal();
+    communityPostModal.classList.add("Modalactive");
+  });
+}
+
+if (closeCommunityPost && communityPostModal) {
+  closeCommunityPost.addEventListener("click", () => {
+    communityPostModal.close();
+    communityPostModal.classList.remove("Modalactive");
+  });
+}
+
+if (communityPostForm && communityPostModal) {
+  communityPostForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const title = communityPostForm.elements.title.value.trim();
+    const content = communityPostForm.elements.content.value.trim();
+    const mediaFile = communityPostForm.elements.media.files[0];
+
+    if (!loggedUser || !title || !content) {
+      showNotification("Título e descrição são obrigatórios.", "error");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${postsApiUrl}/posts`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -507,50 +692,43 @@ if (createPostForm && createPostModal) {
         throw new Error(data.e || "Não foi possível criar o post.");
       }
 
+      let uploadError;
       if (mediaFile) {
-        const formData = new FormData();
-        formData.append("post_id", String(data.id));
-        formData.append("media", mediaFile);
-        const mediaResponse = await fetch(`${postsApiUrl}/medias`, {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        });
-        const mediaData = await mediaResponse.json();
-        if (!mediaResponse.ok) {
-          try {
-            const deleteResponse = await fetch(`${postsApiUrl}/posts/${data.id}`, {
-              method: "DELETE",
-              credentials: "include",
-            });
-            if (!deleteResponse.ok) {
-              console.error("Não foi possível remover o post após falha no upload.", {
-                postId: data.id,
-                mediaError: mediaData.e,
-                deleteStatus: deleteResponse.status,
-              });
-            }
-          } catch (cleanupError) {
-            console.error("Não foi possível remover o post após falha no upload.", {
-              postId: data.id,
-              mediaError: mediaData.e,
-              cleanupError,
-            });
-          }
-          throw new Error(mediaData.e || "Não foi possível enviar a mídia.");
+        try {
+          await uploadMediaForPost(data.id, mediaFile);
+        } catch (error) {
+          uploadError = error;
+          console.error("Post criado, mas o envio da mídia falhou:", error);
         }
-        showNotification("Post criado; a mídia aguardará aprovação.", "success");
       }
 
       await Promise.all([loadPosts(), loadPendingMedia()]);
-
-      createPostForm.reset();
-      createPostModal.close();
-      createPostModal.classList.remove("Modalactive");
+      communityPostForm.reset();
+      communityPostModal.close();
+      communityPostModal.classList.remove("Modalactive");
+      if (uploadError) {
+        showNotification(
+          `Post publicado, mas a mídia não foi enviada: ${uploadError.message}`,
+          "error",
+        );
+      } else {
+        showNotification(
+          mediaFile
+            ? "Post publicado; a mídia aguardará aprovação."
+            : "Post publicado.",
+          "success",
+        );
+      }
     } catch (error) {
-      console.error("Erro ao criar post:", error);
+      console.error("Erro ao criar post da comunidade:", error);
+      showNotification(error.message || "Não foi possível criar o post.", "error");
     }
   });
+}
+
+const closeCatalogDetail = document.getElementById("closeCatalogDetail");
+if (closeCatalogDetail && catalogItemModal) {
+  closeCatalogDetail.addEventListener("click", () => catalogItemModal.close());
 }
 
 // Abrir e fechar modais de comentários (posts.html)
@@ -706,30 +884,6 @@ commentButtons.forEach((button, index) => {
     modalComments[index].classList.add("active-comments");
   });
 });
-// Script para os cards da Memeflix (index.html)
-const cards = document.querySelectorAll(".card");
-
-cards.forEach((card) => {
-  card.addEventListener("click", () => {
-    openCard(card);
-  });
-});
-
-function openCard(card) {
-  if (card.querySelector("video")) {
-    window.open(
-      card.querySelector("video").src,
-      "_blank",
-      "width=500,height=400",
-    );
-  } else if (card.querySelector("img")) {
-    window.open(
-      card.querySelector("img").src,
-      "_blank",
-      "width=500,height=400",
-    );
-  }
-}
 // Script para editar BIO do perfil (profile.html)
 const editStatusButton = document.getElementById("editStatusButton");
 const bioText = document.querySelector(".bio");

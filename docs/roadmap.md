@@ -1,133 +1,104 @@
 # Roadmap
 
-Estado atual do projeto: a API principal está implementada, enquanto algumas
-funcionalidades ainda precisam ser conectadas às páginas do front-end.
+Estado atual: a API e os principais fluxos da interface estão implementados.
+As pendências abaixo refletem o que ainda não está conectado ou completo no
+código atual.
 
 ## 1. Login e segurança
 
 **Pronto:**
 
-- fazer login pelo front-end e pela API;
-- consultar quem está logado com `/auth/me`;
-- fazer logout e remover o cookie da sessão;
-- guardar o JWT em cookie HttpOnly;
-- proteger as rotas importantes;
-- não salvar senha nem token no `localStorage`.
+- fazer login e logout pela interface e pela API;
+- consultar a sessão atual com `/auth/me`;
+- armazenar o JWT em cookie HttpOnly;
+- restringir publicação do catálogo e moderação de mídia a moderadores;
+- não salvar senha nem token no `localStorage`;
+- mostrar sucesso e erros do login na interface.
 
 **Ainda falta:**
 
-- mostrar os erros de login na interface, em vez de apenas registrá-los no
-  console;
-- padronizar o tratamento visual de sessão expirada nas páginas.
+- padronizar o tratamento visual de sessão expirada nas diferentes páginas;
+- evitar preencher automaticamente as credenciais de demonstração no formulário
+  de login.
 
-## 2. Perfil
-
-**Pronto:**
-
-- buscar os dados públicos do usuário no banco;
-- trocar o nome e impedir nomes repetidos;
-- trocar a foto do perfil;
-- editar a bio;
-- excluir a conta;
-- carregar no front-end o nome, a foto e os dados básicos do usuário
-  autenticado.
-
-**Ainda falta no front-end:**
-
-- mostrar os posts reais do usuário;
-- carregar a bio de forma consistente em todas as páginas;
-- deixar o perfil mais ligado às rotas do servidor, sem conteúdo fixo.
-
-## 3. Posts
-
-**Pronto no backend:**
-
-- salvar posts no banco;
-- listar posts reais;
-- criar posts;
-- editar apenas os próprios posts;
-- excluir apenas os próprios posts;
-- ligar cada post ao usuário que criou.
-
-**Pronto parcialmente no front-end:**
-
-- criar posts pela página;
-- inserir o post criado na lista atual;
-- exibir comentários e curtidas nos componentes ligados à API.
-
-**Ainda falta no front-end:**
-
-- substituir todos os posts fixos que ainda aparecem nas páginas;
-- melhorar a exibição dos posts no perfil.
-- ligar as ações de editar e excluir post aos endpoints da API;
-- carregar e refletir o estado inicial das curtidas quando a página abre.
-
-## 4. Comentários e curtidas
-
-**Pronto no backend:**
-
-- salvar comentários;
-- mostrar os comentários;
-- permitir comentários apenas com login;
-- salvar curtidas;
-- impedir curtidas repetidas;
-- retirar uma curtida;
-- validar se o post existe.
-
-**Pronto parcialmente no front-end:**
-
-- carregar comentários pela API;
-- enviar novos comentários;
-- adicionar e retirar curtidas.
-
-**Ainda falta no front-end:**
-
-- melhorar as mensagens de erro na tela;
-- conferir todos os estados de curtida quando a página abre.
-
-## 5. Mídias
-
-**Pronto na API:**
-
-- enviar imagens para o Cloudinary;
-- enviar vídeos para o Cloudinary;
-- salvar a URL no banco;
-- validar o tipo do arquivo;
-- limitar o arquivo a 50 MB;
-- ligar a mídia a um post do usuário;
-- trocar a própria mídia;
-- excluir a própria mídia do banco e do Cloudinary;
-- guardar as mídias em `enciclolixo/media`.
-
-**Ainda falta no front-end:**
-
-- ligar o botão de enviar conteúdo ao endpoint `/medias`;
-- mostrar as mídias salvas na página inicial;
-- deixar o usuário escolher o post no formulário;
-- mostrar mensagem quando o upload terminar.
-
-## 6. Testes e documentação
+## 2. Perfil e conta
 
 **Pronto:**
 
-- criar testes automatizados para a API;
-- testar autenticação, posts, comentários e listagem de mídias;
-- testar a página inicial em `/`;
-- documentar a API, o banco e os testes;
-- testar manualmente upload, troca e exclusão de imagens e vídeos no
-  Cloudinary.
+- cadastrar usuário e consultar dados públicos;
+- trocar o nome de usuário e a foto;
+- editar a bio e excluir a própria conta;
+- carregar os dados do usuário autenticado na interface;
+- carregar no perfil os posts disponíveis do usuário pela API.
 
 **Ainda falta:**
 
-- adicionar testes automáticos para upload, edição e exclusão de mídias;
-- melhorar os testes do front-end.
+- substituir os textos e a foto de exemplo que ainda aparecem como conteúdo
+  inicial do perfil;
+- exibir no perfil os posts do usuário que ainda não estão publicados no feed,
+  como posts sem mídia aprovada.
+
+## 3. Comunidade e catálogo
+
+**Pronto no backend:**
+
+- criar posts da comunidade para usuários autenticados;
+- criar itens do catálogo Memeflix somente para moderadores;
+- separar tipos de publicação e manter o título do catálogo como `NULL`;
+- salvar e listar comentários e criar e remover curtidas apenas na comunidade;
+- validar conteúdo e existência das publicações.
+
+**Pronto no front-end:**
+
+- carregar posts da comunidade e itens do catálogo;
+- criar posts com título, descrição e mídia opcional na comunidade;
+- criar itens do catálogo apenas com descrição e mídia;
+- exibir miniaturas clicáveis no catálogo;
+- carregar e enviar comentários;
+- adicionar e remover curtidas.
+
+**Ainda falta no front-end:**
+
+- conectar edição e exclusão de posts aos endpoints existentes;
+- carregar e mostrar o estado inicial das curtidas quando o feed abre;
+- mostrar erros de comentários e curtidas na interface, não somente no console.
+
+## 4. Mídias e moderação
+
+**Pronto:**
+
+- enviar imagens e vídeos ao Cloudinary e salvar seus dados no banco;
+- validar o tipo de arquivo e limitar uploads a 50 MB;
+- disponibilizar upload para publicações próprias de usuário autenticado;
+- manter mídias novas pendentes até um moderador aprová-las;
+- exibir no catálogo mídias aprovadas de moderadores e na comunidade as mídias
+  aprovadas quando existirem;
+- disponibilizar a fila e a ação de aprovação na interface;
+- editar e excluir mídias próprias pela API.
+
+**Ainda falta no front-end:**
+
+- mostrar erros de publicação e upload na interface em todos os casos;
+- conectar à interface a edição e a exclusão de mídias existentes.
+
+## 5. Testes e documentação
+
+**Pronto:**
+
+- manter testes automatizados para autenticação, posts, comentários, curtidas,
+  cadastro e listagem de mídias;
+- ter um teste de integração para upload de mídia com configuração de ambiente;
+- documentar a API, o banco de dados e a execução dos testes.
+
+**Ainda falta:**
+
+- cobrir automaticamente aprovação, edição e exclusão de mídias;
+- ampliar os testes automatizados da interface e dos fluxos de moderação.
 
 ## Ordem para continuar
 
-1. Ligar o upload de mídias na página inicial.
-2. Mostrar mídias reais na página inicial.
-3. Carregar os posts reais no perfil.
-4. Tirar os posts fixos das páginas e ligar edição e exclusão.
-5. Sincronizar o estado inicial das curtidas e da bio.
-6. Melhorar mensagens de erro e carregamento.
-7. Aumentar os testes automatizados, principalmente de mídias e front-end.
+1. Carregar o estado inicial das curtidas e exibi-lo nos cards.
+2. Conectar edição e exclusão de posts e mídias à interface.
+3. Melhorar a apresentação de erros e de sessão expirada.
+4. Completar o perfil com posts não publicados e remover os dados de exemplo.
+5. Ampliar a cobertura automatizada de mídia, moderação e interface.

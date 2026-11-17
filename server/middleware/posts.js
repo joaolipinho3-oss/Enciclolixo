@@ -1,19 +1,19 @@
 import { Router } from "express";
 import pool from "../src/config/db.js";
-import { protectRoute, requireModerator } from "./routesProtector.js";
+import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
 
-async function postExists(postId) {
+async function postExists(postId, postType = "community") {
   const [posts] = await pool.execute(
-    "SELECT id FROM posts WHERE id = ? LIMIT 1",
-    [postId]
+    "SELECT id FROM posts WHERE id = ? AND post_type = ? LIMIT 1",
+    [postId, postType]
   );
 
   return posts.length > 0;
 }
 
-// Lista posts de moderadores com mídia aprovada.
+// Lista posts da comunidade e inclui somente mídias aprovadas.
 routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
@@ -21,13 +21,7 @@ routes.get("/", protectRoute, async (_req, res) => {
               posts.title, posts.content, posts.created_at
        FROM posts
        INNER JOIN users ON users.id = posts.author
-       WHERE users.role = 'moderator'
-         AND EXISTS (
-           SELECT 1
-           FROM media
-           WHERE media.post_id = posts.id
-             AND media.status = 'approved'
-         )
+       WHERE posts.post_type = 'community'
        ORDER BY posts.created_at DESC`
     );
 
@@ -68,13 +62,14 @@ routes.get("/", protectRoute, async (_req, res) => {
   }
 });
 
-// Cria um post.
-routes.post("/", protectRoute, requireModerator, async (req, res) => {
-  const { title, content } = req.body;
+// Cria um post da comunidade.
+routes.post("/", protectRoute, async (req, res) => {
+  const { title, content } = req.body ?? {};
 
   if (
     typeof title !== "string" ||
     !title.trim() ||
+    title.trim().length > 200 ||
     typeof content !== "string" ||
     !content.trim()
   ) {
@@ -88,8 +83,8 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
     const normalizedContent = content.trim();
 
     const [result] = await pool.execute(
-      `INSERT INTO posts (author, title, content, type)
-       VALUES (?, ?, ?, ?)`,
+      `INSERT INTO posts (author, title, content, type, post_type)
+       VALUES (?, ?, ?, ?, 'community')`,
       [req.user.id, normalizedTitle, normalizedContent, "text"]
     );
 
@@ -98,7 +93,8 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
       author: req.user.id,
       title: normalizedTitle,
       content: normalizedContent,
-      type: "text"
+      type: "text",
+      post_type: "community"
     });
   } catch (error) {
     console.error("Erro ao criar post:", error);
@@ -224,14 +220,14 @@ routes.delete("/:postId/like", protectRoute, async (req, res) => {
   }
 
   try {
-    const [result] = await pool.execute(
+    if (!(await postExists(postId))) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await pool.execute(
       "DELETE FROM post_likes WHERE post_id = ? AND user_id = ?",
       [postId, req.user.id]
     );
-
-    if (result.affectedRows === 0 && !(await postExists(postId))) {
-      return res.status(404).json({ e: "Post não encontrado." });
-    }
 
     return res.status(204).send();
   } catch (error) {
@@ -245,53 +241,70 @@ routes.delete("/:postId/like", protectRoute, async (req, res) => {
 // Edita um post do usuário autenticado.
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
-  const { title, content } = req.body;
+  const { title, content } = req.body ?? {};
 
   if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({ e: "ID de post inválido." });
   }
 
-  if (
-    typeof title !== "string" ||
-    !title.trim() ||
-    typeof content !== "string" ||
-    !content.trim()
-  ) {
+  if (typeof content !== "string" || !content.trim()) {
     return res.status(400).json({
-      e: "Título e conteúdo são obrigatórios."
+      e: "A descrição é obrigatória."
     });
   }
 
   try {
-    const normalizedTitle = title.trim();
     const normalizedContent = content.trim();
-
-    const [result] = await pool.execute(
-      `UPDATE posts
-       SET title = ?, content = ?
-       WHERE id = ? AND author = ?`,
-      [normalizedTitle, normalizedContent, postId, req.user.id]
+    const [posts] = await pool.execute(
+      `SELECT post_type FROM posts
+       WHERE id = ? AND author = ?
+       LIMIT 1`,
+      [postId, req.user.id]
     );
 
-    if (result.affectedRows === 0) {
-      const [posts] = await pool.execute(
+    if (posts.length === 0) {
+      const [existingPosts] = await pool.execute(
         "SELECT id FROM posts WHERE id = ? LIMIT 1",
         [postId]
       );
-
-      return res.status(posts.length === 0 ? 404 : 403).json({
+      return res.status(existingPosts.length === 0 ? 404 : 403).json({
         e:
-          posts.length === 0
+          existingPosts.length === 0
             ? "Post não encontrado."
             : "Você não pode editar este post."
       });
     }
 
+    const postType = posts[0].post_type;
+    const normalizedTitle =
+      postType === "catalog"
+        ? null
+        : typeof title === "string"
+          ? title.trim()
+          : "";
+
+    if (
+      postType === "community" &&
+      (!normalizedTitle || normalizedTitle.length > 200)
+    ) {
+      return res.status(400).json({
+        e: "O título deve ter entre 1 e 200 caracteres."
+      });
+    }
+
+    await pool.execute(
+      `UPDATE posts
+       SET title = ?, content = ?
+       WHERE id = ? AND author = ? AND post_type = ?`,
+      [normalizedTitle, normalizedContent, postId, req.user.id, postType]
+    );
+
     return res.json({
       id: postId,
       author: req.user.id,
       title: normalizedTitle,
-      content: normalizedContent
+      content: normalizedContent,
+      post_type: postType
     });
   } catch (error) {
     console.error("Erro ao editar post:", error);

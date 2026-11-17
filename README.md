@@ -1,74 +1,152 @@
 # Enciclolixo
 
-O Enciclolixo é um site para compartilhar memes, imagens e outros tipos de
-mídia.
+O Enciclolixo é uma aplicação web para compartilhar memes e mídias. A Memeflix
+é um catálogo de itens publicados por moderadores, com miniaturas, descrições
+e mídias aprovadas. Usuários autenticados também publicam posts na comunidade.
 
-O projeto tem:
+## Funcionalidades
 
-- login;
-- cadastro;
-- perfil;
-- posts;
-- comentários;
-- configurações da conta.
+- cadastro, login e sessão com cookie HttpOnly;
+- perfil com edição de nome, bio e foto;
+- posts da comunidade com título, descrição e mídia opcional para usuários
+  autenticados;
+- catálogo Memeflix com descrição e mídia, publicado somente por moderadores;
+- fila de moderação: novas mídias ficam pendentes até serem aprovadas;
+- comentários e curtidas nos posts da comunidade;
+- configurações e exclusão da própria conta.
+
+## Publicações
+
+Em `posts.html`, qualquer usuário autenticado pode publicar na comunidade com
+título e descrição e anexar uma mídia opcional. Comentários e curtidas continuam
+disponíveis nesse espaço. Em `index.html`, moderadores podem adicionar itens ao
+catálogo Memeflix com descrição e imagem ou vídeo, sem título, comentários ou
+curtidas. O título desses itens é salvo como `NULL`; as mídias ficam pendentes
+até a aprovação de um moderador.
 
 ## Tecnologias
 
 - HTML, CSS e JavaScript;
-- Node.js e Express;
-- MySQL;
-- bcrypt para as senhas;
-- JWT e cookies para o login;
-- Multer e Cloudinary para arquivos.
+- Node.js, Express e MySQL;
+- bcrypt e JWT para autenticação;
+- Multer e Cloudinary para uploads.
 
-## Como rodar
+## Requisitos
 
-1. Instale o Node.js.
-2. Baixe o projeto.
-3. Entre na pasta do projeto.
-4. Instale as dependências:
+- Node.js e npm;
+- servidor MySQL;
+- conta Cloudinary para os recursos de mídia.
+
+## Instalação e configuração
+
+Na raiz do projeto, instale as dependências:
 
 ```bash
 npm install
 ```
 
-5. Configure o arquivo `.env`.
-6. Ligue o servidor:
+Crie `server/src/.env` localmente e configure:
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=seu_usuario
+DB_PASSWORD=sua_senha
+DB_NAME=enciclolixo
+JWT_SECRET=gere_um_segredo_longo_e_aleatorio
+NODE_API_URL=http://localhost:3000
+
+CLOUD_NAME=seu_cloud_name
+API_KEY=sua_api_key
+API_SECRETE=sua_api_secret
+
+USER_ROOT=moderador_root
+USER_ROOT_EMAIL=root@example.com
+USER_ROOT_PASSWORD=uma_senha_forte
+```
+
+Não compartilhe nem versione o `.env`. Use valores próprios; não coloque
+credenciais reais em exemplos ou no repositório. `USER_ROOT`,
+`USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` precisam estar configuradas juntas.
+Quando o servidor inicia, cria ou atualiza essa conta e garante que ela tenha
+papel de moderador. A senha é salva com bcrypt.
+
+Prepare o banco MySQL e aplique os arquivos SQL necessários de
+[`docs/sql/`](docs/sql/), conforme o schema existente. As instruções e a ordem
+de aplicação estão em [Banco de dados](docs/banco-de-dados.md). Em bancos já
+existentes, aplique `docs/sql/post_types.sql` uma única vez para separar os
+posts antigos como itens do catálogo Memeflix; o título desses itens passa a
+ser `NULL`.
+
+## Executar
+
+Inicie o servidor na raiz do projeto:
 
 ```bash
 npm start
 ```
 
-Ao iniciar, o servidor cria ou atualiza a conta moderadora root usando
-`USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` do `.env`. A senha é
-armazenada com hash bcrypt. Somente moderadores autenticados podem criar posts
-e enviar mídias; as mídias enviadas aguardam aprovação antes de aparecerem no feed.
+A aplicação fica disponível em <http://localhost:3000>. Para parar o servidor,
+use `Ctrl+C`.
 
-## Pastas
+## Testes
+
+Os testes da API usam uma conta que já exista no banco e esteja configurada por
+variáveis de ambiente:
+
+```bash
+TEST_EMAIL="usuario@example.com" \
+TEST_PASSWORD="senha_do_usuario" \
+node --test server/tests/apiTests.js
+```
+
+Para executar o teste de criação de post da comunidade, use as mesmas
+variáveis com:
+
+```bash
+TEST_EMAIL="usuario@example.com" \
+TEST_PASSWORD="senha_do_usuario" \
+node --test server/tests/postsTests.js
+```
+
+O usuário pode ser comum ou moderador. Para upload de mídia, também são
+necessários `TEST_POST_ID` de um post pertencente ao usuário autenticado e
+`TEST_MEDIA_PATH` apontando para um arquivo de imagem ou vídeo válido:
+
+```bash
+TEST_EMAIL="moderador@example.com" \
+TEST_PASSWORD="senha_do_moderador" \
+TEST_POST_ID="1" \
+TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
+node --test server/tests/mediaTests.js
+```
+
+O servidor precisa estar rodando e o Cloudinary configurado para executar o
+teste de upload. Mais detalhes em [Testes do backend](server/tests/tests.md).
+
+## Estrutura
 
 ```text
-public/   páginas, estilos, scripts e arquivos
-server/   servidor, rotas, banco e middlewares
-docs/     documentação
+public/   páginas, estilos, scripts e arquivos públicos
+server/   aplicação Express, rotas, middlewares e testes
+docs/     documentação, roadmap e arquivos SQL
 ```
 
 ## Documentação
 
-- [Como colaborar](CONTRIBUTING.md)
 - [Arquitetura](docs/arquitetura.md)
+- [Autenticação](docs/authLogica.md)
 - [Funcionalidades](docs/funcionalidades.md)
 - [API](docs/api.md)
-- [Banco de dados](docs/banco-de-dados.md)
-- [Mídias](docs/api.md)
-- [Próximas tarefas](docs/roadmap.md)
-- [Testes](server/tests/tests.md)
+- [Banco de dados e schema](docs/banco-de-dados.md)
+- [Roadmap](docs/roadmap.md)
+- [Testes do backend](server/tests/tests.md)
+- [Como contribuir](CONTRIBUTING.md)
 
-## Issue: Revisar o fluxo de login
+## Limitações conhecidas
 
-Durante o teste pela interface, foram identificados estes pontos:
+- edição e exclusão de posts e mídias ainda não estão conectadas aos controles
+  da interface;
+- o estado inicial das curtidas ainda não é carregado nos cards.
 
-1. As credenciais de teste exibidas no login retornam “Email ou senha inválidos” (HTTP 401). Não foi possível confirmar se a conta existe no banco.
-2. O tratamento do login chama `showMessage`, mas essa função não está definida; por isso, o resultado não aparece no formulário.
-3. `interface.js` gera um erro ao carregar porque `notification` é acessada antes da inicialização.
-4. O botão “Login” do perfil não abre o formulário, pois a página não contém o modal de login.
-5. Os rótulos de email e senha usam atributos `for` que não correspondem aos IDs dos campos.
+Consulte o [roadmap](docs/roadmap.md) para as demais pendências.

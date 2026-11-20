@@ -53,11 +53,154 @@ function agendarAtualizacaoStage() {
 }
 
 // Commit
-function commit(mensagem) {
+function mensagemCommit(mensagem) {
     try {
         git(['commit', '-m', mensagem]);
+        clearTimeout(stagingTemporizador);
+
+         const stagedFiles = git([
+            'diff',
+            '--cached',
+            '--name-only'
+        ]);
+         if (!stagedFiles) {
+            console.log('\nNenhuma alteração encontrada.');
+            return;
+        }
+        pendingMessage = message;
+        awaitingConfirmation = true;
+
+
         console.log(`[COMMIT] Commit realizado com a mensagem: "${mensagem}"`);
+    
+        
+        
+        console.log('\n========== COMMIT PREPARADO ==========');
+        console.log(`Mensagem: ${type}: ${pendingMessage}`);
+
+        console.log('\nArquivos envolvidos:');
+        console.log(stagedFiles);
+
+        console.log('\nResumo das alterações:');
+        console.log(git(['diff', '--cached', '--stat']));
+
+        console.log('\nDigite "final" para confirmar.');
+        console.log('Digite "cancelar" para desistir.');
+    
     } catch (error) {
         console.error("Erro ao realizar o commit:", error);
     }
-} //Falta implementar a função de commit automático com confirmação do usuário
+}
+
+function confirmCommit() {
+    try {
+        // Captura alterações feitas após a preparação
+        clearTimeout(stagingTimer);
+        updateStage();
+
+        const message = `${type}: ${pendingMessage}`;
+
+        git(['commit', '-m', message]);
+
+        console.log('\nCommit realizado com sucesso!');
+        console.log(message);
+
+        pendingMessage = null;
+        awaitingConfirmation = false;
+
+        console.log('\nPrepare o próximo bloco lógico.');
+
+    } catch (error) {
+        console.error(
+            '\nErro ao realizar commit:',
+            error.stderr?.toString().trim() || error.message
+        );
+    }
+}
+
+try {
+    git(['rev-parse', '--is-inside-work-tree']);
+} catch {
+    console.error('Erro: diretório não é um repositório Git.');
+    process.exit(1);
+}
+
+const watcher = chokidar.watch('.', {
+    ignored: [
+        /(^|[\/\\])\.git([\/\\]|$)/,
+        /(^|[\/\\])node_modules([\/\\]|$)/
+    ],
+    ignoreInitial: true,
+    persistent: true
+});
+
+watcher.on('add', scheduleStage);
+watcher.on('change', scheduleStage);
+watcher.on('unlink', scheduleStage);
+watcher.on('addDir', scheduleStage);
+watcher.on('unlinkDir', scheduleStage);
+
+watcher.on('ready', () => {
+    console.log('\n======================================');
+    console.log('       GERENCIADOR DE COMMITS');
+    console.log('======================================');
+
+    console.log(`Tipo de commit: ${type}`);
+    console.log('Monitoramento em tempo real ativo.');
+
+    console.log('\nComandos:');
+    console.log('- Escreva a mensagem do bloco lógico.');
+    console.log('- Digite "final" para confirmar.');
+    console.log('- Digite "cancelar" para desistir.');
+    console.log('- Digite "sair" para encerrar.\n');
+
+    terminal.prompt();
+});
+
+watcher.on('error', error => {
+    console.error('Erro no monitoramento:', error);
+});
+
+terminal.on('line', input => {
+    const value = input.trim();
+
+    if (!value) {
+        terminal.prompt();
+        return;
+    }
+
+    if (value.toLowerCase() === 'sair') {
+        clearTimeout(stagingTimer);
+        watcher.close();
+        terminal.close();
+        return;
+    }
+
+    if (awaitingConfirmation) {
+
+        if (value.toLowerCase() === 'final') {
+            confirmCommit();
+
+        } else if (value.toLowerCase() === 'cancelar') {
+            console.log('\nConfirmação cancelada.');
+            console.log('As alterações continuam no staging.');
+
+            pendingMessage = null;
+            awaitingConfirmation = false;
+
+        } else {
+            console.log('\nDigite "final" ou "cancelar".');
+        }
+
+    } else {
+        prepareCommit(value);
+    }
+
+    terminal.prompt();
+});
+
+terminal.on('close', () => {
+    clearTimeout(stagingTimer);
+    watcher.close();
+    console.log('\nGerenciador encerrado.');
+});

@@ -12,12 +12,10 @@ main.posts-container {
 }
 
 .posts-feed {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  align-items: start;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  width: min(1200px, calc(100vw - 40px));
-  max-width: 1200px;
+  width: min(800px, calc(100vw - 40px));
   margin: 18px auto;
 }
 

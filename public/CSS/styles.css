@@ -332,20 +332,6 @@ h3{
   gap: 10px;
 }
 
-.demo-credentials {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-raised-color);
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--text-color);
-}
-
-.demo-credentials strong {
-  color: var(--text-color);
-}
-
 .createPostModal {
   visibility: hidden;
   border: 1px solid var(--border-color);

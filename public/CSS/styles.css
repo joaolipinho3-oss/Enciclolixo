@@ -507,6 +507,15 @@ body.is-authenticated #logoutButton {
   cursor: pointer;
 }
 
+/* Estilização condicional para o link de perfil */
+body.is-authenticated #profileLink {
+  display: flex !important;
+}
+
+body:not(.is-authenticated) #profileLink {
+  display: none !important;
+}
+
 body,
 header,
 .side-nav,

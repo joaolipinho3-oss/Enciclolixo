@@ -147,5 +147,47 @@
 @media (max-height: 600px) {
   .container {
     grid-template-columns: 1fr;
+
+  @media (max-height: 600px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Estilos específicos para o link de navegação do perfil */
+  .profile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--secondary-foreground);
+    background: var(--secondary-color);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  }
+
+  .profile-nav-link:hover {
+    background: var(--hover-color);
+    transform: translateY(-1px);
+    color: var(--accent-foreground);
+    text-decoration: none;
+  }
+
+  .profile-nav-link:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  /* Remove underlining do link de perfil */
+  nav a.profile-nav-link {
+    text-decoration: none;
+  }
+
+  nav a.profile-nav-link:hover {
+    text-decoration: none;
+  }
   }
 }

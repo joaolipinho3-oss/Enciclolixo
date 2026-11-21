@@ -1,51 +1,53 @@
 # Testes automatizados do front-end
 
-Este guia mostra como testar a interface do Enciclolixo com Playwright. Como o
-projeto usa HTML, CSS e JavaScript sem framework, Playwright abre a página em um
-navegador real e permite preencher formulários, clicar em botões e conferir o
-que aparece na tela. **Este conteúdo foi feito por I.A(Pode conter erros).**
+Neste guia, vamos configurar o Playwright para testar o front-end do Enciclolixo.
 
-## 1. Entenda o que será testado
+Como o projeto utiliza HTML, CSS e JavaScript puro, o Playwright vai abrir a aplicação em um navegador real e simular ações de um usuário, como preencher formulários, clicar em botões e verificar mensagens na tela.
 
-Há alguns níveis de teste:
+**Observação:** Este guia foi elaborado com auxílio de IA e pode conter erros.
 
-- **Unitário:** testa uma função isolada, sem abrir a página.
-- **Interface no navegador:** testa o comportamento da página em um navegador.
-- **Fluxo completo:** testa a página, a API e o banco de dados juntos.
+## 1. O que vamos testar?
 
-Vamos começar pelo teste da interface de cadastro. Ele abrirá a página real e
-preencherá o formulário, mas vai simular a resposta da API. Assim, o teste não
-precisa criar registros no banco nem depende de um email que ainda não esteja
-cadastrado.
+Existem diferentes tipos de testes:
 
-## 2. Instale o Playwright
+- **Testes unitários:** verificam funções isoladamente.
+- **Testes de interface:** verificam o funcionamento das páginas no navegador.
+- **Testes de integração:** verificam se diferentes partes do sistema funcionam corretamente juntas.
 
-Na raiz do projeto, instale o runner como dependência de desenvolvimento:
+Vamos começar pelo cadastro de usuários.
+
+O teste vai preencher o formulário e simular uma resposta da API. Dessa forma, não precisamos cadastrar usuários reais nem alterar o banco de dados.
+
+## 2. Instalação
+
+Na raiz do projeto, instale o Playwright:
 
 ```bash
 npm install --save-dev @playwright/test
 ```
 
-Instale também o navegador Chromium usado pelo exemplo:
+Depois, instale o Chromium:
 
 ```bash
 npx playwright install chromium
 ```
 
-## 3. Crie a configuração
+## 3. Configuração
 
-Na raiz do projeto, crie `playwright.config.js`:
+Crie o arquivo `playwright.config.js` na raiz do projeto:
 
 ```js
-import { defineConfig } from "@playwright/test";
+import { defineConfig } from "playwright/test";
 
 export default defineConfig({
   testDir: "./tests/frontend",
   reporter: "list",
+
   use: {
     baseURL: "http://127.0.0.1:3000",
     browserName: "chromium",
   },
+
   webServer: {
     command: "npm start",
     url: "http://127.0.0.1:3000",
@@ -55,18 +57,16 @@ export default defineConfig({
 });
 ```
 
-O `webServer` inicia o servidor antes dos testes e espera a página responder.
-Se já houver um servidor rodando, `reuseExistingServer` permite reutilizá-lo
-fora de CI.
+Essa configuração define onde os testes ficam, qual navegador será utilizado e como iniciar o servidor antes dos testes.
 
-## 4. Crie o primeiro teste
+## 4. Criando o primeiro teste
 
 Crie o arquivo `tests/frontend/cadastro.spec.js`:
 
 ```js
 import { expect, test } from "@playwright/test";
 
-test("envia o cadastro e mostra confirmação", async ({ page }) => {
+test("realiza o cadastro com sucesso", async ({ page }) => {
   await page.route("**/usuarios", async (route) => {
     await route.fulfill({
       status: 201,
@@ -75,7 +75,7 @@ test("envia o cadastro e mostra confirmação", async ({ page }) => {
         id: 123,
         username: "teste_ui",
         email: "teste-ui@example.com",
-        bio: "Conta criada pelo teste de interface",
+        bio: "Conta criada pelo teste",
         profile_photo: null,
       }),
     });
@@ -86,84 +86,83 @@ test("envia o cadastro e mostra confirmação", async ({ page }) => {
   await page.locator('[name="usuario"]').fill("teste_ui");
   await page.locator('[name="email"]').fill("teste-ui@example.com");
   await page.locator('[name="senha"]').fill("SenhaDeTeste123!");
-  await page
-    .locator('[name="bio"]')
-    .fill("Conta criada pelo teste de interface");
+  await page.locator('[name="bio"]').fill("Conta criada pelo teste");
 
-  await page.getByRole("button", { name: "Enviar meus dados" }).click();
+  await page
+    .getByRole("button", { name: "Enviar meus dados" })
+    .click();
 
   await expect(page.getByRole("status")).toContainText(
-    "Usuário teste_ui criado com sucesso!",
+    "Usuário teste_ui criado com sucesso!"
   );
 });
 ```
 
-O teste usa os campos `name` existentes no formulário e intercepta o `fetch`
-para `/usuarios`. O servidor responde como se o cadastro tivesse sido feito,
-mas nenhum usuário é gravado no banco.
+**O que esse teste faz?**
 
-`getByRole("status")` encontra o parágrafo de mensagem com
-`role="status"` e verifica o texto apresentado. Sempre que possível, prefira
-seletores acessíveis como `getByRole` e `getByLabel`; use `locator` com
-seletores CSS quando a página ainda não tiver rótulos associados corretamente
-aos campos.
+1. Simula uma resposta de sucesso da API.
+2. Abre a página de cadastro.
+3. Preenche os campos do formulário.
+4. Clica no botão de envio.
+5. Verifica se a mensagem de sucesso aparece.
 
-## 5. Rode e observe o teste
+Como a resposta da API é simulada, nenhum usuário é realmente criado no banco de dados.
 
-Na raiz do projeto:
+## 5. Executando os testes
+
+Para executar os testes, utilize:
 
 ```bash
 npx playwright test
 ```
 
-Para abrir a interface visual do Playwright:
+Se quiser acompanhar os testes por uma interface visual:
 
 ```bash
 npx playwright test --ui
 ```
 
-Se o teste falhar, leia a mensagem de erro e confira qual etapa não aconteceu:
-carregamento da página, preenchimento do campo, envio do formulário ou texto de
-confirmação.
+Caso algum teste falhe, confira a mensagem de erro para identificar em qual etapa ocorreu o problema.
 
-## 6. Adicione um comando para facilitar
+## 6. Criando um comando no package.json
 
-No `package.json`, adicione o script dentro de `"scripts"`:
+Para facilitar a execução, adicione o seguinte comando dentro de `"scripts"` no `package.json`:
 
 ```json
-"scripts": {
-  "start": "node --watch server/src/server.js",
-  "test:frontend": "playwright test"
-}
+"test:frontend": "playwright test"
 ```
 
-Depois, rode os testes com:
+Agora basta executar:
 
 ```bash
 npm run test:frontend
 ```
 
-## 7. Expanda a cobertura aos poucos
+## 7. Próximos testes
 
-Para cada funcionalidade, pense em três perguntas:
+Depois de testar o cadastro, podemos expandir os testes para outras funcionalidades.
 
-1. **O que a pessoa faz?** Exemplo: preenche e envia o cadastro.
-2. **Qual resultado deve aparecer?** Exemplo: uma confirmação de sucesso.
-3. **O que pode dar errado?** Exemplo: a API rejeita os dados ou fica
-   indisponível.
+Alguns exemplos:
 
-Crie casos separados para resultados diferentes. Para respostas de erro, use
-`page.route` para simular status como `400` ou `409` e confira a mensagem que a
-interface apresenta. Também vale testar login, navegação e os estados de
-carregamento.
+- **Login:** verificar se o usuário consegue entrar na conta.
+- **Cadastro:** verificar o comportamento quando os dados são inválidos.
+- **Navegação:** verificar se os links levam para as páginas corretas.
+- **Formulários:** verificar se os campos obrigatórios estão funcionando.
+- **Erros da API:** verificar como a interface reage quando o servidor retorna um erro.
 
-O teste deste guia valida o front-end com a API simulada. Para testar a
-integração real entre front-end e API, crie testes separados com um banco de
-teste e dados descartáveis. Evite usar contas ou dados reais.
+Também podemos utilizar `page.route()` para simular respostas de erro, como `400` e `409`, sem precisar provocar esses erros na API real.
 
-## Observação sobre mensagens de erro
+Para testar a integração completa entre o front-end e o back-end, o ideal é criar testes separados utilizando um banco de dados próprio para testes.
 
-Atualmente, a rota de cadastro da API retorna erros no campo `e`, enquanto o
-JavaScript do formulário procura `resposta.error`. Um teste de falha no cadastro
-pode revelar essa diferença: alinhe os campos no front-end ou na API antes de
-esperar que a mensagem específica do servidor apareça.
+**Importante:** não utilize contas ou dados reais nesses testes.
+
+## 8. Um detalhe sobre os erros do cadastro
+
+Existe uma diferença que precisa ser corrigida na comunicação entre o front-end e a API:
+
+- A API retorna os erros no campo `e`.
+- O JavaScript do formulário procura os erros no campo `resposta.error`.
+
+Isso pode fazer com que a mensagem de erro não apareça corretamente na interface.
+
+Precisamos padronizar esse campo entre o front-end e o back-end.

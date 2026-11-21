@@ -81,6 +81,7 @@ const pendingMediaList = document.getElementById("pendingMediaList");
 const communityPostButton = document.getElementById("openCommunityPost");
 const catalogItemModal = document.getElementById("catalogItemModal");
 const catalogItemDetail = document.getElementById("catalogItemDetail");
+const profileLink = document.querySelector(".profileButton");
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
@@ -112,7 +113,14 @@ function updateAuthUI(user) {
     moderationQueue.hidden = user?.role !== "moderator";
   }
   if (loginButton) {
-    loginButton.style.display = user ? "none" : "";
+    const loginButtonParent = loginButton.parentElement; // Seleciona o <li> pai do botão
+    if (user) {
+        // Esconde todo o <li> quando logado para remover o background roxo
+        loginButtonParent.style.display = "none";
+    } else {
+        // Mostra o <li> quando não está logado
+        loginButtonParent.style.display = "";
+    }
   }
   if (logoutButton) {
     logoutButton.style.display = user ? "" : "none";

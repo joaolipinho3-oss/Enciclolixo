@@ -117,6 +117,9 @@ function updateAuthUI(user) {
   if (logoutButton) {
     logoutButton.style.display = user ? "" : "none";
   }
+  if (profileLink) {
+    profileLink.style.display = user ? "" : "none";
+  }
 }
 
 let loggedUser = null;

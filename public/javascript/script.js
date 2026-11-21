@@ -81,6 +81,7 @@ const pendingMediaList = document.getElementById("pendingMediaList");
 const communityPostButton = document.getElementById("openCommunityPost");
 const catalogItemModal = document.getElementById("catalogItemModal");
 const catalogItemDetail = document.getElementById("catalogItemDetail");
+const profileLink = document.querySelector(".profileButton");
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));

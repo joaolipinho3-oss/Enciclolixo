@@ -22,9 +22,55 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-    callback(null, allowedTypes.includes(file.mimetype));
+    if (!allowedTypes.includes(file.mimetype)) {
+      const error = new Error("Envie uma imagem JPG, PNG ou WebP.");
+      error.code = "UNSUPPORTED_PROFILE_PHOTO";
+      callback(error);
+      return;
+    }
+    callback(null, true);
   }
 });
+
+function parseProfilePhotoUpload(req, res, next) {
+  upload.single("photo")(req, res, (error) => {
+    if (!error) {
+      next();
+      return;
+    }
+
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ e: "A imagem deve ter no máximo 5 MB." });
+    }
+
+    if (error instanceof multer.MulterError || error.code === "UNSUPPORTED_PROFILE_PHOTO") {
+      return res.status(400).json({ e: error.message });
+    }
+
+    console.error("Erro ao receber foto de perfil:", error);
+    return res.status(500).json({ e: "Não foi possível receber a imagem." });
+  });
+}
+
+function getManagedPhotoFile(photoUrl) {
+  if (
+    typeof photoUrl !== "string" ||
+    (!photoUrl.startsWith("/Photos/") &&
+      !photoUrl.startsWith("/public/Photos/"))
+  ) {
+    return null;
+  }
+
+  const filename = path.basename(photoUrl);
+  return filename ? path.join(photosDirectory, filename) : null;
+}
+
+function removeManagedPhoto(photoUrl) {
+  const photoFile = getManagedPhotoFile(photoUrl);
+  if (photoFile && fs.existsSync(photoFile)) {
+    fs.unlinkSync(photoFile);
+  }
+}
 
 // GET /usuarios
 // Lista os usuários cadastrados sem enviar as senhas.
@@ -174,143 +220,101 @@ routes.put("/me/username", protectRoute, async (req, res) => {
 });
 
 
-// PUT /usuarios/:id/photo
-// Recebe uma foto, salva o arquivo em public/Photos e guarda seu caminho no banco.
-routes.put("/:id/photo", protectRoute, requireOwner, upload.single("photo"), async (req, res) => {
-  const userId = Number(req.params.id);
-
-  if (!Number.isInteger(userId) || userId <= 0) {
-    return res.status(400).json({ e: "ID de usuário inválido." });
-  }
-
-  if (!req.file) {
-    return res.status(400).json({ e: "Envie uma imagem JPG, PNG ou WebP." });
-  }
-
-  const photoPath = `/Photos/${req.file.filename}`;
-
-  try {
-    const [users] = await pool.execute(
-      "SELECT profile_photo FROM users WHERE id = ?",
-      [userId]
-    );
-
-    if (users.length === 0) {
-      fs.unlinkSync(req.file.path);
-      return res.status(404).json({ e: "Usuário não encontrado." });
+// PUT /usuarios/me/photo
+// Atualiza a foto do usuário autenticado usando session cookie.
+routes.put(
+  "/me/photo",
+  protectRoute,
+  parseProfilePhotoUpload,
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ e: "Envie uma imagem JPG, PNG ou WebP." });
     }
 
-    await pool.execute(
-      "UPDATE users SET profile_photo = ? WHERE id = ?",
-      [photoPath, userId]
-    );
+    const photoPath = `/public/Photos/${req.file.filename}`;
 
-    const previousPhoto = users[0].profile_photo;
-    if (previousPhoto) {
-      const previousFile = path.join(photosDirectory, path.basename(previousPhoto));
-      if (fs.existsSync(previousFile)) {
-        fs.unlinkSync(previousFile);
+    try {
+      const [result] = await pool.execute(
+        "UPDATE users SET profile_photo = ? WHERE id = ?",
+        [photoPath, req.user.id]
+      );
+
+      if (result.affectedRows === 0) {
+        try {
+          removeManagedPhoto(photoPath);
+        } catch (cleanupError) {
+          console.error("Não foi possível remover a foto enviada:", cleanupError);
+        }
+        return res.status(404).json({ e: "Usuário não encontrado." });
       }
+    } catch (error) {
+      try {
+        removeManagedPhoto(photoPath);
+      } catch (cleanupError) {
+        console.error("Não foi possível remover a foto enviada após falha:", cleanupError);
+      }
+      console.error("Erro ao atualizar foto do usuário:", error);
+      return res.status(500).json({ e: "Não foi possível atualizar a foto." });
     }
 
-    return res.json({ profile_photo: photoPath });
-  } catch (e) {
-    if (req.file && fs.existsSync(req.file.path)) {
-      fs.unlinkSync(req.file.path);
+    let warning;
+    try {
+      removeManagedPhoto(req.user.profile_photo);
+    } catch (error) {
+      console.error("Foto atualizada, mas não foi possível remover a foto anterior:", error);
+      warning = "A foto foi atualizada, mas não foi possível remover a imagem anterior.";
     }
-    console.e("Erro ao atualizar foto do usuário:", e);
-    return res.status(500).json({ e: "Não foi possível atualizar a foto." });
+
+    return res.json({
+      profile_photo: photoPath,
+      ...(warning ? { warning } : {})
+    });
   }
-});
+);
 
 // DELETE /usuarios/:id
-// Exclui o usuário e remove também a foto de perfil salva no servidor.
+// Exclui a conta autenticada e remove sua foto local, se houver.
 routes.delete("/:id", protectRoute, requireOwner, async (req, res) => {
-  const userId = Number(req.params.id);
-
-  if (!Number.isInteger(userId) || userId <= 0) {
-    return res.status(400).json({ e: "ID de usuário inválido." });
-  }
-
   try {
-    const [users] = await pool.execute(
-      "SELECT profile_photo FROM users WHERE id = ?",
-      [userId]
+    const [result] = await pool.execute(
+      "DELETE FROM users WHERE id = ?",
+      [req.user.id]
     );
 
-    if (users.length === 0) {
+    if (result.affectedRows === 0) {
       return res.status(404).json({ e: "Usuário não encontrado." });
     }
-
-    await pool.execute(
-      "DELETE FROM users WHERE id = ?",
-      [userId]
-    );
-
-    const profilePhoto = users[0].profile_photo;
-    if (profilePhoto) {
-      const photoFile = path.join(photosDirectory, path.basename(profilePhoto));
-      if (fs.existsSync(photoFile)) {
-        fs.unlinkSync(photoFile);
-      }
-    }
-
-    return res.json({ message: "Usuário excluído com sucesso." });
-  } catch (e) {
-    console.error("Erro ao excluir usuário:", e);
+  } catch (error) {
+    console.error("Erro ao excluir usuário:", error);
     return res.status(500).json({ e: "Não foi possível excluir o usuário." });
   }
-});
 
-//Rota de atualizar BIO, METHOD : PUT
-//Atualiza a bio do usuário no db.
-routes.put(`/:id/bio`, protectRoute, requireOwner, async (req, res) => {
-  const userId = Number(req.params.id);
-  const {bio} = req.body;
-
-  if (!userId || userId <= 0){
-    return res.status(400).json({
-      e: "ID de usuário inválido."
-    });
+  let warning;
+  try {
+    removeManagedPhoto(req.user.profile_photo);
+  } catch (error) {
+    console.error("Conta excluída, mas não foi possível remover a foto:", error);
+    warning = "A conta foi excluída, mas não foi possível remover a foto anterior.";
   }
 
-  if (typeof bio !== "string" || bio.trim().length() > 1000){
+  return res.json({
+    message: "Usuário excluído com sucesso.",
+    ...(warning ? { warning } : {})
+  });
+});
+
+// PUT /usuarios/me/bio
+// Atualiza a bio do usuário autenticado usando session cookie.
+routes.put("/me/bio", protectRoute, async (req, res) => {
+  const bio = req.body?.bio;
+
+  if (typeof bio !== "string" || bio.trim().length > 1000) {
     return res.status(400).json({
-      e: "A bio suporta apenas textos de até 1000 caracteres."
+      e: "A bio deve ter no máximo 1000 caracteres."
     });
   }
 
   try {
-    const [resultado] = await poll.execute(
-      "UPDATE users SET bio = ? WHERE id = ?",
-      [bio.trim(), userId]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        error: "Usuário não encontrado."
-      });
-    }
-    return res.json({
-      message: "Bio atualizada com sucesso.",
-      bio: bio.trim()
-    });
-  } catch (e) {
-    console.error("Erro ao atualizar bio:", error);
-    return res.status(500).json({
-      error: "Não foi possível atualizar a bio."
-  });
-}});
-//Rota de atualizar BIO, METHOD : PUT
-//Atualiza a bio do usuário no db.
-routes.put("/me/bio", protectRoute, async (req, res) => { 
-  const { bio } = req.body;
-
-    if (typeof bio !== "string" || bio.trim().length > 1000) {
-      return res.status(400).json({
-        e: "A bio deve ter no máximo 1000 caracteres."
-      });
-    }
-
     await pool.execute(
       "UPDATE users SET bio = ? WHERE id = ?",
       [bio.trim(), req.user.id]
@@ -319,7 +323,12 @@ routes.put("/me/bio", protectRoute, async (req, res) => {
     return res.json({
       bio: bio.trim()
     });
+  } catch (error) {
+    console.error("Erro ao atualizar bio:", error);
+    return res.status(500).json({
+      e: "Não foi possível atualizar a bio."
+    });
   }
-);
+});
 
 export default routes;

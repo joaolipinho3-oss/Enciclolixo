@@ -69,6 +69,7 @@ const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
+const sidebarProfilePhoto = document.querySelector(".sidebar-profile-photo");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const moderatorUploadButton = document.querySelector(".uploadSource");
@@ -94,8 +95,13 @@ function updateAuthUI(user) {
   if (profileEmail) {
     profileEmail.textContent = user?.email || "Faça login para ver seu perfil.";
   }
-  if (profilePhoto && user?.profile_photo) {
-    profilePhoto.src = user.profile_photo;
+  if (profilePhoto) {
+    profilePhoto.src =
+      user?.profile_photo || "/public/images/default-profile.svg";
+  }
+  if (sidebarProfilePhoto) {
+    sidebarProfilePhoto.src =
+      user?.profile_photo || "/public/images/default-profile.svg";
   }
   if (profileUserName && user?.username) {
     profileUserName.textContent = user.username;
@@ -909,29 +915,30 @@ if (editStatusButton && bioText) {
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(
-        `http://localhost:3000/usuarios/${loggedUser.id}/bio`,
-        {
-          method: "PUT",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            bio: novaBio,
-          }),
+      const requisicao = await fetch("http://localhost:3000/usuarios/me/bio", {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ bio: novaBio }),
+      });
+      const resposta = await requisicao.json().catch(() => ({}));
       if (!requisicao.ok) {
-        throw new Error("Não foi possível atualizar a bio: ", requisicao.error);
+        throw new Error(
+          resposta.e || "Não foi possível atualizar a bio.",
+        );
       }
-      const resposta = await requisicao.json();
 
       loggedUser.bio = resposta.bio;
       bioText.textContent = resposta.bio;
       bioText.contentEditable = "false";
     } catch (error) {
       console.error("Erro ao atualizar a bio: ", error);
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível atualizar a bio.",
+        "error",
+      );
     }
   });
 

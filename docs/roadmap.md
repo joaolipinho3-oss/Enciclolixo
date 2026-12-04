@@ -37,7 +37,6 @@ código atual.
   inicial do perfil;
 - exibir no perfil os posts do usuário que ainda não estão publicados no feed,
   como posts sem mídia aprovada.
-
 ## 3. Comunidade e catálogo
 
 **Pronto no backend:**

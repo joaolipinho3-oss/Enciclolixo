@@ -25,10 +25,15 @@ cookie.
 | `GET /usuarios/:id` | Não | Consulta os dados públicos do usuário. |
 | `POST /usuarios` | Não | Cria conta comum; recebe nome, email, senha e bio opcional. |
 | `PUT /usuarios/me/username` | Sim | Atualiza o nome da conta atual; recebe `username`. |
-| `PUT /usuarios/:id/photo` | Dono da conta | Atualiza a foto; multipart com campo `photo`, JPG/PNG/WebP até 5 MB. |
 | `DELETE /usuarios/:id` | Dono da conta | Exclui a conta atual. |
-| `PUT /usuarios/:id/bio` | Dono da conta | Atualiza a bio da conta indicada. |
-| `PUT /usuarios/me/bio` | Sim | Atualiza a bio da conta autenticada. |
+| `PUT /usuarios/me/bio` | Sim | Atualiza a bio da conta autenticada (usando session cookie); recebe `bio` de até 1.000 caracteres. |
+| `PUT /usuarios/me/photo` | Sim | Atualiza a foto da conta autenticada (usando session cookie); multipart com campo `photo`, JPG/PNG/WebP até 5 MB. |
+
+A foto é armazenada em `public/Photos` e a API retorna uma URL pública
+`/public/Photos/<arquivo>`. A foto aparece na página de perfil e no atalho de
+perfil da barra lateral. Uma foto anterior gerenciada localmente é removida
+após a atualização bem-sucedida. URLs já persistidas no formato antigo
+`/Photos/<arquivo>` continuam sendo atendidas durante a transição.
 
 O nome de usuário aceito em `/usuarios/me/username` tem de 3 a 24 caracteres,
 usando letras, números, ponto, hífen ou sublinhado. Nomes repetidos retornam

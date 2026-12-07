@@ -12,7 +12,9 @@ e mídias aprovadas. Usuários autenticados também publicam posts na comunidade
   autenticados;
 - catálogo Memeflix com descrição e mídia, publicado somente por moderadores;
 - fila de moderação: novas mídias ficam pendentes até serem aprovadas;
-- comentários e curtidas nos posts da comunidade;
+- comentários e curtidas nos posts da comunidade, com contagem e estado
+  individual das curtidas;
+- edição e exclusão dos próprios posts;
 - configurações e exclusão da própria conta.
 
 ## Publicações
@@ -142,11 +144,5 @@ docs/     documentação, roadmap e arquivos SQL
 - [Roadmap](docs/roadmap.md)
 - [Testes do backend](server/tests/tests.md)
 - [Como contribuir](CONTRIBUTING.md)
-
-## Limitações conhecidas
-
-- edição e exclusão de posts e mídias ainda não estão conectadas aos controles
-  da interface;
-- o estado inicial das curtidas ainda não é carregado nos cards.
 
 Consulte o [roadmap](docs/roadmap.md) para as demais pendências.

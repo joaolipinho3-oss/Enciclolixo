@@ -19,7 +19,22 @@ if (menuButton && sideNav) {
   });
 }
 
-const postsApiUrl = "http://localhost:3000";
+const postsApiUrl = window.location.origin;
+
+function getBrowserMediaUrl(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 // Script para o botão de Curtir (posts.html)
 document.addEventListener("click", async (event) => {
@@ -109,11 +124,13 @@ function updateAuthUI(user) {
   }
   if (profilePhoto) {
     profilePhoto.src =
-      user?.profile_photo || "/public/images/default-profile.svg";
+      getBrowserMediaUrl(user?.profile_photo) ||
+      "/public/images/default-profile.svg";
   }
   if (sidebarProfilePhoto) {
     sidebarProfilePhoto.src =
-      user?.profile_photo || "/public/images/default-profile.svg";
+      getBrowserMediaUrl(user?.profile_photo) ||
+      "/public/images/default-profile.svg";
   }
   if (profileUserName && user?.username) {
     profileUserName.textContent = user.username;
@@ -169,10 +186,17 @@ function createPostElement(post) {
   const visibleMedia = isProfilePage
     ? (post.media ?? []).filter((media) => media.status === "approved")
     : post.media ?? [];
+  let hasUnavailableMedia = false;
   for (const media of visibleMedia) {
+    const mediaUrl = getBrowserMediaUrl(media.url);
+    if (!mediaUrl) {
+      hasUnavailableMedia = true;
+      continue;
+    }
+
     const mediaLink = document.createElement("a");
     mediaLink.className = "post-media-link";
-    mediaLink.href = media.url;
+    mediaLink.href = mediaUrl;
     mediaLink.target = "_blank";
     mediaLink.rel = "noopener noreferrer";
     mediaLink.setAttribute("aria-label", `Abrir mídia do post ${post.title}`);
@@ -180,7 +204,7 @@ function createPostElement(post) {
     const mediaElement = document.createElement(
       media.media_type === "video" ? "video" : "img",
     );
-    mediaElement.src = media.url;
+    mediaElement.src = mediaUrl;
     if (media.media_type === "video") {
       mediaElement.preload = "metadata";
       mediaElement.playsInline = true;
@@ -191,12 +215,14 @@ function createPostElement(post) {
     mediaLink.appendChild(mediaElement);
     postMedia.appendChild(mediaLink);
   }
-  if (!visibleMedia.length) {
+  if (!visibleMedia.length || hasUnavailableMedia) {
     const emptyMedia = document.createElement("div");
     emptyMedia.className = "post-media-placeholder";
-    emptyMedia.textContent = isProfilePage
-      ? "Sem mídia publicada"
-      : "Sem mídia anexada";
+    emptyMedia.textContent = hasUnavailableMedia
+      ? "Uma ou mais mídias não podem ser abertas neste endereço."
+      : isProfilePage
+        ? "Sem mídia publicada"
+        : "Sem mídia anexada";
     postMedia.appendChild(emptyMedia);
   }
 
@@ -246,7 +272,13 @@ function createPostElement(post) {
   deleteButton.className = "btn-delete";
   deleteButton.type = "button";
   deleteButton.dataset.postId = postId;
-  deleteButton.textContent = "🗑️Excluir";
+  const isPostAuthor =
+    loggedUser && String(loggedUser.id) === String(post.author);
+  const isModeratorDeletion =
+    loggedUser?.role === "moderator" && !isPostAuthor;
+  deleteButton.textContent = isModeratorDeletion
+    ? "🗑️Excluir (moderação)"
+    : "🗑️Excluir";
 
   editPostButton.addEventListener("click", async () => {
     const title = window.prompt("Edite o título do post:", postTitle.textContent);
@@ -297,7 +329,10 @@ function createPostElement(post) {
   });
 
   deleteButton.addEventListener("click", async () => {
-    if (!window.confirm("Tem certeza de que deseja excluir este post?")) {
+    const confirmationMessage = isModeratorDeletion
+      ? `Excluir permanentemente o post de ${post.author_name || "outro usuário"} e suas mídias?`
+      : "Tem certeza de que deseja excluir este post e suas mídias?";
+    if (!window.confirm(confirmationMessage)) {
       return;
     }
 
@@ -316,7 +351,10 @@ function createPostElement(post) {
       }
 
       article.remove();
-      showNotification("Post excluído com sucesso.", "success");
+      showNotification(
+        data.warning || "Post excluído com sucesso.",
+        data.cleanup_pending ? "error" : "success",
+      );
     } catch (error) {
       showNotification(
         error instanceof Error ? error.message : "Não foi possível excluir o post.",
@@ -326,8 +364,10 @@ function createPostElement(post) {
     }
   });
 
-  if (loggedUser && String(loggedUser.id) === String(post.author)) {
+  if (isPostAuthor) {
     postActions.append(deleteButton, editPostButton);
+  } else if (isModeratorDeletion) {
+    postActions.appendChild(deleteButton);
   }
   postActions.append(likeButton, commentButton, commentsButton);
   article.append(postMedia, postTitle, postText, postActions, commentModal);
@@ -397,19 +437,22 @@ function createCatalogCard(post) {
 
   const media = post.media?.[0];
   if (media) {
-    const preview = document.createElement(
-      media.media_type === "video" ? "video" : "img",
-    );
-    preview.src = media.url;
-    if (media.media_type === "video") {
-      preview.muted = true;
-      preview.playsInline = true;
-      preview.preload = "metadata";
-    } else {
-      preview.alt = "";
-      preview.loading = "lazy";
+    const mediaUrl = getBrowserMediaUrl(media.url);
+    if (mediaUrl) {
+      const preview = document.createElement(
+        media.media_type === "video" ? "video" : "img",
+      );
+      preview.src = mediaUrl;
+      if (media.media_type === "video") {
+        preview.muted = true;
+        preview.playsInline = true;
+        preview.preload = "metadata";
+      } else {
+        preview.alt = "";
+        preview.loading = "lazy";
+      }
+      card.appendChild(preview);
     }
-    card.appendChild(preview);
   }
 
   const description = document.createElement("p");
@@ -425,11 +468,18 @@ function openCatalogItem(post) {
   }
 
   catalogItemDetail.replaceChildren();
+  let hasUnavailableMedia = false;
   for (const media of post.media ?? []) {
+    const mediaUrl = getBrowserMediaUrl(media.url);
+    if (!mediaUrl) {
+      hasUnavailableMedia = true;
+      continue;
+    }
+
     const mediaElement = document.createElement(
       media.media_type === "video" ? "video" : "img",
     );
-    mediaElement.src = media.url;
+    mediaElement.src = mediaUrl;
     if (media.media_type === "video") {
       mediaElement.controls = true;
       mediaElement.playsInline = true;
@@ -437,6 +487,13 @@ function openCatalogItem(post) {
       mediaElement.alt = post.content;
     }
     catalogItemDetail.appendChild(mediaElement);
+  }
+
+  if (hasUnavailableMedia) {
+    const unavailableMedia = document.createElement("p");
+    unavailableMedia.textContent =
+      "Uma ou mais mídias não podem ser abertas neste endereço.";
+    catalogItemDetail.appendChild(unavailableMedia);
   }
 
   const description = document.createElement("p");
@@ -477,9 +534,9 @@ async function loadCatalog() {
   }
 }
 
-async function loadPendingMedia() {
+async function loadPendingMedia({ notifyOnError = true } = {}) {
   if (!pendingMediaList || loggedUser?.role !== "moderator") {
-    return;
+    return false;
   }
 
   try {
@@ -499,34 +556,110 @@ async function loadPendingMedia() {
       const emptyMessage = document.createElement("p");
       emptyMessage.textContent = "Não há mídias aguardando aprovação.";
       pendingMediaList.appendChild(emptyMessage);
-      return;
+      return true;
     }
 
     for (const media of data) {
       const item = document.createElement("article");
       item.className = "pending-media-item";
       const description = document.createElement("p");
-      description.textContent = `${media.content} — ${media.author_name}`;
-      const preview = document.createElement(media.media_type === "video" ? "video" : "img");
-      preview.src = media.url;
-      if (media.media_type === "video") {
-        preview.controls = true;
-      } else {
-        preview.alt = `Mídia pendente: ${media.content}`;
+      const cleanupPending = media.status === "rejected";
+      description.textContent = cleanupPending
+        ? `Remoção do arquivo pendente — ${media.content} — ${media.author_name}`
+        : `${media.content} — ${media.author_name}`;
+      if (!cleanupPending) {
+        const mediaUrl = getBrowserMediaUrl(media.url);
+        if (mediaUrl) {
+          const preview = document.createElement(media.media_type === "video" ? "video" : "img");
+          preview.src = mediaUrl;
+          if (media.media_type === "video") {
+            preview.controls = true;
+          } else {
+            preview.alt = `Mídia pendente: ${media.content}`;
+          }
+          item.appendChild(preview);
+        } else {
+          const unavailablePreview = document.createElement("p");
+          unavailablePreview.textContent =
+            "Prévia indisponível: o endereço da mídia não pode ser acessado pelo navegador.";
+          item.appendChild(unavailablePreview);
+        }
       }
-      const approveButton = document.createElement("button");
-      approveButton.className = "approve-media";
-      approveButton.type = "button";
-      approveButton.dataset.mediaId = media.id;
-      approveButton.textContent = "Aprovar";
-      item.append(description, preview, approveButton);
+      if (!cleanupPending) {
+        const approveButton = document.createElement("button");
+        approveButton.className = "approve-media";
+        approveButton.type = "button";
+        approveButton.dataset.mediaId = media.id;
+        approveButton.textContent = "Aprovar";
+        item.appendChild(approveButton);
+      }
+      const rejectButton = document.createElement("button");
+      rejectButton.className = "reject-media";
+      rejectButton.type = "button";
+      rejectButton.dataset.mediaId = media.id;
+      rejectButton.textContent = cleanupPending
+        ? "Tentar remoção novamente"
+        : "Rejeitar";
+      item.append(description, rejectButton);
       pendingMediaList.appendChild(item);
     }
+    return true;
   } catch (error) {
     console.error("Erro ao carregar mídias pendentes:", error);
-    showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+    if (notifyOnError) {
+      showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+    }
+    return false;
   }
 }
+
+document.addEventListener("click", async (event) => {
+  const rejectButton = event.target.closest(".reject-media");
+  if (!rejectButton || loggedUser?.role !== "moderator") {
+    return;
+  }
+
+  if (
+    !window.confirm(
+      "Rejeitar e remover esta mídia? O post e o texto serão mantidos.",
+    )
+  ) {
+    return;
+  }
+
+  rejectButton.disabled = true;
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/medias/${encodeURIComponent(rejectButton.dataset.mediaId)}/reject`,
+      { method: "DELETE", credentials: "include" },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível rejeitar a mídia.");
+    }
+
+    if (await loadPendingMedia({ notifyOnError: false })) {
+      showNotification(
+        "Mídia rejeitada e removida. O post foi mantido.",
+        "success",
+      );
+    } else {
+      rejectButton.closest(".pending-media-item")?.remove();
+      showNotification(
+        "Mídia rejeitada, mas não foi possível atualizar a fila. Recarregue a página.",
+        "error",
+      );
+    }
+  } catch (error) {
+    console.error("Erro ao rejeitar mídia:", error);
+    await loadPendingMedia({ notifyOnError: false });
+    showNotification(
+      error instanceof Error ? error.message : "Não foi possível rejeitar a mídia.",
+      "error",
+    );
+    rejectButton.disabled = false;
+  }
+});
 
 document.addEventListener("click", async (event) => {
   const approveButton = event.target.closest(".approve-media");
@@ -562,7 +695,7 @@ function clearPosts() {
 
 async function restoreAuthenticatedUser() {
   try {
-    const response = await fetch("http://localhost:3000/auth/me", {
+    const response = await fetch(`${postsApiUrl}/auth/me`, {
       credentials: "include",
     });
 
@@ -624,7 +757,7 @@ if (loginForm) {
     submitButton.disabled = true;
 
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
+      const response = await fetch(`${postsApiUrl}/auth/login`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -664,7 +797,7 @@ if (loginForm) {
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {
     try {
-      await fetch("http://localhost:3000/auth/logout", {
+      await fetch(`${postsApiUrl}/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -1059,7 +1192,7 @@ if (editStatusButton && bioText) {
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch("http://localhost:3000/usuarios/me/bio", {
+      const requisicao = await fetch(`${postsApiUrl}/usuarios/me/bio`, {
         method: "PUT",
         credentials: "include",
         headers: {
@@ -1103,7 +1236,7 @@ formulario?.addEventListener("submit", async (event) => {
   }
 
   try {
-    const dados = await fetch("http://localhost:3000/usuarios", {
+    const dados = await fetch(`${postsApiUrl}/usuarios`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

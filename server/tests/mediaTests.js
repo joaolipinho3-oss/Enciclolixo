@@ -6,10 +6,14 @@ import { after, before, describe, it } from "node:test";
 
 const email = process.env.TEST_EMAIL;
 const password = process.env.TEST_PASSWORD;
+const moderatorEmail = process.env.TEST_MODERATOR_EMAIL;
+const moderatorPassword = process.env.TEST_MODERATOR_PASSWORD;
 const postId = process.env.TEST_POST_ID;
 const mediaPath = process.env.TEST_MEDIA_PATH;
 
 let sessionCookie;
+let uploadedMediaId;
+let testUserRole;
 
 describe("Teste de upload de mídia", () => {
   before(async () => {
@@ -48,6 +52,25 @@ describe("Teste de upload de mídia", () => {
     assert.ok(
       sessionCookie,
       "Falha ao obter o cookie de sessão após o login."
+    );
+
+    const user = await request("/auth/me", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(user.response.status, 200);
+    testUserRole = user.body.role;
+
+    const posts = await request("/posts/me", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(posts.response.status, 200);
+    assert.ok(
+      posts.body.some((post) => String(post.id) === String(postId)),
+      "TEST_POST_ID deve ser um post da comunidade pertencente ao usuário."
     );
   });
 
@@ -110,5 +133,82 @@ describe("Teste de upload de mídia", () => {
     assert.ok(result.body.url);
     assert.ok(["image", "video"].includes(result.body.media_type));
     assert.equal(result.body.status, "pending");
+    uploadedMediaId = result.body.id;
   });
+
+  it(
+    "permite ao moderador rejeitar uma mídia pendente sem excluir o post",
+    { skip: !moderatorEmail || !moderatorPassword },
+    async () => {
+      assert.ok(uploadedMediaId, "A mídia pendente não foi criada.");
+
+      const moderator = await request("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: moderatorEmail,
+          senha: moderatorPassword
+        })
+      });
+      assert.equal(moderator.response.status, 200);
+      const moderatorCookie = cookieHeader(moderator.cookies);
+      assert.ok(moderatorCookie, "Falha ao obter o cookie do moderador.");
+
+      try {
+        if (testUserRole !== "moderator") {
+          const unauthorized = await request(
+            `/medias/${uploadedMediaId}/reject`,
+            {
+              method: "DELETE",
+              headers: {
+                Cookie: sessionCookie
+              }
+            }
+          );
+          assert.equal(unauthorized.response.status, 403);
+        }
+
+        const rejected = await request(
+          `/medias/${uploadedMediaId}/reject`,
+          {
+            method: "DELETE",
+            headers: {
+              Cookie: moderatorCookie
+            }
+          }
+        );
+        assert.equal(rejected.response.status, 204);
+
+        const pending = await request("/medias/pending", {
+          headers: {
+            Cookie: moderatorCookie
+          }
+        });
+        assert.equal(pending.response.status, 200);
+        assert.equal(
+          pending.body.some(
+            (media) => String(media.id) === String(uploadedMediaId)
+          ),
+          false
+        );
+
+        const posts = await request("/posts/me", {
+          headers: {
+            Cookie: sessionCookie
+          }
+        });
+        assert.equal(posts.response.status, 200);
+        assert.ok(
+          posts.body.some((post) => String(post.id) === String(postId)),
+          "O post associado à mídia rejeitada deve continuar existindo."
+        );
+      } finally {
+        await request("/auth/logout", {
+          method: "POST",
+          headers: {
+            Cookie: moderatorCookie
+          }
+        });
+      }
+    }
+  );
 });

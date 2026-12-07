@@ -25,15 +25,14 @@ cookie.
 | `GET /usuarios/:id` | Não | Consulta os dados públicos do usuário. |
 | `POST /usuarios` | Não | Cria conta comum; recebe nome, email, senha e bio opcional. |
 | `PUT /usuarios/me/username` | Sim | Atualiza o nome da conta atual; recebe `username`. |
-| `DELETE /usuarios/:id` | Dono da conta | Exclui a conta atual. |
+| `DELETE /usuarios/:id` | Dono da conta | Exclui a conta atual e tenta remover a foto de perfil do Cloudinary. |
 | `PUT /usuarios/me/bio` | Sim | Atualiza a bio da conta autenticada (usando session cookie); recebe `bio` de até 1.000 caracteres. |
-| `PUT /usuarios/me/photo` | Sim | Atualiza a foto da conta autenticada (usando session cookie); multipart com campo `photo`, JPG/PNG/WebP até 5 MB. |
+| `PUT /usuarios/me/photo` | Sim | Envia a foto da conta autenticada ao Cloudinary; multipart com campo `photo`, JPG/PNG/WebP até 5 MB. |
 
-A foto é armazenada em `public/Photos` e a API retorna uma URL pública
-`/public/Photos/<arquivo>`. A foto aparece na página de perfil e no atalho de
-perfil da barra lateral. Uma foto anterior gerenciada localmente é removida
-após a atualização bem-sucedida. URLs já persistidas no formato antigo
-`/Photos/<arquivo>` continuam sendo atendidas durante a transição.
+A API retorna a URL segura do Cloudinary e guarda o identificador do asset para
+substituição e remoção. URLs locais de fotos já existentes continuam atendidas
+durante a transição; ao atualizar ou excluir a conta, fotos locais antigas são
+removidas quando possível.
 
 O nome de usuário aceito em `/usuarios/me/username` tem de 3 a 24 caracteres,
 usando letras, números, ponto, hífen ou sublinhado. Nomes repetidos retornam
@@ -47,7 +46,7 @@ Senhas são salvas com bcrypt.
 | `GET /posts` | Sim | Lista posts da comunidade, com mídias aprovadas quando existirem. |
 | `POST /posts` | Sim | Cria post da comunidade com `title` (1–200 caracteres) e `content`; qualquer usuário autenticado pode publicar. |
 | `PUT /posts/:id` | Dono do post | Atualiza a descrição; exige título na comunidade e mantém `title = NULL` no catálogo. |
-| `DELETE /posts/:id` | Dono do post | Exclui o post. |
+| `DELETE /posts/:id` | Dono do post ou moderador (posts da comunidade) | Exclui o post e agenda a remoção de suas mídias do Cloudinary. Responde `204` quando concluída ou `202` enquanto houver limpeza pendente. |
 | `GET /posts/:postId/comments` | Sim | Lista comentários em ordem de criação. |
 | `POST /posts/:postId/comments` | Sim | Cria comentário com `content` entre 1 e 300 caracteres. |
 | `PUT /posts/:postId/like` | Sim | Cria curtida; chamadas repetidas não duplicam. |
@@ -58,29 +57,38 @@ Senhas são salvas com bcrypt.
 Os feeds incluem autor, descrição (`content`), data de criação e mídias
 aprovadas (`id`, `post_id`, `url`, `media_type`). Só posts da comunidade têm
 título e aceitam comentários ou curtidas. O catálogo não exibe nem aceita
-interações. Rotas de edição e exclusão validam que o recurso pertença ao usuário
-autenticado.
+interações. A edição exige que o recurso pertença ao usuário autenticado. A
+exclusão é permitida ao autor ou a um moderador para posts da comunidade;
+catálogos só podem ser excluídos por seu autor moderador.
 
 ## Mídias
 
 | Método e rota | Autenticação | Descrição |
 |---|---|---|
 | `GET /medias` | Não | Lista mídias aprovadas; aceita `post_id` positivo. |
-| `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação. |
+| `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação ou com remoção pendente para nova tentativa. |
 | `POST /medias` | Dono do post | Envia mídia e associa a um post próprio; novos arquivos ficam pendentes. |
 | `PUT /medias/:id/approve` | Moderador | Aprova uma mídia pendente. |
+| `DELETE /medias/:id/reject` | Moderador | Rejeita e remove uma mídia do Cloudinary e do banco, mantendo o post associado; pode ser repetida para concluir uma remoção pendente. |
 | `PUT /medias/:id` | Moderador e dono do post | Substitui uma mídia; o novo arquivo fica pendente. |
 | `DELETE /medias/:id` | Moderador e dono do post | Remove a mídia do banco e do Cloudinary. |
 
 O upload usa `multipart/form-data` com `media` (imagem ou vídeo) e `post_id`.
 O limite é 50 MB. A API guarda URL, tipo, identificador do Cloudinary e status.
+Se o Cloudinary estiver indisponível durante uma rejeição, a API responde
+`503` e mantém a mídia com estado `rejected` na fila para nova tentativa. Esse
+estado não publica a mídia nos feeds nem no catálogo.
+Mídias nesse estado não podem ser substituídas ou removidas pela rota genérica;
+use novamente `DELETE /medias/:id/reject` para concluir a limpeza.
 
 ## Erros e autorização
 
 As respostas de erro usam JSON com a propriedade `e`. Os status mais comuns
 são `400` para dados inválidos, `401` para ausência ou invalidade de sessão,
 `403` para falta de permissão ou propriedade, `404` para recurso inexistente,
-`409` para conflito e `500` para falhas internas.
+`409` para conflito e `500` para falhas internas. A resposta `202` indica que o
+post foi excluído, mas a limpeza remota de uma ou mais mídias segue na fila e
+será repetida automaticamente.
 
 O papel é carregado do banco em cada request autenticado. Não envie um papel do
 usuário no corpo para obter permissões. A conta root é criada ou atualizada na

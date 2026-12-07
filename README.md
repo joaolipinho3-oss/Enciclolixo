@@ -11,10 +11,12 @@ e mídias aprovadas. Usuários autenticados também publicam posts na comunidade
 - posts da comunidade com título, descrição e mídia opcional para usuários
   autenticados;
 - catálogo Memeflix com descrição e mídia, publicado somente por moderadores;
-- fila de moderação: novas mídias ficam pendentes até serem aprovadas;
+- fila de moderação para aprovar ou rejeitar mídias pendentes; rejeitar remove
+  a mídia e mantém o post associado;
 - comentários e curtidas nos posts da comunidade, com contagem e estado
   individual das curtidas;
-- edição e exclusão dos próprios posts;
+- edição e exclusão dos próprios posts; moderadores também podem excluir posts
+  da comunidade;
 - configurações e exclusão da própria conta.
 
 ## Publicações
@@ -70,6 +72,9 @@ USER_ROOT_PASSWORD=uma_senha_forte
 Não compartilhe nem versione o `.env`. Use valores próprios; não coloque
 credenciais reais em exemplos ou no repositório. `USER_ROOT`,
 `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` precisam estar configuradas juntas.
+O frontend usa a mesma origem em que foi aberto para chamar a API. Se o
+frontend e a API forem publicados em origens diferentes, configure
+`NODE_API_URL` com a origem exata do frontend, incluindo protocolo e porta.
 Quando o servidor inicia, cria ou atualiza essa conta e garante que ela tenha
 papel de moderador. A senha é salva com bcrypt.
 

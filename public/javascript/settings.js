@@ -5,7 +5,22 @@ import {
 
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
-const apiBaseUrl = "http://localhost:3000";
+const apiBaseUrl = window.location.origin;
+
+function getBrowserMediaUrl(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 const deleteAccountButton = document.getElementById("delete-account");
 const deleteAccountForm = document.getElementById("deleteAccountForm");
@@ -90,7 +105,9 @@ savePhotoButton?.addEventListener("click", async () => {
     }
 
     loggedUser.profile_photo = data.profile_photo;
-    profilePreview.src = data.profile_photo;
+    profilePreview.src =
+      getBrowserMediaUrl(data.profile_photo) ||
+      "/public/images/default-profile.svg";
     photoInput.value = "";
     showPhotoMessage(
       data.warning || "Foto atualizada com sucesso.",
@@ -195,8 +212,10 @@ async function loadAuthenticatedUser() {
     }
 
     loggedUser = await response.json();
-    if (profilePreview && loggedUser.profile_photo) {
-      profilePreview.src = loggedUser.profile_photo;
+    if (profilePreview) {
+      profilePreview.src =
+        getBrowserMediaUrl(loggedUser.profile_photo) ||
+        "/public/images/default-profile.svg";
     }
     const currentUsername = document.getElementById("current-username");
     if (currentUsername) {

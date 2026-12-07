@@ -3,4 +3,4 @@ ALTER TABLE users
   AFTER profile_photo;
 
 ALTER TABLE media
-  MODIFY status ENUM('pending', 'approved') NOT NULL DEFAULT 'pending';
+  MODIFY status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending';

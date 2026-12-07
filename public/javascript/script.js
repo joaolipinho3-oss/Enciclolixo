@@ -49,14 +49,23 @@ document.addEventListener("click", async (event) => {
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
       throw new Error(data.e || "Não foi possível atualizar a curtida.");
     }
 
-    likeButton.classList.toggle("Curtido", !liked);
-    likeButton.style.backgroundColor = !liked ? "green" : "#3e438b";
-    likeButton.textContent = !liked ? "✅Curtido" : "❤️Curtir";
+    const currentCount = Number(likeButton.dataset.likeCount) || 0;
+    const nextCount = Math.max(0, currentCount + (liked ? -1 : 1));
+    updateLikeButton(likeButton, nextCount, !liked);
   } catch (error) {
     console.error("Erro ao atualizar curtida:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível atualizar a curtida.",
+      "error",
+    );
   } finally {
     likeButton.disabled = false;
   }
@@ -198,7 +207,10 @@ function createPostElement(post) {
   likeButton.className = "btn-like";
   likeButton.type = "button";
   likeButton.dataset.postId = postId;
-  likeButton.textContent = "❤️Curtir";
+  const likeCount = Number.isFinite(Number(post.like_count))
+    ? Math.max(0, Number(post.like_count))
+    : 0;
+  updateLikeButton(likeButton, likeCount, Number(post.liked_by_user) === 1);
 
   const commentButton = document.createElement("button");
   commentButton.className = "btn-comment";
@@ -338,6 +350,14 @@ function renderPosts(posts) {
   }
 
   posts.forEach((post) => postsList.appendChild(createPostElement(post)));
+}
+
+function updateLikeButton(button, count, liked) {
+  button.dataset.likeCount = String(count);
+  button.classList.toggle("Curtido", liked);
+  button.setAttribute("aria-pressed", String(liked));
+  button.style.backgroundColor = liked ? "green" : "#3e438b";
+  button.textContent = `${liked ? "✅Curtido" : "❤️Curtir"} · ${count}`;
 }
 
 async function loadPosts() {
@@ -877,7 +897,11 @@ async function loadComments(postId, modal) {
       { credentials: "include" },
     );
     if (!response.ok) {
-      throw new Error("Não foi possível carregar os comentários.");
+      const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível carregar os comentários.");
     }
 
     const comments = await response.json();
@@ -887,6 +911,12 @@ async function loadComments(postId, modal) {
     );
   } catch (error) {
     console.error("Erro ao carregar comentários:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível carregar os comentários.",
+      "error",
+    );
   }
 }
 
@@ -972,8 +1002,11 @@ document.addEventListener("submit", async (event) => {
         body: JSON.stringify({ content: commentText }),
       },
     );
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        return;
+      }
       throw new Error(data.e || "Não foi possível salvar o comentário.");
     }
 
@@ -981,6 +1014,12 @@ document.addEventListener("submit", async (event) => {
     commentForm.reset();
   } catch (error) {
     console.error("Erro ao salvar comentário:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível salvar o comentário.",
+      "error",
+    );
   } finally {
     if (submitButton) {
       submitButton.disabled = false;

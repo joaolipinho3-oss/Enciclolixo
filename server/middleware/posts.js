@@ -14,15 +14,23 @@ async function postExists(postId, postType = "community") {
 }
 
 // Lista posts da comunidade e inclui somente mídias aprovadas.
-routes.get("/", protectRoute, async (_req, res) => {
+routes.get("/", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
-              posts.title, posts.content, posts.created_at
+              posts.title, posts.content, posts.created_at,
+              (SELECT COUNT(*) FROM post_likes
+               WHERE post_likes.post_id = posts.id) AS like_count,
+              EXISTS (
+                SELECT 1 FROM post_likes
+                WHERE post_likes.post_id = posts.id
+                  AND post_likes.user_id = ?
+              ) AS liked_by_user
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.post_type = 'community'
-       ORDER BY posts.created_at DESC`
+       ORDER BY posts.created_at DESC`,
+      [req.user.id]
     );
 
     if (postList.length === 0) {
@@ -108,13 +116,20 @@ routes.get("/me", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
-              posts.title, posts.content, posts.created_at
+              posts.title, posts.content, posts.created_at,
+              (SELECT COUNT(*) FROM post_likes
+               WHERE post_likes.post_id = posts.id) AS like_count,
+              EXISTS (
+                SELECT 1 FROM post_likes
+                WHERE post_likes.post_id = posts.id
+                  AND post_likes.user_id = ?
+              ) AS liked_by_user
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.author = ?
          AND posts.post_type = 'community'
        ORDER BY posts.created_at DESC`,
-      [req.user.id],
+      [req.user.id, req.user.id],
     );
 
     if (postList.length === 0) {

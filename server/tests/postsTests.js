@@ -76,5 +76,25 @@ describe("Teste de criação de post", () => {
     assert.equal(result.body.title, "Título de teste");
     assert.equal(result.body.content, "Conteúdo de teste");
     assert.equal(result.body.type, "text");
+
+    const feed = await request("/posts", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    const feedPost = feed.body.find((post) => post.id === createdPostId);
+    assert.ok(feedPost, "O post criado não apareceu no feed.");
+    assert.equal(Number(feedPost.like_count), 0);
+    assert.equal(Number(feedPost.liked_by_user), 0);
+
+    const profile = await request("/posts/me", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    const profilePost = profile.body.find((post) => post.id === createdPostId);
+    assert.ok(profilePost, "O post criado não apareceu no perfil.");
+    assert.equal(Number(profilePost.like_count), 0);
+    assert.equal(Number(profilePost.liked_by_user), 0);
   });
 });

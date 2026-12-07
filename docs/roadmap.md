@@ -13,11 +13,11 @@ código atual.
 - armazenar o JWT em cookie HttpOnly;
 - restringir publicação do catálogo e moderação de mídia a moderadores;
 - não salvar senha nem token no `localStorage`;
-- mostrar sucesso e erros do login na interface.
+- mostrar sucesso e erros do login na interface;
+- padronizar sessões expiradas com uma notificação visual compartilhada pelo
+  módulo de interface.
 
 **Ainda falta:**
-
-- padronizar o tratamento visual de sessão expirada nas diferentes páginas;
 - evitar preencher automaticamente as credenciais de demonstração no formulário
   de login.
 

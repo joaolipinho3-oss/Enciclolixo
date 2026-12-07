@@ -1,4 +1,7 @@
-import { showNotification } from "./interface.js";
+import {
+  handleApiSessionError,
+  showNotification,
+} from "./interface.js";
 
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
@@ -184,7 +187,11 @@ async function loadAuthenticatedUser() {
     });
 
     if (!response.ok) {
-      throw new Error("Sua sessão expirou. Faça login novamente.");
+      handleApiSessionError(response);
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 2000);
+      return;
     }
 
     loggedUser = await response.json();

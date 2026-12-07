@@ -1,4 +1,7 @@
-import { showNotification } from "./interface.js";
+import {
+  handleApiSessionError,
+  showNotification,
+} from "./interface.js";
 
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
@@ -452,6 +455,11 @@ async function restoreAuthenticatedUser() {
     });
 
     if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        updateAuthUI(null);
+        clearPosts();
+        return;
+      }
       loggedUser = null;
       updateAuthUI(null);
       return;

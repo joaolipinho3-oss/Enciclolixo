@@ -73,6 +73,11 @@ it(
           headers: { Cookie: sessionCookie },
         });
         assert.equal(deleted.response.status, 200);
+        assert.equal(
+          deleted.body.warning,
+          undefined,
+          "A conta foi removida, mas a limpeza da foto remota falhou.",
+        );
       }
     }
   },

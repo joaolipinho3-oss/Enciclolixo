@@ -51,6 +51,10 @@ Para bancos que já executaram `moderation.sql`, aplique
 `docs/sql/media_rejection.sql` uma vez para habilitar o estado `rejected`,
 usado para novas tentativas de remoção quando o Cloudinary estiver indisponível.
 
+Antes de atualizar o servidor para enviar fotos de perfil ao Cloudinary, aplique
+`docs/sql/profile_photo_cloudinary.sql` uma vez. Essa migração adiciona o campo
+`users.profile_photo_public_id`, usado para substituir e remover o asset remoto.
+
 Não existe rota pública para alterar papéis. Usuários autenticados podem criar
 posts da comunidade; somente moderadores podem criar itens do catálogo e
 aprovar mídias. O envio de mídia exige autenticação e que o post associado
@@ -58,8 +62,9 @@ pertença ao usuário autenticado.
 
 ## Mídias
 
-Os arquivos são armazenados no Cloudinary, dentro da pasta
-`enciclolixo/media`. `media.public_id` permite substituir ou remover um arquivo
-remoto. Um upload novo começa com estado `pending`; o feed inclui somente
+As mídias são armazenadas no Cloudinary, dentro da pasta `enciclolixo/media`;
+as fotos de perfil ficam em `enciclolixo/profiles`. Os campos `media.public_id`
+e `users.profile_photo_public_id` permitem substituir ou remover os assets
+remotos. Um upload novo começa com estado `pending`; o feed inclui somente
 mídias `approved`. O catálogo inclui apenas itens de moderadores com mídia
 aprovada; os posts da comunidade também podem ser publicados sem mídia.

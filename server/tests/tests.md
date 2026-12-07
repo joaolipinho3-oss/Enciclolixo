@@ -138,6 +138,19 @@ Esse teste:
 Não defina manualmente o cabeçalho `Content-Type` nesse teste. O `FormData`
 gera automaticamente o `boundary` necessário para o upload.
 
+## Foto de perfil
+
+Para validar que a atualização de foto retorna uma URL do Cloudinary, configure
+`TEST_PROFILE_PHOTO_PATH` com uma imagem JPG, PNG ou WebP válida e execute:
+
+```bash
+TEST_PROFILE_PHOTO_PATH="./server/tests/media/profile.png" \
+node --test server/tests/profilePhotoTests.js
+```
+
+Esse teste cria uma conta descartável, envia a foto ao endpoint autenticado e
+exclui a conta ao final.
+
 ## O que é testado
 
 Os testes conferem se:

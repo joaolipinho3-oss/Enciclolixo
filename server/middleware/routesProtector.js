@@ -67,7 +67,8 @@ export async function protectRoute(req, res, next) {
 
   try {
     const [users] = await pool.execute(
-      `SELECT id, username, email, bio, profile_photo, role
+      `SELECT id, username, email, bio, profile_photo,
+              profile_photo_public_id, role
        FROM users
        WHERE id = ?
        LIMIT 1`,

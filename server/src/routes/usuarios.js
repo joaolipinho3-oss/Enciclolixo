@@ -5,20 +5,17 @@ import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
 import {protectRoute, requireOwner} from "../../middleware/routesProtector.js";
+import {
+  deleteFromCloudinary,
+  uploadToCloudinary,
+} from "../services/cloudinary.js";
 
 const routes = Router();
 const photosDirectory = fileURLToPath(new URL("../../../public/Photos", import.meta.url));
-fs.mkdirSync(photosDirectory, { recursive: true });
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: photosDirectory,
-    filename: (_req, file, callback) => {
-      callback(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`);
-    }
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -69,6 +66,17 @@ function removeManagedPhoto(photoUrl) {
   const photoFile = getManagedPhotoFile(photoUrl);
   if (photoFile && fs.existsSync(photoFile)) {
     fs.unlinkSync(photoFile);
+  }
+}
+
+async function removeCloudinaryPhoto(publicId) {
+  if (!publicId) {
+    return;
+  }
+
+  const result = await deleteFromCloudinary(publicId, "image");
+  if (result && !["ok", "not found"].includes(result.result)) {
+    throw new Error(`Cloudinary não confirmou a remoção: ${result.result}`);
   }
 }
 
@@ -231,17 +239,37 @@ routes.put(
       return res.status(400).json({ e: "Envie uma imagem JPG, PNG ou WebP." });
     }
 
-    const photoPath = `/public/Photos/${req.file.filename}`;
+    let uploadedPhoto;
+    try {
+      uploadedPhoto = await uploadToCloudinary(req.file, {
+        folder: "enciclolixo/profiles",
+        resourceType: "image",
+      });
+    } catch (error) {
+      console.error("Erro ao enviar foto de perfil ao Cloudinary:", error);
+      return res.status(500).json({ e: "Não foi possível enviar a foto." });
+    }
+
+    if (!uploadedPhoto?.secure_url || !uploadedPhoto.public_id) {
+      try {
+        await removeCloudinaryPhoto(uploadedPhoto?.public_id);
+      } catch (error) {
+        console.error("Não foi possível remover o upload incompleto:", error);
+      }
+      return res.status(500).json({ e: "O Cloudinary não retornou os dados da foto." });
+    }
 
     try {
       const [result] = await pool.execute(
-        "UPDATE users SET profile_photo = ? WHERE id = ?",
-        [photoPath, req.user.id]
+        `UPDATE users
+         SET profile_photo = ?, profile_photo_public_id = ?
+         WHERE id = ?`,
+        [uploadedPhoto.secure_url, uploadedPhoto.public_id, req.user.id],
       );
 
       if (result.affectedRows === 0) {
         try {
-          removeManagedPhoto(photoPath);
+          await removeCloudinaryPhoto(uploadedPhoto.public_id);
         } catch (cleanupError) {
           console.error("Não foi possível remover a foto enviada:", cleanupError);
         }
@@ -249,7 +277,7 @@ routes.put(
       }
     } catch (error) {
       try {
-        removeManagedPhoto(photoPath);
+        await removeCloudinaryPhoto(uploadedPhoto.public_id);
       } catch (cleanupError) {
         console.error("Não foi possível remover a foto enviada após falha:", cleanupError);
       }
@@ -257,23 +285,36 @@ routes.put(
       return res.status(500).json({ e: "Não foi possível atualizar a foto." });
     }
 
-    let warning;
+    const warnings = [];
+    if (req.user.profile_photo_public_id !== uploadedPhoto.public_id) {
+      try {
+        await removeCloudinaryPhoto(req.user.profile_photo_public_id);
+      } catch (error) {
+        console.error(
+          "Foto atualizada, mas não foi possível remover a foto anterior do Cloudinary:",
+          error,
+        );
+        warnings.push("Não foi possível remover a foto anterior do Cloudinary.");
+      }
+    }
     try {
       removeManagedPhoto(req.user.profile_photo);
     } catch (error) {
       console.error("Foto atualizada, mas não foi possível remover a foto anterior:", error);
-      warning = "A foto foi atualizada, mas não foi possível remover a imagem anterior.";
+      warnings.push("Não foi possível remover a foto local anterior.");
     }
 
     return res.json({
-      profile_photo: photoPath,
-      ...(warning ? { warning } : {})
+      profile_photo: uploadedPhoto.secure_url,
+      ...(warnings.length
+        ? { warning: `A foto foi atualizada. ${warnings.join(" ")}` }
+        : {})
     });
   }
 );
 
 // DELETE /usuarios/:id
-// Exclui a conta autenticada e remove sua foto local, se houver.
+// Exclui a conta autenticada e remove sua foto remota ou local legada.
 routes.delete("/:id", protectRoute, requireOwner, async (req, res) => {
   try {
     const [result] = await pool.execute(
@@ -289,17 +330,25 @@ routes.delete("/:id", protectRoute, requireOwner, async (req, res) => {
     return res.status(500).json({ e: "Não foi possível excluir o usuário." });
   }
 
-  let warning;
+  const warnings = [];
+  try {
+    await removeCloudinaryPhoto(req.user.profile_photo_public_id);
+  } catch (error) {
+    console.error("Conta excluída, mas não foi possível remover a foto do Cloudinary:", error);
+    warnings.push("Não foi possível remover a foto do Cloudinary.");
+  }
   try {
     removeManagedPhoto(req.user.profile_photo);
   } catch (error) {
     console.error("Conta excluída, mas não foi possível remover a foto:", error);
-    warning = "A conta foi excluída, mas não foi possível remover a foto anterior.";
+    warnings.push("Não foi possível remover a foto local anterior.");
   }
 
   return res.json({
     message: "Usuário excluído com sucesso.",
-    ...(warning ? { warning } : {})
+    ...(warnings.length
+      ? { warning: `A conta foi excluída. ${warnings.join(" ")}` }
+      : {})
   });
 });
 

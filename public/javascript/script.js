@@ -224,10 +224,10 @@ function createPostElement(post) {
     </form>
     <ul class="comments-list"></ul>
   `;
-  //Editar e deletar, botões.
   const editPostButton = document.createElement("button");
-  editPostButton.className = "btn-edit-post";
+  editPostButton.className = "btn-edit";
   editPostButton.type = "button";
+  editPostButton.dataset.postId = postId;
   editPostButton.textContent = "✏️Editar Post";
 
   const deleteButton = document.createElement("button");
@@ -236,62 +236,85 @@ function createPostElement(post) {
   deleteButton.dataset.postId = postId;
   deleteButton.textContent = "🗑️Excluir";
 
-  //Eventos para os botões de editar e deletar
-editPostButton.addEventListener('click', async (e) => {
-  const postId = e.target.dataset.postId;
-  if (!postId) return;
-  
-  try {
-    const response = await fetch(`/api/posts/${postId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: novoConteudo })
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      showNotification(errorData.error || "Não foi possível editar o post", "error");
+  editPostButton.addEventListener("click", async () => {
+    const title = window.prompt("Edite o título do post:", postTitle.textContent);
+    if (title === null) {
       return;
     }
-    
-    // Atualizar UI com novo conteúdo
-    document.querySelector(`[data-id="${postId}"] .post-text`).textContent = novoConteudo;
-    showNotification("Post editado com sucesso!", "success");
-    
-  } catch (err) {
-    showNotification("Erro ao editar post", "error");
-  }
-});
 
-deleteButton.addEventListener('click', async (e) => {
-  const postId = e.target.dataset.postId;
-  if (!postId) return;
-  
-  // Confirmar exclusão (pode usar alerta nativo ou modal customizado)
-  if (!confirm('Tem certeza que deseja excluir este post?')) return;
-  
-  try {
-    const response = await fetch(`/api/posts/${postId}`, {
-      method: 'DELETE'
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      showNotification(errorData.error || "Não foi possível excluir o post", "error");
+    const content = window.prompt("Edite o conteúdo do post:", postText.textContent);
+    if (content === null) {
       return;
     }
-    
-    // Remover elemento do DOM e mostrar notificação de sucesso
-    document.querySelector(`[data-id="${postId}"]`).remove();
-    showNotification("Post excluído com sucesso!", "success");
-    
-  } catch (err) {
-    showNotification("Erro ao excluir post", "error");
-  }
-});
 
-  
-  if (loggedUser?.id === post.author_id || loggedUser?.role === "moderator") {
+    if (!title.trim() || title.trim().length > 200 || !content.trim()) {
+      showNotification(
+        "O título deve ter até 200 caracteres e o conteúdo não pode ficar vazio.",
+        "error",
+      );
+      return;
+    }
+
+    editPostButton.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(postId)}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, content }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível editar o post.");
+      }
+
+      postTitle.textContent = data.title;
+      postText.textContent = data.content;
+      showNotification("Post editado com sucesso.", "success");
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível editar o post.",
+        "error",
+      );
+    } finally {
+      editPostButton.disabled = false;
+    }
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    if (!window.confirm("Tem certeza de que deseja excluir este post?")) {
+      return;
+    }
+
+    deleteButton.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(postId)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível excluir o post.");
+      }
+
+      article.remove();
+      showNotification("Post excluído com sucesso.", "success");
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível excluir o post.",
+        "error",
+      );
+      deleteButton.disabled = false;
+    }
+  });
+
+  if (loggedUser && String(loggedUser.id) === String(post.author)) {
     postActions.append(deleteButton, editPostButton);
   }
   postActions.append(likeButton, commentButton, commentsButton);

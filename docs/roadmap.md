@@ -54,11 +54,11 @@ código atual.
 - criar itens do catálogo apenas com descrição e mídia;
 - exibir miniaturas clicáveis no catálogo;
 - carregar e enviar comentários;
-- adicionar e remover curtidas.
+- adicionar e remover curtidas;
+- editar e excluir posts próprios usando os endpoints existentes.
 
 **Ainda falta no front-end:**
 
-- conectar edição e exclusão de posts aos endpoints existentes;
 - carregar e mostrar o estado inicial das curtidas quando o feed abre;
 - mostrar erros de comentários e curtidas na interface, não somente no console.
 

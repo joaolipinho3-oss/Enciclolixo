@@ -154,7 +154,10 @@ function createPostElement(post) {
 
   const postMedia = document.createElement("div");
   postMedia.className = "post-media";
-  for (const media of post.media ?? []) {
+  const visibleMedia = isProfilePage
+    ? (post.media ?? []).filter((media) => media.status === "approved")
+    : post.media ?? [];
+  for (const media of visibleMedia) {
     const mediaLink = document.createElement("a");
     mediaLink.className = "post-media-link";
     mediaLink.href = media.url;
@@ -176,10 +179,12 @@ function createPostElement(post) {
     mediaLink.appendChild(mediaElement);
     postMedia.appendChild(mediaLink);
   }
-  if (!post.media?.length) {
+  if (!visibleMedia.length) {
     const emptyMedia = document.createElement("div");
     emptyMedia.className = "post-media-placeholder";
-    emptyMedia.textContent = "Sem mídia anexada";
+    emptyMedia.textContent = isProfilePage
+      ? "Sem mídia publicada"
+      : "Sem mídia anexada";
     postMedia.appendChild(emptyMedia);
   }
 
@@ -262,10 +267,7 @@ async function loadPosts() {
       throw new Error("A resposta da API de posts é inválida.");
     }
 
-    const visiblePosts = isProfilePage
-      ? data.filter((post) => String(post.author) === String(loggedUser.id))
-      : data;
-    renderPosts(visiblePosts);
+    renderPosts(data);
   } catch (error) {
     console.error("Erro ao carregar posts:", error);
   }

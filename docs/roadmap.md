@@ -29,14 +29,14 @@ código atual.
 - trocar o nome de usuário e a foto;
 - editar a bio e excluir a própria conta;
 - carregar os dados do usuário autenticado na interface;
-- carregar no perfil os posts disponíveis do usuário pela API.
+- carregar no perfil os posts disponíveis do usuário pela API;
+- exibir no perfil os posts próprios, incluindo posts sem mídia aprovada,
+  utilizando a consulta `/posts/me`;
+- substituir o nome fixo de demonstração da página de configurações.
 
 **Ainda falta:**
-
-- substituir os textos e a foto de exemplo que ainda aparecem como conteúdo
-  inicial do perfil;
-- exibir no perfil os posts do usuário que ainda não estão publicados no feed,
-  como posts sem mídia aprovada.
+- revisar se algum outro texto ou foto de demonstração reaparece em perfis
+  carregados por bancos antigos ou dados externos.
 ## 3. Comunidade e catálogo
 
 **Pronto no backend:**

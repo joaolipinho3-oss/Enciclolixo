@@ -103,6 +103,56 @@ routes.post("/", protectRoute, async (req, res) => {
     });
   }
 });
+// Rota de posts perfil consulta
+routes.get("/me", protectRoute, async (req, res) => {
+  try {
+    const [postList] = await pool.execute(
+      `SELECT posts.id, posts.author, users.username AS author_name,
+              posts.title, posts.content, posts.created_at
+       FROM posts
+       INNER JOIN users ON users.id = posts.author
+       WHERE posts.author = ?
+         AND posts.post_type = 'community'
+       ORDER BY posts.created_at DESC`,
+      [req.user.id],
+    );
+
+    if (postList.length === 0) {
+      return res.json([]);
+    }
+
+    const postIds = postList.map((post) => post.id);
+    const placeholders = postIds.map(() => "?").join(", ");
+
+    const [mediaList] = await pool.execute(
+      `SELECT id, post_id, url, media_type, status
+       FROM media
+       WHERE post_id IN (${placeholders})
+       ORDER BY id ASC`,
+      postIds,
+    );
+
+    const mediaByPostId = new Map();
+
+    for (const media of mediaList) {
+      const medias = mediaByPostId.get(media.post_id) ?? [];
+      medias.push(media);
+      mediaByPostId.set(media.post_id, medias);
+    }
+
+    return res.json(
+      postList.map((post) => ({
+        ...post,
+        media: mediaByPostId.get(post.id) ?? [],
+      })),
+    );
+  } catch (error) {
+    console.error("Erro ao consultar perfil:", error);
+    return res.status(500).json({
+      e: "Não foi possível carregar os posts do perfil.",
+    });
+  }
+});
 
 // Lista os comentários de um post.
 routes.get("/:postId/comments", protectRoute, async (req, res) => {
@@ -350,5 +400,7 @@ routes.delete("/:id", protectRoute, async (req, res) => {
     });
   }
 });
+
+
 
 export default routes;

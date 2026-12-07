@@ -20,3 +20,9 @@ export function showNotification(message, status = "info", duration = 3000) {
     }
   }, duration);
 }
+
+export function expiredSectionMessage() {
+  let message = "A seção expirou. Por favor, atualize a página.";
+
+  showNotification(message, "error", 5000);
+}

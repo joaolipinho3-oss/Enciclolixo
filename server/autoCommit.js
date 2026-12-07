@@ -134,11 +134,11 @@ const watcher = chokidar.watch('.', {
     persistent: true
 });
 
-watcher.on('add', scheduleStage);
-watcher.on('change', scheduleStage);
-watcher.on('unlink', scheduleStage);
-watcher.on('addDir', scheduleStage);
-watcher.on('unlinkDir', scheduleStage);
+watcher.on('add', agendarAtualizacaoStage);
+watcher.on('change', agendarAtualizacaoStage);
+watcher.on('unlink', agendarAtualizacaoStage);
+watcher.on('addDir', agendarAtualizacaoStage);
+watcher.on('unlinkDir', agendarAtualizacaoStage);
 
 watcher.on('ready', () => {
     console.log('\n======================================');

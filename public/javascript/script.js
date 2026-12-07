@@ -224,7 +224,76 @@ function createPostElement(post) {
     </form>
     <ul class="comments-list"></ul>
   `;
+  //Editar e deletar, botões.
+  const editPostButton = document.createElement("button");
+  editPostButton.className = "btn-edit-post";
+  editPostButton.type = "button";
+  editPostButton.textContent = "✏️Editar Post";
 
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "btn-delete";
+  deleteButton.type = "button";
+  deleteButton.dataset.postId = postId;
+  deleteButton.textContent = "🗑️Excluir";
+
+  //Eventos para os botões de editar e deletar
+editPostButton.addEventListener('click', async (e) => {
+  const postId = e.target.dataset.postId;
+  if (!postId) return;
+  
+  try {
+    const response = await fetch(`/api/posts/${postId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: novoConteudo })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      showNotification(errorData.error || "Não foi possível editar o post", "error");
+      return;
+    }
+    
+    // Atualizar UI com novo conteúdo
+    document.querySelector(`[data-id="${postId}"] .post-text`).textContent = novoConteudo;
+    showNotification("Post editado com sucesso!", "success");
+    
+  } catch (err) {
+    showNotification("Erro ao editar post", "error");
+  }
+});
+
+deleteButton.addEventListener('click', async (e) => {
+  const postId = e.target.dataset.postId;
+  if (!postId) return;
+  
+  // Confirmar exclusão (pode usar alerta nativo ou modal customizado)
+  if (!confirm('Tem certeza que deseja excluir este post?')) return;
+  
+  try {
+    const response = await fetch(`/api/posts/${postId}`, {
+      method: 'DELETE'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      showNotification(errorData.error || "Não foi possível excluir o post", "error");
+      return;
+    }
+    
+    // Remover elemento do DOM e mostrar notificação de sucesso
+    document.querySelector(`[data-id="${postId}"]`).remove();
+    showNotification("Post excluído com sucesso!", "success");
+    
+  } catch (err) {
+    showNotification("Erro ao excluir post", "error");
+  }
+});
+
+  
+  if (loggedUser?.id === post.author_id || loggedUser?.role === "moderator") {
+    postActions.append(deleteButton, editPostButton);
+  }
   postActions.append(likeButton, commentButton, commentsButton);
   article.append(postMedia, postTitle, postText, postActions, commentModal);
   return article;

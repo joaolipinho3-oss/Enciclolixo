@@ -246,7 +246,10 @@ async function loadPosts() {
   }
 
   try {
-    const response = await fetch(`${postsApiUrl}/posts`, {
+    const postsUrl = isProfilePage
+      ? `${postsApiUrl}/posts/me`
+      : `${postsApiUrl}/posts`;
+    const response = await fetch(postsUrl, {
       credentials: "include",
     });
     const data = await response.json();

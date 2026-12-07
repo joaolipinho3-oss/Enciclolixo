@@ -72,6 +72,9 @@ USER_ROOT_PASSWORD=uma_senha_forte
 Não compartilhe nem versione o `.env`. Use valores próprios; não coloque
 credenciais reais em exemplos ou no repositório. `USER_ROOT`,
 `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` precisam estar configuradas juntas.
+O frontend usa a mesma origem em que foi aberto para chamar a API. Se o
+frontend e a API forem publicados em origens diferentes, configure
+`NODE_API_URL` com a origem exata do frontend, incluindo protocolo e porta.
 Quando o servidor inicia, cria ou atualiza essa conta e garante que ela tenha
 papel de moderador. A senha é salva com bcrypt.
 

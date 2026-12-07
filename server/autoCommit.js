@@ -1,11 +1,12 @@
+
 import { execFileSync } from "node:child_process";
 import chokidar from "chokidar";
 import readline from "node:readline";
 
-const [, , type] = process.argv;
+const [, , tipo] = process.argv;
 
-if (!type) {
-    console.error("Uso: node autoCommit.js <type>");
+if (!tipo) {
+    console.error("Uso: node autoCommit.js <tipo>");
     process.exit(1);
 }
 
@@ -17,115 +18,116 @@ let staging = false;
 const terminal = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
-}); // Interface terminal
+});
 
 function git(args) {
-    return execFileSync("git", args, { 
+    return execFileSync("git", args, {
         encoding: "utf-8",
         stdio: ["inherit", "pipe", "pipe"]
     }).trim();
 }
 
-//Staging
+// Atualizar staging
 function atualizarStage() {
-    if(staging) return;
+    if (staging || esperandoConfirmacao) return;
+
     staging = true;
-    
+
     try {
-        git(['add', '-A']);
-        console.log('\n[STAGE] Alterações atualizadas.');
+        git(["add", "-A"]);
+        console.log("\n[STAGE] Alterações atualizadas.");
     } catch (error) {
-        console.error("Erro ao atualizar o stage:", error);
+        console.error("Erro ao atualizar staging:", error.message);
     } finally {
         staging = false;
     }
 }
 
-//git add limite temporizador
+// Agendar atualização do staging
 function agendarAtualizacaoStage() {
-    if (stagingTemporizador) {
-        clearTimeout(stagingTemporizador);
-    }
+    if (esperandoConfirmacao) return;
+
+    clearTimeout(stagingTemporizador);
+
     stagingTemporizador = setTimeout(() => {
         atualizarStage();
         stagingTemporizador = null;
-    }, 1000); // 1 segundo
+    }, 1000);
 }
 
-// Commit
-function mensagemCommit(mensagem) {
+// Preparar commit
+function prepararCommit(mensagem) {
     try {
-        git(['commit', '-m', mensagem]);
         clearTimeout(stagingTemporizador);
+        atualizarStage();
 
-         const stagedFiles = git([
-            'diff',
-            '--cached',
-            '--name-only'
+        const arquivos = git([
+            "diff",
+            "--cached",
+            "--name-only"
         ]);
-         if (!stagedFiles) {
-            console.log('\nNenhuma alteração encontrada.');
+
+        if (!arquivos) {
+            console.log("\nNenhuma alteração encontrada.");
             return;
         }
-        pendingMessage = message;
-        awaitingConfirmation = true;
 
+        mensagemPendente = mensagem;
+        esperandoConfirmacao = true;
 
-        console.log(`[COMMIT] Commit realizado com a mensagem: "${mensagem}"`);
-    
-        
-        
-        console.log('\n========== COMMIT PREPARADO ==========');
-        console.log(`Mensagem: ${type}: ${pendingMessage}`);
+        console.log("\n========== COMMIT PREPARADO ==========");
+        console.log(`Mensagem: ${tipo}: ${mensagemPendente}`);
 
-        console.log('\nArquivos envolvidos:');
-        console.log(stagedFiles);
+        console.log("\nArquivos envolvidos:");
+        console.log(arquivos);
 
-        console.log('\nResumo das alterações:');
-        console.log(git(['diff', '--cached', '--stat']));
+        console.log("\nResumo das alterações:");
+
+        console.log(
+            git(["diff", "--cached", "--stat"])
+        );
 
         console.log('\nDigite "final" para confirmar.');
         console.log('Digite "cancelar" para desistir.');
-    
+
     } catch (error) {
-        console.error("Erro ao realizar o commit:", error);
+        console.error("Erro ao preparar commit:", error.message);
     }
 }
 
-function confirmCommit() {
+// Confirmar commit
+function confirmarCommit() {
     try {
-        // Captura alterações feitas após a preparação
-        clearTimeout(stagingTimer);
-        updateStage();
+        const mensagem = `${tipo}: ${mensagemPendente}`;
 
-        const message = `${type}: ${pendingMessage}`;
+        git(["commit", "-m", mensagem]);
 
-        git(['commit', '-m', message]);
+        console.log("\nCommit realizado com sucesso!");
+        console.log(mensagem);
 
-        console.log('\nCommit realizado com sucesso!');
-        console.log(message);
+        mensagemPendente = null;
+        esperandoConfirmacao = false;
 
-        pendingMessage = null;
-        awaitingConfirmation = false;
-
-        console.log('\nPrepare o próximo bloco lógico.');
+        console.log("\nPrepare o próximo bloco lógico.");
 
     } catch (error) {
         console.error(
-            '\nErro ao realizar commit:',
+            "\nErro ao realizar commit:",
             error.stderr?.toString().trim() || error.message
         );
     }
 }
 
+// Verificar repositório
 try {
-    git(['rev-parse', '--is-inside-work-tree']);
+    git(["rev-parse", "--is-inside-work-tree"]);
 } catch {
-    console.error('Erro: diretório não é um repositório Git.');
+    console.error("Erro: diretório não é um repositório Git.");
     process.exit(1);
 }
 
-const watcher = chokidar.watch('.', {
+// Monitoramento
+const watcher = chokidar.watch(".", {
     ignored: [
         /(^|[\/\\])\.git([\/\\]|$)/,
         /(^|[\/\\])node_modules([\/\\]|$)/
@@ -134,22 +136,21 @@ const watcher = chokidar.watch('.', {
     persistent: true
 });
 
-watcher.on('add', agendarAtualizacaoStage);
-watcher.on('change', agendarAtualizacaoStage);
-watcher.on('unlink', agendarAtualizacaoStage);
-watcher.on('addDir', agendarAtualizacaoStage);
-watcher.on('unlinkDir', agendarAtualizacaoStage);
+watcher.on("all", (evento, caminho) => {
+    console.log(`[${evento}] ${caminho}`);
+    agendarAtualizacaoStage();
+});
 
-watcher.on('ready', () => {
-    console.log('\n======================================');
-    console.log('       GERENCIADOR DE COMMITS');
-    console.log('======================================');
+watcher.on("ready", () => {
+    console.log("\n======================================");
+    console.log("       GERENCIADOR DE COMMITS");
+    console.log("======================================");
 
-    console.log(`Tipo de commit: ${type}`);
-    console.log('Monitoramento em tempo real ativo.');
+    console.log(`Tipo de commit: ${tipo}`);
+    console.log("Monitoramento em tempo real ativo.");
 
-    console.log('\nComandos:');
-    console.log('- Escreva a mensagem do bloco lógico.');
+    console.log("\nComandos:");
+    console.log("- Escreva a mensagem do bloco lógico.");
     console.log('- Digite "final" para confirmar.');
     console.log('- Digite "cancelar" para desistir.');
     console.log('- Digite "sair" para encerrar.\n');
@@ -157,50 +158,51 @@ watcher.on('ready', () => {
     terminal.prompt();
 });
 
-watcher.on('error', error => {
-    console.error('Erro no monitoramento:', error);
+watcher.on("error", error => {
+    console.error("Erro no monitoramento:", error);
 });
 
-terminal.on('line', input => {
-    const value = input.trim();
+// Entrada do terminal
+terminal.on("line", input => {
+    const valor = input.trim();
 
-    if (!value) {
+    if (!valor) {
         terminal.prompt();
         return;
     }
 
-    if (value.toLowerCase() === 'sair') {
-        clearTimeout(stagingTimer);
+    if (valor.toLowerCase() === "sair") {
+        clearTimeout(stagingTemporizador);
         watcher.close();
         terminal.close();
         return;
     }
 
-    if (awaitingConfirmation) {
+    if (esperandoConfirmacao) {
+        if (valor.toLowerCase() === "final") {
+            confirmarCommit();
 
-        if (value.toLowerCase() === 'final') {
-            confirmCommit();
+        } else if (valor.toLowerCase() === "cancelar") {
+            console.log("\nConfirmação cancelada.");
+            console.log("As alterações continuam no staging.");
 
-        } else if (value.toLowerCase() === 'cancelar') {
-            console.log('\nConfirmação cancelada.');
-            console.log('As alterações continuam no staging.');
-
-            pendingMessage = null;
-            awaitingConfirmation = false;
+            mensagemPendente = null;
+            esperandoConfirmacao = false;
 
         } else {
             console.log('\nDigite "final" ou "cancelar".');
         }
 
     } else {
-        prepareCommit(value);
+        prepararCommit(valor);
     }
 
     terminal.prompt();
 });
 
-terminal.on('close', () => {
-    clearTimeout(stagingTimer);
+terminal.on("close", () => {
+    clearTimeout(stagingTemporizador);
     watcher.close();
-    console.log('\nGerenciador encerrado.');
+
+    console.log("\nGerenciador encerrado.");
 });

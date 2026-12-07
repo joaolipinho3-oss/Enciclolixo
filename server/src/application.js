@@ -34,6 +34,7 @@ application.use("/medias", mediaRoutes);
 application.use("/posts", postRoutes);
 application.use("/catalog", catalogRoutes);
 application.use("/public", express.static(publicDirectory));
+application.use("/Photos", express.static(path.join(publicDirectory, "Photos")));
 application.use(express.static(htmlDirectory));
 
 application.get("/", (_request, response) => {

@@ -1,4 +1,7 @@
-import { showNotification } from "./interface.js";
+import {
+  handleApiSessionError,
+  showNotification,
+} from "./interface.js";
 
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
@@ -78,18 +81,21 @@ savePhotoButton?.addEventListener("click", async () => {
 
   try {
     const resposta = await fetch(
-      `${apiBaseUrl}/usuarios/${encodeURIComponent(loggedUser.id)}/photo`,
+      `${apiBaseUrl}/usuarios/me/photo`,
       { method: "PUT", body: formData, credentials: "include" },
     );
     const data = await resposta.json();
     if (!resposta.ok) {
-      throw new Error(data.error || "Não foi possível salvar a foto.");
+      throw new Error(data.e || data.error || "Não foi possível salvar a foto.");
     }
 
     loggedUser.profile_photo = data.profile_photo;
     profilePreview.src = data.profile_photo;
     photoInput.value = "";
-    showPhotoMessage("Foto atualizada com sucesso.");
+    showPhotoMessage(
+      data.warning || "Foto atualizada com sucesso.",
+      Boolean(data.warning),
+    );
   } catch (error) {
     showPhotoMessage(
       error instanceof Error ? error.message : "Erro de conexão com a API.",
@@ -144,11 +150,18 @@ async function deleteAccount() {
     }
 
     if (!resposta.ok) {
-      throw new Error(data.error || "Não foi possível excluir a conta.");
+      throw new Error(data.e || data.error || "Não foi possível excluir a conta.");
     }
 
-    showSettingsMessage("Conta excluída com sucesso.");
-    window.location.href = "index.html";
+    if (data.warning) {
+      showSettingsMessage(data.warning, true);
+      window.setTimeout(() => {
+        window.location.href = "index.html";
+      }, 3000);
+    } else {
+      showSettingsMessage("Conta excluída com sucesso.");
+      window.location.href = "index.html";
+    }
   } catch (error) {
     showSettingsMessage(
       //Erro de instância tratado
@@ -174,7 +187,11 @@ async function loadAuthenticatedUser() {
     });
 
     if (!response.ok) {
-      throw new Error("Sua sessão expirou. Faça login novamente.");
+      handleApiSessionError(response);
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 2000);
+      return;
     }
 
     loggedUser = await response.json();

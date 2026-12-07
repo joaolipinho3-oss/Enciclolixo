@@ -1,4 +1,7 @@
-import { showNotification } from "./interface.js";
+import {
+  handleApiSessionError,
+  showNotification,
+} from "./interface.js";
 
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
@@ -46,14 +49,23 @@ document.addEventListener("click", async (event) => {
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
       throw new Error(data.e || "Não foi possível atualizar a curtida.");
     }
 
-    likeButton.classList.toggle("Curtido", !liked);
-    likeButton.style.backgroundColor = !liked ? "green" : "#3e438b";
-    likeButton.textContent = !liked ? "✅Curtido" : "❤️Curtir";
+    const currentCount = Number(likeButton.dataset.likeCount) || 0;
+    const nextCount = Math.max(0, currentCount + (liked ? -1 : 1));
+    updateLikeButton(likeButton, nextCount, !liked);
   } catch (error) {
     console.error("Erro ao atualizar curtida:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível atualizar a curtida.",
+      "error",
+    );
   } finally {
     likeButton.disabled = false;
   }
@@ -69,6 +81,7 @@ const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
+const sidebarProfilePhoto = document.querySelector(".sidebar-profile-photo");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
 const moderatorUploadButton = document.querySelector(".uploadSource");
@@ -94,8 +107,13 @@ function updateAuthUI(user) {
   if (profileEmail) {
     profileEmail.textContent = user?.email || "Faça login para ver seu perfil.";
   }
-  if (profilePhoto && user?.profile_photo) {
-    profilePhoto.src = user.profile_photo;
+  if (profilePhoto) {
+    profilePhoto.src =
+      user?.profile_photo || "/public/images/default-profile.svg";
+  }
+  if (sidebarProfilePhoto) {
+    sidebarProfilePhoto.src =
+      user?.profile_photo || "/public/images/default-profile.svg";
   }
   if (profileUserName && user?.username) {
     profileUserName.textContent = user.username;
@@ -148,7 +166,10 @@ function createPostElement(post) {
 
   const postMedia = document.createElement("div");
   postMedia.className = "post-media";
-  for (const media of post.media ?? []) {
+  const visibleMedia = isProfilePage
+    ? (post.media ?? []).filter((media) => media.status === "approved")
+    : post.media ?? [];
+  for (const media of visibleMedia) {
     const mediaLink = document.createElement("a");
     mediaLink.className = "post-media-link";
     mediaLink.href = media.url;
@@ -170,10 +191,12 @@ function createPostElement(post) {
     mediaLink.appendChild(mediaElement);
     postMedia.appendChild(mediaLink);
   }
-  if (!post.media?.length) {
+  if (!visibleMedia.length) {
     const emptyMedia = document.createElement("div");
     emptyMedia.className = "post-media-placeholder";
-    emptyMedia.textContent = "Sem mídia anexada";
+    emptyMedia.textContent = isProfilePage
+      ? "Sem mídia publicada"
+      : "Sem mídia anexada";
     postMedia.appendChild(emptyMedia);
   }
 
@@ -184,7 +207,10 @@ function createPostElement(post) {
   likeButton.className = "btn-like";
   likeButton.type = "button";
   likeButton.dataset.postId = postId;
-  likeButton.textContent = "❤️Curtir";
+  const likeCount = Number.isFinite(Number(post.like_count))
+    ? Math.max(0, Number(post.like_count))
+    : 0;
+  updateLikeButton(likeButton, likeCount, Number(post.liked_by_user) === 1);
 
   const commentButton = document.createElement("button");
   commentButton.className = "btn-comment";
@@ -210,7 +236,99 @@ function createPostElement(post) {
     </form>
     <ul class="comments-list"></ul>
   `;
+  const editPostButton = document.createElement("button");
+  editPostButton.className = "btn-edit";
+  editPostButton.type = "button";
+  editPostButton.dataset.postId = postId;
+  editPostButton.textContent = "✏️Editar Post";
 
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "btn-delete";
+  deleteButton.type = "button";
+  deleteButton.dataset.postId = postId;
+  deleteButton.textContent = "🗑️Excluir";
+
+  editPostButton.addEventListener("click", async () => {
+    const title = window.prompt("Edite o título do post:", postTitle.textContent);
+    if (title === null) {
+      return;
+    }
+
+    const content = window.prompt("Edite o conteúdo do post:", postText.textContent);
+    if (content === null) {
+      return;
+    }
+
+    if (!title.trim() || title.trim().length > 200 || !content.trim()) {
+      showNotification(
+        "O título deve ter até 200 caracteres e o conteúdo não pode ficar vazio.",
+        "error",
+      );
+      return;
+    }
+
+    editPostButton.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(postId)}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, content }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível editar o post.");
+      }
+
+      postTitle.textContent = data.title;
+      postText.textContent = data.content;
+      showNotification("Post editado com sucesso.", "success");
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível editar o post.",
+        "error",
+      );
+    } finally {
+      editPostButton.disabled = false;
+    }
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    if (!window.confirm("Tem certeza de que deseja excluir este post?")) {
+      return;
+    }
+
+    deleteButton.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(postId)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível excluir o post.");
+      }
+
+      article.remove();
+      showNotification("Post excluído com sucesso.", "success");
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível excluir o post.",
+        "error",
+      );
+      deleteButton.disabled = false;
+    }
+  });
+
+  if (loggedUser && String(loggedUser.id) === String(post.author)) {
+    postActions.append(deleteButton, editPostButton);
+  }
   postActions.append(likeButton, commentButton, commentsButton);
   article.append(postMedia, postTitle, postText, postActions, commentModal);
   return article;
@@ -234,13 +352,24 @@ function renderPosts(posts) {
   posts.forEach((post) => postsList.appendChild(createPostElement(post)));
 }
 
+function updateLikeButton(button, count, liked) {
+  button.dataset.likeCount = String(count);
+  button.classList.toggle("Curtido", liked);
+  button.setAttribute("aria-pressed", String(liked));
+  button.style.backgroundColor = liked ? "green" : "#3e438b";
+  button.textContent = `${liked ? "✅Curtido" : "❤️Curtir"} · ${count}`;
+}
+
 async function loadPosts() {
   if (!postsList || !loggedUser) {
     return;
   }
 
   try {
-    const response = await fetch(`${postsApiUrl}/posts`, {
+    const postsUrl = isProfilePage
+      ? `${postsApiUrl}/posts/me`
+      : `${postsApiUrl}/posts`;
+    const response = await fetch(postsUrl, {
       credentials: "include",
     });
     const data = await response.json();
@@ -253,10 +382,7 @@ async function loadPosts() {
       throw new Error("A resposta da API de posts é inválida.");
     }
 
-    const visiblePosts = isProfilePage
-      ? data.filter((post) => String(post.author) === String(loggedUser.id))
-      : data;
-    renderPosts(visiblePosts);
+    renderPosts(data);
   } catch (error) {
     console.error("Erro ao carregar posts:", error);
   }
@@ -441,6 +567,11 @@ async function restoreAuthenticatedUser() {
     });
 
     if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        updateAuthUI(null);
+        clearPosts();
+        return;
+      }
       loggedUser = null;
       updateAuthUI(null);
       return;
@@ -766,7 +897,11 @@ async function loadComments(postId, modal) {
       { credentials: "include" },
     );
     if (!response.ok) {
-      throw new Error("Não foi possível carregar os comentários.");
+      const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível carregar os comentários.");
     }
 
     const comments = await response.json();
@@ -776,6 +911,12 @@ async function loadComments(postId, modal) {
     );
   } catch (error) {
     console.error("Erro ao carregar comentários:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível carregar os comentários.",
+      "error",
+    );
   }
 }
 
@@ -861,8 +1002,11 @@ document.addEventListener("submit", async (event) => {
         body: JSON.stringify({ content: commentText }),
       },
     );
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        return;
+      }
       throw new Error(data.e || "Não foi possível salvar o comentário.");
     }
 
@@ -870,6 +1014,12 @@ document.addEventListener("submit", async (event) => {
     commentForm.reset();
   } catch (error) {
     console.error("Erro ao salvar comentário:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível salvar o comentário.",
+      "error",
+    );
   } finally {
     if (submitButton) {
       submitButton.disabled = false;
@@ -909,29 +1059,30 @@ if (editStatusButton && bioText) {
     const novaBio = bioText.textContent.trim();
 
     try {
-      const requisicao = await fetch(
-        `http://localhost:3000/usuarios/${loggedUser.id}/bio`,
-        {
-          method: "PUT",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            bio: novaBio,
-          }),
+      const requisicao = await fetch("http://localhost:3000/usuarios/me/bio", {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ bio: novaBio }),
+      });
+      const resposta = await requisicao.json().catch(() => ({}));
       if (!requisicao.ok) {
-        throw new Error("Não foi possível atualizar a bio: ", requisicao.error);
+        throw new Error(
+          resposta.e || "Não foi possível atualizar a bio.",
+        );
       }
-      const resposta = await requisicao.json();
 
       loggedUser.bio = resposta.bio;
       bioText.textContent = resposta.bio;
       bioText.contentEditable = "false";
     } catch (error) {
       console.error("Erro ao atualizar a bio: ", error);
+      showNotification(
+        error instanceof Error ? error.message : "Não foi possível atualizar a bio.",
+        "error",
+      );
     }
   });
 

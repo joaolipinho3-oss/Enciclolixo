@@ -80,8 +80,9 @@ TEST_PASSWORD="@Senha123" \
 node --test server/tests/postsTests.js
 ```
 
-O teste faz login, usa o cookie da sessão e envia uma requisição autenticada
-para criar o post.
+O teste faz login, cria um post autenticado, confere os dados iniciais de
+curtidas no feed e no perfil, verifica a atualização após curtir e remove a
+curtida antes de encerrar.
 
 ### Teste de upload de mídia
 

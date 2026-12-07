@@ -14,15 +14,23 @@ async function postExists(postId, postType = "community") {
 }
 
 // Lista posts da comunidade e inclui somente mídias aprovadas.
-routes.get("/", protectRoute, async (_req, res) => {
+routes.get("/", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
-              posts.title, posts.content, posts.created_at
+              posts.title, posts.content, posts.created_at,
+              (SELECT COUNT(*) FROM post_likes
+               WHERE post_likes.post_id = posts.id) AS like_count,
+              EXISTS (
+                SELECT 1 FROM post_likes
+                WHERE post_likes.post_id = posts.id
+                  AND post_likes.user_id = ?
+              ) AS liked_by_user
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.post_type = 'community'
-       ORDER BY posts.created_at DESC`
+       ORDER BY posts.created_at DESC`,
+      [req.user.id]
     );
 
     if (postList.length === 0) {
@@ -100,6 +108,63 @@ routes.post("/", protectRoute, async (req, res) => {
     console.error("Erro ao criar post:", error);
     return res.status(500).json({
       e: "Não foi possível criar o post."
+    });
+  }
+});
+// Rota de posts perfil consulta
+routes.get("/me", protectRoute, async (req, res) => {
+  try {
+    const [postList] = await pool.execute(
+      `SELECT posts.id, posts.author, users.username AS author_name,
+              posts.title, posts.content, posts.created_at,
+              (SELECT COUNT(*) FROM post_likes
+               WHERE post_likes.post_id = posts.id) AS like_count,
+              EXISTS (
+                SELECT 1 FROM post_likes
+                WHERE post_likes.post_id = posts.id
+                  AND post_likes.user_id = ?
+              ) AS liked_by_user
+       FROM posts
+       INNER JOIN users ON users.id = posts.author
+       WHERE posts.author = ?
+         AND posts.post_type = 'community'
+       ORDER BY posts.created_at DESC`,
+      [req.user.id, req.user.id],
+    );
+
+    if (postList.length === 0) {
+      return res.json([]);
+    }
+
+    const postIds = postList.map((post) => post.id);
+    const placeholders = postIds.map(() => "?").join(", ");
+
+    const [mediaList] = await pool.execute(
+      `SELECT id, post_id, url, media_type, status
+       FROM media
+       WHERE post_id IN (${placeholders})
+       ORDER BY id ASC`,
+      postIds,
+    );
+
+    const mediaByPostId = new Map();
+
+    for (const media of mediaList) {
+      const medias = mediaByPostId.get(media.post_id) ?? [];
+      medias.push(media);
+      mediaByPostId.set(media.post_id, medias);
+    }
+
+    return res.json(
+      postList.map((post) => ({
+        ...post,
+        media: mediaByPostId.get(post.id) ?? [],
+      })),
+    );
+  } catch (error) {
+    console.error("Erro ao consultar perfil:", error);
+    return res.status(500).json({
+      e: "Não foi possível carregar os posts do perfil.",
     });
   }
 });
@@ -350,5 +415,7 @@ routes.delete("/:id", protectRoute, async (req, res) => {
     });
   }
 });
+
+
 
 export default routes;

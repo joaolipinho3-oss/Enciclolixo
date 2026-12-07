@@ -13,13 +13,14 @@ código atual.
 - armazenar o JWT em cookie HttpOnly;
 - restringir publicação do catálogo e moderação de mídia a moderadores;
 - não salvar senha nem token no `localStorage`;
-- mostrar sucesso e erros do login na interface.
+- mostrar sucesso e erros do login na interface;
+- exibir uma notificação compartilhada quando a restauração da sessão com
+  `/auth/me` detectar uma sessão expirada;
+- não preencher o formulário com credenciais de demonstração.
 
 **Ainda falta:**
-
-- padronizar o tratamento visual de sessão expirada nas diferentes páginas;
-- evitar preencher automaticamente as credenciais de demonstração no formulário
-  de login.
+- aplicar o tratamento visual padronizado a respostas `401` de todas as ações
+  autenticadas, não apenas durante a restauração da sessão e alguns fluxos.
 
 ## 2. Perfil e conta
 
@@ -29,14 +30,14 @@ código atual.
 - trocar o nome de usuário e a foto;
 - editar a bio e excluir a própria conta;
 - carregar os dados do usuário autenticado na interface;
-- carregar no perfil os posts disponíveis do usuário pela API.
+- carregar no perfil os posts disponíveis do usuário pela API;
+- exibir no perfil os posts próprios, incluindo posts sem mídia aprovada,
+  utilizando a consulta `/posts/me`;
+- remover valores fixos de demonstração dos campos do perfil e das configurações.
 
 **Ainda falta:**
-
-- substituir os textos e a foto de exemplo que ainda aparecem como conteúdo
-  inicial do perfil;
-- exibir no perfil os posts do usuário que ainda não estão publicados no feed,
-  como posts sem mídia aprovada.
+- auditar dados históricos do banco: valores antigos de nome, bio ou foto não
+  podem ser confirmados apenas pela revisão do código.
 
 ## 3. Comunidade e catálogo
 
@@ -55,13 +56,14 @@ código atual.
 - criar itens do catálogo apenas com descrição e mídia;
 - exibir miniaturas clicáveis no catálogo;
 - carregar e enviar comentários;
-- adicionar e remover curtidas.
+- adicionar e remover curtidas;
+- editar e excluir posts próprios usando os endpoints existentes;
+- carregar a contagem e o estado inicial das curtidas no feed e no perfil;
+- mostrar erros de carregamento e envio de comentários e de curtidas na interface.
 
 **Ainda falta no front-end:**
 
-- conectar edição e exclusão de posts aos endpoints existentes;
-- carregar e mostrar o estado inicial das curtidas quando o feed abre;
-- mostrar erros de comentários e curtidas na interface, não somente no console.
+- nenhuma pendência identificada nesta lista.
 
 ## 4. Mídias e moderação
 
@@ -74,12 +76,13 @@ código atual.
 - exibir no catálogo mídias aprovadas de moderadores e na comunidade as mídias
   aprovadas quando existirem;
 - disponibilizar a fila e a ação de aprovação na interface;
-- editar e excluir mídias próprias pela API.
+- editar e excluir mídias pela API para moderadores;
+- exibir erros nos fluxos conectados de publicação e upload.
 
 **Ainda falta no front-end:**
 
-- mostrar erros de publicação e upload na interface em todos os casos;
-- conectar à interface a edição e a exclusão de mídias existentes.
+- conectar à interface a edição e a exclusão de mídias existentes, hoje
+  disponíveis apenas pela API para moderadores.
 
 ## 5. Testes e documentação
 
@@ -97,8 +100,8 @@ código atual.
 
 ## Ordem para continuar
 
-1. Carregar o estado inicial das curtidas e exibi-lo nos cards.
-2. Conectar edição e exclusão de posts e mídias à interface.
-3. Melhorar a apresentação de erros e de sessão expirada.
-4. Completar o perfil com posts não publicados e remover os dados de exemplo.
-5. Ampliar a cobertura automatizada de mídia, moderação e interface.
+1. Conectar edição e exclusão de mídias existentes à interface de moderação.
+2. Padronizar o tratamento de sessão expirada em todas as ações autenticadas.
+3. Auditar nomes, bios e fotos históricos no banco de dados.
+4. Cobrir automaticamente aprovação, edição e exclusão de mídias.
+5. Ampliar os testes automatizados da interface e dos fluxos de moderação.

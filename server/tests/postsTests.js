@@ -82,7 +82,9 @@ describe("Teste de criação de post", () => {
         Cookie: sessionCookie
       }
     });
-    const feedPost = feed.body.find((post) => post.id === createdPostId);
+    const feedPost = feed.body.find(
+      (post) => String(post.id) === String(createdPostId)
+    );
     assert.ok(feedPost, "O post criado não apareceu no feed.");
     assert.equal(Number(feedPost.like_count), 0);
     assert.equal(Number(feedPost.liked_by_user), 0);
@@ -92,9 +94,39 @@ describe("Teste de criação de post", () => {
         Cookie: sessionCookie
       }
     });
-    const profilePost = profile.body.find((post) => post.id === createdPostId);
+    const profilePost = profile.body.find(
+      (post) => String(post.id) === String(createdPostId)
+    );
     assert.ok(profilePost, "O post criado não apareceu no perfil.");
     assert.equal(Number(profilePost.like_count), 0);
     assert.equal(Number(profilePost.liked_by_user), 0);
+
+    const liked = await request(`/posts/${createdPostId}/like`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(liked.response.status, 204);
+
+    const updatedFeed = await request("/posts", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    const updatedPost = updatedFeed.body.find(
+      (post) => String(post.id) === String(createdPostId)
+    );
+    assert.ok(updatedPost, "O post curtido não apareceu no feed.");
+    assert.equal(Number(updatedPost.like_count), 1);
+    assert.equal(Number(updatedPost.liked_by_user), 1);
+
+    const unliked = await request(`/posts/${createdPostId}/like`, {
+      method: "DELETE",
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(unliked.response.status, 204);
   });
 });

@@ -55,12 +55,13 @@ código atual.
 - exibir miniaturas clicáveis no catálogo;
 - carregar e enviar comentários;
 - adicionar e remover curtidas;
-- editar e excluir posts próprios usando os endpoints existentes.
+- editar e excluir posts próprios usando os endpoints existentes;
+- carregar a contagem e o estado inicial das curtidas no feed e no perfil;
+- mostrar erros de carregamento e envio de comentários e de curtidas na interface.
 
 **Ainda falta no front-end:**
 
-- carregar e mostrar o estado inicial das curtidas quando o feed abre;
-- mostrar erros de comentários e curtidas na interface, não somente no console.
+- nenhum item pendente identificado nesta lista.
 
 ## 4. Mídias e moderação
 

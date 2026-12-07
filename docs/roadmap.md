@@ -76,9 +76,12 @@ código atual.
 - incluir na fila de moderação as mídias pendentes enviadas por usuários
   autenticados comuns, com aprovação restrita a moderadores; envios anônimos
   não fazem parte do escopo atual;
+- permitir que moderadores rejeitem uma mídia pendente, removendo o arquivo e
+  mantendo o post associado;
 - exibir no catálogo mídias aprovadas de moderadores e na comunidade as mídias
   aprovadas quando existirem;
 - disponibilizar a fila e a ação de aprovação na interface;
+- disponibilizar a ação de rejeição na fila de moderação;
 - editar e excluir mídias pela API para moderadores;
 - exibir erros nos fluxos conectados de publicação e upload.
 
@@ -98,8 +101,8 @@ código atual.
 
 **Ainda falta:**
 
-- testar automaticamente que mídias de usuários comuns aparecem na fila e
-  podem ser aprovadas por moderadores, e que usuários comuns não podem aprovar;
+- testar automaticamente que mídias enviadas por usuários comuns podem ser
+  aprovadas por moderadores e que usuários comuns não podem aprovar;
 - cobrir automaticamente edição e exclusão de mídias;
 - ampliar os testes automatizados da interface e dos fluxos de moderação.
 
@@ -108,6 +111,5 @@ código atual.
 1. Conectar edição e exclusão de mídias existentes à interface de moderação.
 2. Padronizar o tratamento de sessão expirada em todas as ações autenticadas.
 3. Auditar nomes, bios e fotos históricos no banco de dados.
-4. Testar a aprovação de mídias enviadas por usuários comuns e a autorização
-   exclusiva de moderadores.
+4. Completar testes de aprovação, edição e exclusão de mídias para moderadores.
 5. Ampliar os testes automatizados da interface e dos fluxos de moderação.

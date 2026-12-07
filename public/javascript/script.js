@@ -477,9 +477,9 @@ async function loadCatalog() {
   }
 }
 
-async function loadPendingMedia() {
+async function loadPendingMedia({ notifyOnError = true } = {}) {
   if (!pendingMediaList || loggedUser?.role !== "moderator") {
-    return;
+    return false;
   }
 
   try {
@@ -499,34 +499,102 @@ async function loadPendingMedia() {
       const emptyMessage = document.createElement("p");
       emptyMessage.textContent = "Não há mídias aguardando aprovação.";
       pendingMediaList.appendChild(emptyMessage);
-      return;
+      return true;
     }
 
     for (const media of data) {
       const item = document.createElement("article");
       item.className = "pending-media-item";
       const description = document.createElement("p");
-      description.textContent = `${media.content} — ${media.author_name}`;
-      const preview = document.createElement(media.media_type === "video" ? "video" : "img");
-      preview.src = media.url;
-      if (media.media_type === "video") {
-        preview.controls = true;
-      } else {
-        preview.alt = `Mídia pendente: ${media.content}`;
+      const cleanupPending = media.status === "rejected";
+      description.textContent = cleanupPending
+        ? `Remoção do arquivo pendente — ${media.content} — ${media.author_name}`
+        : `${media.content} — ${media.author_name}`;
+      if (!cleanupPending) {
+        const preview = document.createElement(media.media_type === "video" ? "video" : "img");
+        preview.src = media.url;
+        if (media.media_type === "video") {
+          preview.controls = true;
+        } else {
+          preview.alt = `Mídia pendente: ${media.content}`;
+        }
+        item.appendChild(preview);
       }
-      const approveButton = document.createElement("button");
-      approveButton.className = "approve-media";
-      approveButton.type = "button";
-      approveButton.dataset.mediaId = media.id;
-      approveButton.textContent = "Aprovar";
-      item.append(description, preview, approveButton);
+      if (!cleanupPending) {
+        const approveButton = document.createElement("button");
+        approveButton.className = "approve-media";
+        approveButton.type = "button";
+        approveButton.dataset.mediaId = media.id;
+        approveButton.textContent = "Aprovar";
+        item.appendChild(approveButton);
+      }
+      const rejectButton = document.createElement("button");
+      rejectButton.className = "reject-media";
+      rejectButton.type = "button";
+      rejectButton.dataset.mediaId = media.id;
+      rejectButton.textContent = cleanupPending
+        ? "Tentar remoção novamente"
+        : "Rejeitar";
+      item.append(description, rejectButton);
       pendingMediaList.appendChild(item);
     }
+    return true;
   } catch (error) {
     console.error("Erro ao carregar mídias pendentes:", error);
-    showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+    if (notifyOnError) {
+      showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+    }
+    return false;
   }
 }
+
+document.addEventListener("click", async (event) => {
+  const rejectButton = event.target.closest(".reject-media");
+  if (!rejectButton || loggedUser?.role !== "moderator") {
+    return;
+  }
+
+  if (
+    !window.confirm(
+      "Rejeitar e remover esta mídia? O post e o texto serão mantidos.",
+    )
+  ) {
+    return;
+  }
+
+  rejectButton.disabled = true;
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/medias/${encodeURIComponent(rejectButton.dataset.mediaId)}/reject`,
+      { method: "DELETE", credentials: "include" },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível rejeitar a mídia.");
+    }
+
+    if (await loadPendingMedia({ notifyOnError: false })) {
+      showNotification(
+        "Mídia rejeitada e removida. O post foi mantido.",
+        "success",
+      );
+    } else {
+      rejectButton.closest(".pending-media-item")?.remove();
+      showNotification(
+        "Mídia rejeitada, mas não foi possível atualizar a fila. Recarregue a página.",
+        "error",
+      );
+    }
+  } catch (error) {
+    console.error("Erro ao rejeitar mídia:", error);
+    await loadPendingMedia({ notifyOnError: false });
+    showNotification(
+      error instanceof Error ? error.message : "Não foi possível rejeitar a mídia.",
+      "error",
+    );
+    rejectButton.disabled = false;
+  }
+});
 
 document.addEventListener("click", async (event) => {
   const approveButton = event.target.closest(".approve-media");

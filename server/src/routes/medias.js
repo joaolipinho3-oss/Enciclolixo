@@ -1,18 +1,16 @@
 import { Router } from "express";
 import multer from "multer";
-import { v2 as cloudinary } from "cloudinary";
 import pool from "../config/db.js";
+import {
+  deleteFromCloudinary,
+  uploadToCloudinary,
+} from "../services/cloudinary.js";
 import {
   protectRoute,
   requireModerator,
 } from "../../middleware/routesProtector.js";
 
 const routes = Router();
-cloudinary.config({
-  cloud_name: process.env.CLOUD_NAME,
-  api_key: process.env.API_KEY,
-  api_secret: process.env.API_SECRETE || process.env.API_SECRET,
-});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -26,37 +24,6 @@ const upload = multer({
     );
   },
 });
-
-function uploadToCloudinary(file) {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: "enciclolixo/media",
-        resource_type: "auto",
-      },
-      (error, result) => {
-        if (error) {
-          reject(error);
-          return;
-        }
-        resolve(result);
-      },
-    );
-
-    stream.end(file.buffer);
-  });
-}
-
-function deleteFromCloudinary(publicId, resourceType) {
-  if (!publicId) {
-    return Promise.resolve();
-  }
-
-  return cloudinary.uploader.destroy(publicId, {
-    resource_type: resourceType,
-    invalidate: true,
-  });
-}
 
 function parseUpload(request, response, next) {
   upload.single("media")(request, response, (error) => {
@@ -109,11 +76,6 @@ async function getOwnedMedia(mediaId, userId) {
   );
   return medias[0] ?? null;
 }
-cloudinary.config({
-  cloud_name: process.env.CLOUD_NAME,
-  api_key: process.env.API_KEY,
-  api_secret: process.env.API_SECRETE || process.env.API_SECRET,
-});
 
 // GET /medias
 routes.get("/", async (request, response) => {
@@ -156,7 +118,7 @@ routes.get(
        FROM media
        INNER JOIN posts ON posts.id = media.post_id
        INNER JOIN users ON users.id = posts.author
-       WHERE media.status = 'pending'
+       WHERE media.status IN ('pending', 'rejected')
        ORDER BY media.id ASC`,
       );
       return response.json(medias);
@@ -271,6 +233,127 @@ routes.put(
   },
 );
 
+// Rejeita uma mídia pendente sem excluir o post associado.
+routes.delete(
+  "/:id/reject",
+  protectRoute,
+  requireModerator,
+  async (request, response) => {
+    const mediaId = getMediaId(request, response);
+    if (!mediaId) {
+      return;
+    }
+
+    let media;
+    let connection;
+    let transactionOpen = false;
+
+    try {
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+      transactionOpen = true;
+
+      const [medias] = await connection.execute(
+        `SELECT id, public_id, media_type, status
+         FROM media
+         WHERE id = ?
+         LIMIT 1
+         FOR UPDATE`,
+        [mediaId],
+      );
+
+      if (medias.length === 0) {
+        await connection.rollback();
+        transactionOpen = false;
+        return response.status(404).json({ e: "Mídia não encontrada." });
+      }
+
+      if (!["pending", "rejected"].includes(medias[0].status)) {
+        await connection.rollback();
+        transactionOpen = false;
+        return response
+          .status(409)
+          .json({ e: "A mídia não está pendente de aprovação." });
+      }
+
+      media = medias[0];
+      if (media.status === "pending") {
+        const [result] = await connection.execute(
+          "UPDATE media SET status = 'rejected' WHERE id = ? AND status = 'pending'",
+          [mediaId],
+        );
+        if (result.affectedRows !== 1) {
+          await connection.rollback();
+          transactionOpen = false;
+          return response
+            .status(409)
+            .json({ e: "A mídia não está pendente de aprovação." });
+        }
+      }
+
+      await connection.commit();
+      transactionOpen = false;
+    } catch (error) {
+      if (transactionOpen) {
+        try {
+          await connection.rollback();
+        } catch (rollbackError) {
+          console.error("Erro ao reverter a rejeição da mídia:", rollbackError);
+        }
+      }
+
+      console.error("Erro ao rejeitar mídia:", error);
+      return response
+        .status(500)
+        .json({ e: "Não foi possível rejeitar a mídia." });
+    } finally {
+      connection?.release();
+    }
+
+    try {
+      const deletion = await deleteFromCloudinary(
+        media.public_id,
+        media.media_type,
+      );
+      if (deletion && !["ok", "not found"].includes(deletion.result)) {
+        throw new Error(`Cloudinary não confirmou a remoção: ${deletion.result}`);
+      }
+    } catch (error) {
+      console.error("Erro ao remover mídia rejeitada do Cloudinary:", error);
+      return response.status(503).json({
+        e: "A rejeição foi registrada, mas não foi possível remover o arquivo. Tente novamente.",
+      });
+    }
+
+    try {
+      const [result] = await pool.execute(
+        "DELETE FROM media WHERE id = ? AND status = 'rejected'",
+        [mediaId],
+      );
+      if (result.affectedRows === 1) {
+        return response.status(204).send();
+      }
+
+      const [remaining] = await pool.execute(
+        "SELECT id, status FROM media WHERE id = ? LIMIT 1",
+        [mediaId],
+      );
+      if (remaining.length === 0) {
+        return response.status(204).send();
+      }
+
+      return response
+        .status(409)
+        .json({ e: "A mídia mudou durante a rejeição. Atualize a fila." });
+    } catch (error) {
+      console.error("Erro ao remover o registro da mídia rejeitada:", error);
+      return response.status(500).json({
+        e: "O arquivo foi removido, mas não foi possível limpar o registro. Tente novamente.",
+      });
+    }
+  },
+);
+
 // PUT /medias/:id
 routes.put(
   "/:id",
@@ -292,6 +375,11 @@ routes.put(
       const currentMedia = await getOwnedMedia(mediaId, request.user.id);
       if (!currentMedia) {
         return response.status(404).json({ e: "Mídia não encontrada." });
+      }
+      if (currentMedia.status === "rejected") {
+        return response.status(409).json({
+          e: "A remoção desta mídia está pendente. Tente rejeitá-la novamente.",
+        });
       }
 
       const uploaded = await uploadToCloudinary(request.file);
@@ -346,6 +434,11 @@ routes.delete(
       const media = await getOwnedMedia(mediaId, request.user.id);
       if (!media) {
         return response.status(404).json({ e: "Mídia não encontrada." });
+      }
+      if (media.status === "rejected") {
+        return response.status(409).json({
+          e: "A remoção desta mídia está pendente. Tente rejeitá-la novamente.",
+        });
       }
 
       await pool.execute("DELETE FROM media WHERE id = ?", [mediaId]);

@@ -47,6 +47,10 @@ mídia. Contas cadastradas começam como `user`. Na inicialização, o servidor
 cria ou atualiza a conta indicada por `USER_ROOT`, `USER_ROOT_EMAIL` e
 `USER_ROOT_PASSWORD`, atribuindo o papel `moderator`.
 
+Para bancos que já executaram `moderation.sql`, aplique
+`docs/sql/media_rejection.sql` uma vez para habilitar o estado `rejected`,
+usado para novas tentativas de remoção quando o Cloudinary estiver indisponível.
+
 Não existe rota pública para alterar papéis. Usuários autenticados podem criar
 posts da comunidade; somente moderadores podem criar itens do catálogo e
 aprovar mídias. O envio de mídia exige autenticação e que o post associado

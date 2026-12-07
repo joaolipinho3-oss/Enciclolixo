@@ -94,21 +94,25 @@ O teste de mídia precisa de:
 - um arquivo de imagem ou vídeo válido;
 - as configurações do Cloudinary.
 
-Execute o teste informando `TEST_POST_ID` e `TEST_MEDIA_PATH`:
+Execute o teste informando `TEST_POST_ID` e `TEST_MEDIA_PATH`. Para executar
+também o teste de rejeição, informe as credenciais de uma conta moderadora em
+`TEST_MODERATOR_EMAIL` e `TEST_MODERATOR_PASSWORD`:
 
 ```bash
 TEST_EMAIL="email@test.com" \
 TEST_PASSWORD="@Senha123" \
 TEST_POST_ID="1" \
 TEST_MEDIA_PATH="./server/tests/media/imagem.jpg" \
+TEST_MODERATOR_EMAIL="moderador@test.com" \
+TEST_MODERATOR_PASSWORD="senha_do_moderador" \
 node --test server/tests/mediaTests.js
 ```
 
-`TEST_POST_ID` deve ser o ID de um post pertencente ao usuário informado em
-`TEST_EMAIL`. O arquivo indicado por `TEST_MEDIA_PATH` deve existir e ter um
-tipo aceito pela API, como `.jpg`, `.png` ou `.mp4`. Usuários comuns podem
-anexar mídia aos próprios posts da comunidade; a aprovação continua restrita a
-moderadores.
+`TEST_POST_ID` deve ser o ID de um post da comunidade pertencente ao usuário
+informado em `TEST_EMAIL`; o teste valida esse requisito antes do upload. O
+arquivo indicado por `TEST_MEDIA_PATH` deve existir e ter um tipo aceito pela
+API, como `.jpg`, `.png` ou `.mp4`. Usuários comuns podem anexar mídia aos
+próprios posts da comunidade; a aprovação continua restrita a moderadores.
 
 Se a API estiver em outro endereço, inclua `API_URL`:
 
@@ -127,7 +131,9 @@ Esse teste:
 2. guarda o cookie de autenticação;
 3. envia o arquivo no campo `media` e o ID no campo `post_id`;
 4. faz upload para `/medias`;
-5. encerra a sessão em `/auth/logout`.
+5. se as credenciais do moderador forem informadas, valida a rejeição da mídia
+   sem excluir o post associado;
+6. encerra as sessões em `/auth/logout`.
 
 Não defina manualmente o cabeçalho `Content-Type` nesse teste. O `FormData`
 gera automaticamente o `boundary` necessário para o upload.

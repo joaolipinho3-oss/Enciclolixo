@@ -66,14 +66,20 @@ autenticado.
 | Método e rota | Autenticação | Descrição |
 |---|---|---|
 | `GET /medias` | Não | Lista mídias aprovadas; aceita `post_id` positivo. |
-| `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação. |
+| `GET /medias/pending` | Moderador | Lista mídias aguardando aprovação ou com remoção pendente para nova tentativa. |
 | `POST /medias` | Dono do post | Envia mídia e associa a um post próprio; novos arquivos ficam pendentes. |
 | `PUT /medias/:id/approve` | Moderador | Aprova uma mídia pendente. |
+| `DELETE /medias/:id/reject` | Moderador | Rejeita e remove uma mídia do Cloudinary e do banco, mantendo o post associado; pode ser repetida para concluir uma remoção pendente. |
 | `PUT /medias/:id` | Moderador e dono do post | Substitui uma mídia; o novo arquivo fica pendente. |
 | `DELETE /medias/:id` | Moderador e dono do post | Remove a mídia do banco e do Cloudinary. |
 
 O upload usa `multipart/form-data` com `media` (imagem ou vídeo) e `post_id`.
 O limite é 50 MB. A API guarda URL, tipo, identificador do Cloudinary e status.
+Se o Cloudinary estiver indisponível durante uma rejeição, a API responde
+`503` e mantém a mídia com estado `rejected` na fila para nova tentativa. Esse
+estado não publica a mídia nos feeds nem no catálogo.
+Mídias nesse estado não podem ser substituídas ou removidas pela rota genérica;
+use novamente `DELETE /medias/:id/reject` para concluir a limpeza.
 
 ## Erros e autorização
 

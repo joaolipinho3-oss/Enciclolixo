@@ -11,7 +11,8 @@ e mídias aprovadas. Usuários autenticados também publicam posts na comunidade
 - posts da comunidade com título, descrição e mídia opcional para usuários
   autenticados;
 - catálogo Memeflix com descrição e mídia, publicado somente por moderadores;
-- fila de moderação: novas mídias ficam pendentes até serem aprovadas;
+- fila de moderação para aprovar ou rejeitar mídias pendentes; rejeitar remove
+  a mídia e mantém o post associado;
 - comentários e curtidas nos posts da comunidade, com contagem e estado
   individual das curtidas;
 - edição e exclusão dos próprios posts;

@@ -55,6 +55,11 @@ Antes de atualizar o servidor para enviar fotos de perfil ao Cloudinary, aplique
 `docs/sql/profile_photo_cloudinary.sql` uma vez. Essa migração adiciona o campo
 `users.profile_photo_public_id`, usado para substituir e remover o asset remoto.
 
+Antes de habilitar a exclusão de posts com mídias, aplique
+`docs/sql/post_media_deletion_jobs.sql` uma vez. A tabela guarda a fila durável
+de remoção dos assets do Cloudinary; o servidor tenta processá-la imediatamente
+e repete automaticamente as tentativas pendentes a cada 30 segundos.
+
 Não existe rota pública para alterar papéis. Usuários autenticados podem criar
 posts da comunidade; somente moderadores podem criar itens do catálogo e
 aprovar mídias. O envio de mídia exige autenticação e que o post associado

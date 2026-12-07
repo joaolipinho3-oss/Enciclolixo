@@ -246,7 +246,13 @@ function createPostElement(post) {
   deleteButton.className = "btn-delete";
   deleteButton.type = "button";
   deleteButton.dataset.postId = postId;
-  deleteButton.textContent = "🗑️Excluir";
+  const isPostAuthor =
+    loggedUser && String(loggedUser.id) === String(post.author);
+  const isModeratorDeletion =
+    loggedUser?.role === "moderator" && !isPostAuthor;
+  deleteButton.textContent = isModeratorDeletion
+    ? "🗑️Excluir (moderação)"
+    : "🗑️Excluir";
 
   editPostButton.addEventListener("click", async () => {
     const title = window.prompt("Edite o título do post:", postTitle.textContent);
@@ -297,7 +303,10 @@ function createPostElement(post) {
   });
 
   deleteButton.addEventListener("click", async () => {
-    if (!window.confirm("Tem certeza de que deseja excluir este post?")) {
+    const confirmationMessage = isModeratorDeletion
+      ? `Excluir permanentemente o post de ${post.author_name || "outro usuário"} e suas mídias?`
+      : "Tem certeza de que deseja excluir este post e suas mídias?";
+    if (!window.confirm(confirmationMessage)) {
       return;
     }
 
@@ -316,7 +325,10 @@ function createPostElement(post) {
       }
 
       article.remove();
-      showNotification("Post excluído com sucesso.", "success");
+      showNotification(
+        data.warning || "Post excluído com sucesso.",
+        data.cleanup_pending ? "error" : "success",
+      );
     } catch (error) {
       showNotification(
         error instanceof Error ? error.message : "Não foi possível excluir o post.",
@@ -326,8 +338,10 @@ function createPostElement(post) {
     }
   });
 
-  if (loggedUser && String(loggedUser.id) === String(post.author)) {
+  if (isPostAuthor) {
     postActions.append(deleteButton, editPostButton);
+  } else if (isModeratorDeletion) {
+    postActions.appendChild(deleteButton);
   }
   postActions.append(likeButton, commentButton, commentsButton);
   article.append(postMedia, postTitle, postText, postActions, commentModal);

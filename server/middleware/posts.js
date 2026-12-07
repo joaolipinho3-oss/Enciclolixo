@@ -1,5 +1,6 @@
 import { Router } from "express";
 import pool from "../src/config/db.js";
+import { processPendingPostMediaCleanup } from "../src/services/postMediaCleanup.js";
 import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
@@ -379,7 +380,7 @@ routes.put("/:id", protectRoute, async (req, res) => {
   }
 });
 
-// Exclui um post do usuário autenticado.
+// Exclui um post do autor ou, para posts da comunidade, de um moderador.
 routes.delete("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);
 
@@ -387,31 +388,113 @@ routes.delete("/:id", protectRoute, async (req, res) => {
     return res.status(400).json({ e: "ID de post inválido." });
   }
 
+  let connection;
+  let transactionOpen = false;
+
   try {
-    const [result] = await pool.execute(
-      "DELETE FROM posts WHERE id = ? AND author = ?",
-      [postId, req.user.id]
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    transactionOpen = true;
+
+    const [posts] = await connection.execute(
+      `SELECT id, author, post_type
+       FROM posts
+       WHERE id = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [postId],
     );
 
-    if (result.affectedRows === 0) {
-      const [posts] = await pool.execute(
-        "SELECT id FROM posts WHERE id = ? LIMIT 1",
-        [postId]
-      );
+    if (posts.length === 0) {
+      await connection.rollback();
+      transactionOpen = false;
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
 
-      return res.status(posts.length === 0 ? 404 : 403).json({
-        e:
-          posts.length === 0
-            ? "Post não encontrado."
-            : "Você não pode excluir este post."
+    const post = posts[0];
+    const isAuthor = Number(post.author) === Number(req.user.id);
+    const canModerateDelete =
+      req.user.role === "moderator" && post.post_type === "community";
+    if (!isAuthor && !canModerateDelete) {
+      await connection.rollback();
+      transactionOpen = false;
+      return res.status(403).json({
+        e: "Você não pode excluir este post.",
+      });
+    }
+
+    const [medias] = await connection.execute(
+      `SELECT public_id, media_type
+       FROM media
+       WHERE post_id = ?
+       FOR UPDATE`,
+      [postId],
+    );
+
+    for (const media of medias) {
+      if (media.public_id) {
+        await connection.execute(
+          `INSERT INTO post_media_deletion_jobs
+             (post_id, public_id, resource_type)
+           VALUES (?, ?, ?)`,
+          [postId, media.public_id, media.media_type],
+        );
+      }
+    }
+
+    const [result] = await connection.execute(
+      "DELETE FROM posts WHERE id = ?",
+      [postId],
+    );
+    if (result.affectedRows !== 1) {
+      await connection.rollback();
+      transactionOpen = false;
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await connection.commit();
+    transactionOpen = false;
+  } catch (error) {
+    if (transactionOpen) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error("Erro ao reverter a exclusão do post:", rollbackError);
+      }
+    }
+
+    console.error("Erro ao excluir post:", error);
+    return res.status(500).json({
+      e: "Não foi possível excluir o post."
+    });
+  } finally {
+    connection?.release();
+  }
+
+  try {
+    await processPendingPostMediaCleanup(postId);
+    const [jobs] = await pool.execute(
+      "SELECT COUNT(*) AS pending_count FROM post_media_deletion_jobs WHERE post_id = ?",
+      [postId],
+    );
+    if (Number(jobs[0].pending_count) > 0) {
+      return res.status(202).json({
+        cleanup_pending: true,
+        warning:
+          "Post excluído. A remoção de algumas mídias está pendente e será tentada novamente.",
       });
     }
 
     return res.status(204).send();
   } catch (error) {
-    console.error("Erro ao excluir post:", error);
-    return res.status(500).json({
-      e: "Não foi possível excluir o post."
+    console.error(
+      "Post excluído, mas não foi possível concluir a limpeza imediata das mídias:",
+      error,
+    );
+    return res.status(202).json({
+      cleanup_pending: true,
+      warning:
+        "Post excluído. A limpeza das mídias está pendente e será tentada novamente.",
     });
   }
 });

@@ -6,6 +6,7 @@ Aqui ficam os testes da API e o arquivo que ajuda a fazer os requests.
 
 - `apiTests.js`: testa as rotas do backend;
 - `postsTests.js`: testa a criação de posts;
+- `moderatorPostDeleteTests.js`: testa exclusão moderada de posts comuns;
 - `mediaTests.js`: testa o upload de uma imagem ou vídeo;
 - `requestTests.js`: faz os requests e lê as respostas.
 
@@ -83,6 +84,19 @@ node --test server/tests/postsTests.js
 O teste faz login, cria um post autenticado, confere os dados iniciais de
 curtidas no feed e no perfil, verifica a atualização após curtir e remove a
 curtida antes de encerrar.
+
+Para testar a exclusão por moderação, configure as credenciais de uma conta
+moderadora. O teste cria duas contas comuns descartáveis, verifica que a segunda
+não pode apagar o post da primeira e então confirma a remoção pelo moderador:
+
+Antes desse teste, aplique `docs/sql/post_media_deletion_jobs.sql` se ainda não
+existir a tabela de fila de limpeza no banco.
+
+```bash
+TEST_MODERATOR_EMAIL="moderador@test.com" \
+TEST_MODERATOR_PASSWORD="senha_do_moderador" \
+node --test server/tests/moderatorPostDeleteTests.js
+```
 
 ### Teste de upload de mídia
 

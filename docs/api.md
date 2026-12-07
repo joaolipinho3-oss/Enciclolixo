@@ -46,7 +46,7 @@ Senhas são salvas com bcrypt.
 | `GET /posts` | Sim | Lista posts da comunidade, com mídias aprovadas quando existirem. |
 | `POST /posts` | Sim | Cria post da comunidade com `title` (1–200 caracteres) e `content`; qualquer usuário autenticado pode publicar. |
 | `PUT /posts/:id` | Dono do post | Atualiza a descrição; exige título na comunidade e mantém `title = NULL` no catálogo. |
-| `DELETE /posts/:id` | Dono do post | Exclui o post. |
+| `DELETE /posts/:id` | Dono do post ou moderador (posts da comunidade) | Exclui o post e agenda a remoção de suas mídias do Cloudinary. Responde `204` quando concluída ou `202` enquanto houver limpeza pendente. |
 | `GET /posts/:postId/comments` | Sim | Lista comentários em ordem de criação. |
 | `POST /posts/:postId/comments` | Sim | Cria comentário com `content` entre 1 e 300 caracteres. |
 | `PUT /posts/:postId/like` | Sim | Cria curtida; chamadas repetidas não duplicam. |
@@ -57,8 +57,9 @@ Senhas são salvas com bcrypt.
 Os feeds incluem autor, descrição (`content`), data de criação e mídias
 aprovadas (`id`, `post_id`, `url`, `media_type`). Só posts da comunidade têm
 título e aceitam comentários ou curtidas. O catálogo não exibe nem aceita
-interações. Rotas de edição e exclusão validam que o recurso pertença ao usuário
-autenticado.
+interações. A edição exige que o recurso pertença ao usuário autenticado. A
+exclusão é permitida ao autor ou a um moderador para posts da comunidade;
+catálogos só podem ser excluídos por seu autor moderador.
 
 ## Mídias
 
@@ -85,7 +86,9 @@ use novamente `DELETE /medias/:id/reject` para concluir a limpeza.
 As respostas de erro usam JSON com a propriedade `e`. Os status mais comuns
 são `400` para dados inválidos, `401` para ausência ou invalidade de sessão,
 `403` para falta de permissão ou propriedade, `404` para recurso inexistente,
-`409` para conflito e `500` para falhas internas.
+`409` para conflito e `500` para falhas internas. A resposta `202` indica que o
+post foi excluído, mas a limpeza remota de uma ou mais mídias segue na fila e
+será repetida automaticamente.
 
 O papel é carregado do banco em cada request autenticado. Não envie um papel do
 usuário no corpo para obter permissões. A conta root é criada ou atualizada na

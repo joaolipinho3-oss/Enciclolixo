@@ -15,7 +15,8 @@ e mídias aprovadas. Usuários autenticados também publicam posts na comunidade
   a mídia e mantém o post associado;
 - comentários e curtidas nos posts da comunidade, com contagem e estado
   individual das curtidas;
-- edição e exclusão dos próprios posts;
+- edição e exclusão dos próprios posts; moderadores também podem excluir posts
+  da comunidade;
 - configurações e exclusão da própria conta.
 
 ## Publicações

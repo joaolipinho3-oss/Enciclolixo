@@ -110,6 +110,10 @@
   color: var(--text-color);
 }
 
+#catalogDescription {
+  resize: none;
+}
+
 
 
 .uploadSource {

@@ -8,7 +8,7 @@ routes.get("/", protectRoute, async (_req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
-              posts.content, posts.created_at
+              posts.content, posts.created_at, posts.category
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.post_type = 'catalog'

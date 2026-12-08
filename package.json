@@ -4,7 +4,8 @@
   "description": "Implementação da api para o servidor da Enciclolixo",
   "type": "module",
   "scripts": {
-    "start": "node --watch server/src/server.js"
+    "start": "node --watch server/src/server.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

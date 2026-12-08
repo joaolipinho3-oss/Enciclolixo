@@ -4,6 +4,7 @@ import { processPendingPostMediaCleanup } from "../src/services/postMediaCleanup
 import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
+const POST_CATEGORIES = ["trending", "cursed", "classic", "brainrot"];
 
 async function postExists(postId, postType = "community") {
   const [posts] = await pool.execute(
@@ -20,6 +21,7 @@ routes.get("/", protectRoute, async (req, res) => {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
               posts.title, posts.content, posts.created_at,
+              posts.category,
               (SELECT COUNT(*) FROM post_likes
                WHERE post_likes.post_id = posts.id) AS like_count,
               EXISTS (
@@ -73,7 +75,7 @@ routes.get("/", protectRoute, async (req, res) => {
 
 // Cria um post da comunidade.
 routes.post("/", protectRoute, async (req, res) => {
-  const { title, content } = req.body ?? {};
+  const { title, content, category } = req.body ?? {};
 
   if (
     typeof title !== "string" ||
@@ -87,14 +89,23 @@ routes.post("/", protectRoute, async (req, res) => {
     });
   }
 
+  const normalizedCategory =
+    typeof category === "string" && category ? category : null;
+  if (
+    normalizedCategory !== null &&
+    !POST_CATEGORIES.includes(normalizedCategory)
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+
   try {
     const normalizedTitle = title.trim();
     const normalizedContent = content.trim();
 
     const [result] = await pool.execute(
-      `INSERT INTO posts (author, title, content, type, post_type)
-       VALUES (?, ?, ?, ?, 'community')`,
-      [req.user.id, normalizedTitle, normalizedContent, "text"]
+      `INSERT INTO posts (author, title, content, type, post_type, category)
+       VALUES (?, ?, ?, ?, 'community', ?)`,
+      [req.user.id, normalizedTitle, normalizedContent, "text", normalizedCategory]
     );
 
     return res.status(201).json({
@@ -102,6 +113,7 @@ routes.post("/", protectRoute, async (req, res) => {
       author: req.user.id,
       title: normalizedTitle,
       content: normalizedContent,
+      category: normalizedCategory,
       type: "text",
       post_type: "community"
     });
@@ -118,6 +130,7 @@ routes.get("/me", protectRoute, async (req, res) => {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
               posts.title, posts.content, posts.created_at,
+              posts.category,
               (SELECT COUNT(*) FROM post_likes
                WHERE post_likes.post_id = posts.id) AS like_count,
               EXISTS (
@@ -300,6 +313,51 @@ routes.delete("/:postId/like", protectRoute, async (req, res) => {
     console.error("Erro ao remover curtida:", error);
     return res.status(500).json({
       e: "Não foi possível remover a curtida."
+    });
+  }
+});
+
+// Adiciona ou remove a categoria visual de um post. Apenas moderadores podem alterar.
+routes.put("/:id/category", protectRoute, async (req, res) => {
+  const postId = Number(req.params.id);
+  const category = req.body?.category;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (req.user.role !== "moderator") {
+    return res.status(403).json({ e: "Somente moderadores podem adicionar categorias." });
+  }
+
+  const normalizedCategory =
+    typeof category === "string" && category ? category : null;
+  if (
+    normalizedCategory !== null &&
+    !POST_CATEGORIES.includes(normalizedCategory)
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+
+  try {
+    const [posts] = await pool.execute(
+      `SELECT id FROM posts
+       WHERE id = ? AND post_type IN ('community', 'catalog')
+       LIMIT 1`,
+      [postId],
+    );
+    if (posts.length === 0) {
+      return res.status(404).json({ e: "Post ou item do catálogo não encontrado." });
+    }
+
+    await pool.execute(
+      "UPDATE posts SET category = ? WHERE id = ?",
+      [normalizedCategory, postId],
+    );
+    return res.json({ id: postId, category: normalizedCategory });
+  } catch (error) {
+    console.error("Erro ao atualizar categoria do post:", error);
+    return res.status(500).json({
+      e: "Não foi possível atualizar a categoria.",
     });
   }
 });

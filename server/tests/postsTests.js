@@ -64,7 +64,8 @@ describe("Teste de criação de post", () => {
       },
       body: JSON.stringify({
         title: "Título de teste",
-        content: "Conteúdo de teste"
+        content: "Conteúdo de teste",
+        category: "trending"
       })
     });
 
@@ -75,6 +76,7 @@ describe("Teste de criação de post", () => {
     assert.equal(result.body.post_type, "community");
     assert.equal(result.body.title, "Título de teste");
     assert.equal(result.body.content, "Conteúdo de teste");
+    assert.equal(result.body.category, "trending");
     assert.equal(result.body.type, "text");
 
     const feed = await request("/posts", {

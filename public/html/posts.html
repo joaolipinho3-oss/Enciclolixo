@@ -101,6 +101,14 @@
           <input id="communityPostTitle" name="title" maxlength="200" required />
           <label for="communityPostContent">Descrição:</label>
           <textarea id="communityPostContent" name="content" required minlength="1"></textarea>
+          <label for="communityPostCategory">Tag:</label>
+          <select id="communityPostCategory" name="category">
+            <option value="">Sem tag</option>
+            <option value="trending">🔥 Trending</option>
+            <option value="cursed">💀 Cursed</option>
+            <option value="classic">😂 Clássicos</option>
+            <option value="brainrot">🧠 Brainrot</option>
+          </select>
           <label for="communityPostMedia">Imagem ou vídeo opcional (até 50 MB):</label>
           <input id="communityPostMedia" name="media" type="file" accept="image/*,video/*" />
           <div class="buttonsForms">

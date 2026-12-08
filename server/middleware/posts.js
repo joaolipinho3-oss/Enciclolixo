@@ -75,7 +75,7 @@ routes.get("/", protectRoute, async (req, res) => {
 
 // Cria um post da comunidade.
 routes.post("/", protectRoute, async (req, res) => {
-  const { title, content } = req.body ?? {};
+  const { title, content, category } = req.body ?? {};
 
   if (
     typeof title !== "string" ||
@@ -89,14 +89,23 @@ routes.post("/", protectRoute, async (req, res) => {
     });
   }
 
+  const normalizedCategory =
+    typeof category === "string" && category ? category : null;
+  if (
+    normalizedCategory !== null &&
+    !POST_CATEGORIES.includes(normalizedCategory)
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+
   try {
     const normalizedTitle = title.trim();
     const normalizedContent = content.trim();
 
     const [result] = await pool.execute(
-      `INSERT INTO posts (author, title, content, type, post_type)
-       VALUES (?, ?, ?, ?, 'community')`,
-      [req.user.id, normalizedTitle, normalizedContent, "text"]
+      `INSERT INTO posts (author, title, content, type, post_type, category)
+       VALUES (?, ?, ?, ?, 'community', ?)`,
+      [req.user.id, normalizedTitle, normalizedContent, "text", normalizedCategory]
     );
 
     return res.status(201).json({
@@ -104,6 +113,7 @@ routes.post("/", protectRoute, async (req, res) => {
       author: req.user.id,
       title: normalizedTitle,
       content: normalizedContent,
+      category: normalizedCategory,
       type: "text",
       post_type: "community"
     });

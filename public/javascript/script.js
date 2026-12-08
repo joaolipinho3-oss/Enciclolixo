@@ -1058,6 +1058,7 @@ if (communityPostForm && communityPostModal) {
     event.preventDefault();
     const title = communityPostForm.elements.title.value.trim();
     const content = communityPostForm.elements.content.value.trim();
+    const category = communityPostForm.elements.category.value || null;
     const mediaFile = communityPostForm.elements.media.files[0];
 
     if (!loggedUser || !title || !content) {
@@ -1070,7 +1071,7 @@ if (communityPostForm && communityPostModal) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content }),
+        body: JSON.stringify({ title, content, category }),
       });
       const data = await response.json();
       if (!response.ok) {

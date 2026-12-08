@@ -69,7 +69,7 @@ test('cria uma postagem na comunidade', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Criar post' }).click();
 
-  const modal = page.getByRole('dialog', { name: 'Novo post da comunidade' });
+  const modal = page.locator('#communityPostModal');
   await modal.getByLabel('Título:').fill('Meu primeiro teste');
   await modal
     .getByLabel('Descrição:')

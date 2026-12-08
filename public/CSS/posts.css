@@ -31,6 +31,7 @@ main.posts-container {
 }
 
 .post {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -42,6 +43,47 @@ main.posts-container {
   box-shadow: 0 8px 24px rgba(48, 34, 73, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   width: 100%;
+}
+
+.post-category {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: var(--surface-raised-color);
+  color: var(--text-color);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(48, 34, 73, 0.12);
+}
+
+.post-category-control {
+  position: absolute;
+  z-index: 3;
+  top: 52px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 5px 7px;
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-size: 0.78rem;
+  box-shadow: 0 6px 16px rgba(48, 34, 73, 0.12);
+}
+
+.post-category-control select {
+  max-width: 135px;
+  border: 0;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
 }
 
 .post-actions {

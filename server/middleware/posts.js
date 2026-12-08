@@ -331,12 +331,12 @@ routes.put("/:id/category", protectRoute, async (req, res) => {
   try {
     const [posts] = await pool.execute(
       `SELECT id FROM posts
-       WHERE id = ? AND post_type = 'community'
+       WHERE id = ? AND post_type IN ('community', 'catalog')
        LIMIT 1`,
       [postId],
     );
     if (posts.length === 0) {
-      return res.status(404).json({ e: "Post não encontrado." });
+      return res.status(404).json({ e: "Post ou item do catálogo não encontrado." });
     }
 
     await pool.execute(

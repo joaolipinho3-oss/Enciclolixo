@@ -110,6 +110,85 @@ const communityPostButton = document.getElementById("openCommunityPost");
 const catalogItemModal = document.getElementById("catalogItemModal");
 const catalogItemDetail = document.getElementById("catalogItemDetail");
 const profileLink = document.querySelector(".profileButton");
+const postCategoryLabels = {
+  trending: "🔥 Trending",
+  cursed: "💀 Cursed",
+  classic: "😂 Clássicos",
+  brainrot: "🧠 Brainrot",
+};
+
+function createCategoryBadge(post, className = "post-category") {
+  const badge = document.createElement("div");
+  badge.className = className;
+  const label = postCategoryLabels[post.category];
+  if (label) {
+    badge.textContent = label;
+  } else {
+    badge.hidden = true;
+  }
+  return badge;
+}
+
+function createCategorySelector(
+  post,
+  badges,
+  { className, label, title = "Adicionar tag ao item" },
+) {
+  const control = document.createElement("label");
+  control.className = className;
+  control.title = title;
+
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", label);
+  select.add(new Option("Sem tag", ""));
+  for (const [value, text] of Object.entries(postCategoryLabels)) {
+    select.add(new Option(text, value));
+  }
+  select.value = post.category || "";
+  select.addEventListener("change", async () => {
+    select.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(post.id)}/category`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category: select.value || null }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível atualizar a categoria.");
+      }
+
+      post.category = data.category;
+      for (const badge of badges) {
+        const categoryLabel = postCategoryLabels[post.category];
+        if (categoryLabel) {
+          badge.textContent = categoryLabel;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
+      showNotification("Tag atualizada.", "success");
+    } catch (error) {
+      select.value = post.category || "";
+      showNotification(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar a categoria.",
+        "error",
+      );
+    } finally {
+      select.disabled = false;
+    }
+  });
+
+  control.append("🏷️ ", select);
+  return control;
+}
 
 function updateAuthUI(user) {
   document.body.classList.toggle("is-authenticated", Boolean(user));
@@ -174,74 +253,18 @@ function createPostElement(post) {
   article.className = "post";
   article.dataset.postId = postId;
 
-  const categoryInfo = {
-    trending: "🔥 Trending",
-    cursed: "💀 Cursed",
-    classic: "😂 Clássicos",
-    brainrot: "🧠 Brainrot",
-  };
-
-  const postCategory = document.createElement("div");
-  postCategory.className = "post-category";
-  if (post.category && categoryInfo[post.category]) {
-    postCategory.textContent = categoryInfo[post.category];
-  } else {
-    postCategory.hidden = true;
-  }
+  const postCategory = createCategoryBadge(post);
 
   if (loggedUser?.role === "moderator") {
-    const categoryControl = document.createElement("label");
-    categoryControl.className = "post-category-control";
-    categoryControl.title = "Adicionar tag ao post";
-
-    const categorySelect = document.createElement("select");
-    categorySelect.setAttribute("aria-label", "Categoria do post");
-    categorySelect.innerHTML = `
-      <option value="">Sem tag</option>
-      <option value="trending">🔥 Trending</option>
-      <option value="cursed">💀 Cursed</option>
-      <option value="classic">😂 Clássicos</option>
-      <option value="brainrot">🧠 Brainrot</option>
-    `;
-    categorySelect.value = post.category || "";
-    categorySelect.addEventListener("change", async () => {
-      categorySelect.disabled = true;
-      try {
-        const response = await fetch(
-          `${postsApiUrl}/posts/${encodeURIComponent(postId)}/category`,
-          {
-            method: "PUT",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ category: categorySelect.value || null }),
-          },
-        );
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          throw new Error(data.e || "Não foi possível atualizar a categoria.");
-        }
-
-        post.category = data.category;
-        if (post.category && categoryInfo[post.category]) {
-          postCategory.textContent = categoryInfo[post.category];
-          postCategory.hidden = false;
-        } else {
-          postCategory.hidden = true;
-        }
-        showNotification("Tag do post atualizada.", "success");
-      } catch (error) {
-        categorySelect.value = post.category || "";
-        showNotification(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível atualizar a categoria.",
-          "error",
-        );
-      } finally {
-        categorySelect.disabled = false;
-      }
-    });
-    categoryControl.append("🏷️ ", categorySelect);
+    const categoryControl = createCategorySelector(
+      post,
+      [postCategory],
+      {
+        className: "post-category-control",
+        label: "Categoria do post",
+        title: "Adicionar tag ao post",
+      },
+    );
     article.append(postCategory, categoryControl);
   } else {
     article.appendChild(postCategory);
@@ -508,6 +531,13 @@ function createCatalogCard(post) {
   card.dataset.postId = post.id;
   card.setAttribute("aria-label", `Abrir item: ${post.content}`);
 
+  const categoryBadge = createCategoryBadge(
+    post,
+    "post-category catalog-card-category",
+  );
+  post.catalogCategoryBadge = categoryBadge;
+  card.appendChild(categoryBadge);
+
   const media = post.media?.[0];
   if (media) {
     const mediaUrl = getBrowserMediaUrl(media.url);
@@ -541,6 +571,24 @@ function openCatalogItem(post) {
   }
 
   catalogItemDetail.replaceChildren();
+  const categoryBadge = createCategoryBadge(
+    post,
+    "post-category catalog-detail-category",
+  );
+  catalogItemDetail.appendChild(categoryBadge);
+  if (loggedUser?.role === "moderator") {
+    catalogItemDetail.appendChild(
+      createCategorySelector(
+        post,
+        [categoryBadge, post.catalogCategoryBadge],
+        {
+          className: "catalog-category-control",
+          label: "Categoria do item do catálogo",
+        },
+      ),
+    );
+  }
+
   let hasUnavailableMedia = false;
   for (const media of post.media ?? []) {
     const mediaUrl = getBrowserMediaUrl(media.url);

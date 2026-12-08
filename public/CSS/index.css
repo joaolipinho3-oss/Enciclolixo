@@ -51,6 +51,7 @@
 }
 
 .catalog-card {
+  position: relative;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -58,6 +59,11 @@
   color: var(--text-color);
   font: inherit;
   text-align: left;
+}
+
+.catalog-card-category {
+  top: 10px;
+  right: 10px;
 }
 
 .catalog-card:focus-visible {
@@ -93,6 +99,33 @@
 #catalogItemDetail {
   display: grid;
   gap: 16px;
+}
+
+#catalogItemDetail .catalog-detail-category {
+  position: static;
+  justify-self: start;
+}
+
+.catalog-category-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 7px 9px;
+  background: var(--surface-raised-color);
+  color: var(--text-color);
+  font-size: 0.85rem;
+}
+
+.catalog-category-control select {
+  max-width: 180px;
+  border: 0;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
 }
 
 #catalogItemDetail img,

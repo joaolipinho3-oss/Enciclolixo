@@ -4,6 +4,7 @@ import { processPendingPostMediaCleanup } from "../src/services/postMediaCleanup
 import { protectRoute } from "./routesProtector.js";
 
 const routes = Router();
+const POST_CATEGORIES = ["trending", "cursed", "classic", "brainrot"];
 
 async function postExists(postId, postType = "community") {
   const [posts] = await pool.execute(
@@ -20,6 +21,7 @@ routes.get("/", protectRoute, async (req, res) => {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
               posts.title, posts.content, posts.created_at,
+              posts.category,
               (SELECT COUNT(*) FROM post_likes
                WHERE post_likes.post_id = posts.id) AS like_count,
               EXISTS (
@@ -118,6 +120,7 @@ routes.get("/me", protectRoute, async (req, res) => {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
               posts.title, posts.content, posts.created_at,
+              posts.category,
               (SELECT COUNT(*) FROM post_likes
                WHERE post_likes.post_id = posts.id) AS like_count,
               EXISTS (

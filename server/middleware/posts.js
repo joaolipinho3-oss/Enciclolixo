@@ -307,6 +307,51 @@ routes.delete("/:postId/like", protectRoute, async (req, res) => {
   }
 });
 
+// Adiciona ou remove a categoria visual de um post. Apenas moderadores podem alterar.
+routes.put("/:id/category", protectRoute, async (req, res) => {
+  const postId = Number(req.params.id);
+  const category = req.body?.category;
+
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return res.status(400).json({ e: "ID de post inválido." });
+  }
+  if (req.user.role !== "moderator") {
+    return res.status(403).json({ e: "Somente moderadores podem adicionar categorias." });
+  }
+
+  const normalizedCategory =
+    typeof category === "string" && category ? category : null;
+  if (
+    normalizedCategory !== null &&
+    !POST_CATEGORIES.includes(normalizedCategory)
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+
+  try {
+    const [posts] = await pool.execute(
+      `SELECT id FROM posts
+       WHERE id = ? AND post_type = 'community'
+       LIMIT 1`,
+      [postId],
+    );
+    if (posts.length === 0) {
+      return res.status(404).json({ e: "Post não encontrado." });
+    }
+
+    await pool.execute(
+      "UPDATE posts SET category = ? WHERE id = ?",
+      [normalizedCategory, postId],
+    );
+    return res.json({ id: postId, category: normalizedCategory });
+  } catch (error) {
+    console.error("Erro ao atualizar categoria do post:", error);
+    return res.status(500).json({
+      e: "Não foi possível atualizar a categoria.",
+    });
+  }
+});
+
 // Edita um post do usuário autenticado.
 routes.put("/:id", protectRoute, async (req, res) => {
   const postId = Number(req.params.id);

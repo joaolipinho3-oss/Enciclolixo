@@ -90,8 +90,6 @@ document.addEventListener("click", async (event) => {
 const loginButton = document.getElementById("loginButton");
 const loginModal = document.getElementById("loginModal");
 const loginForm = document.querySelector(".loginForm");
-const emailInput = document.getElementById("emailInput");
-const senhaInput = document.getElementById("senhaInput");
 const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const profileEmail = document.getElementById("profileEmail");
@@ -503,8 +501,12 @@ async function loadPosts() {
 
   try {
     const postsUrl = isProfilePage
-      ? `${postsApiUrl}/posts/me`
-      : `${postsApiUrl}/posts`;
+  ? `${postsApiUrl}/posts/me`
+  : `${postsApiUrl}/posts${
+      selectedPostCategory === "all"
+        ? ""
+        : `?category=${encodeURIComponent(selectedPostCategory)}`
+    }`;
     const response = await fetch(postsUrl, {
       credentials: "include",
     });
@@ -1389,4 +1391,26 @@ formulario?.addEventListener("submit", async (event) => {
     }
     console.error("Erro no cadastro de usuário:", e);
   }
+});
+
+//Posts filter(filtro de categorias) (posts.html e profile.html)
+const postCategoryFilters = document.getElementById("postCategoryFilters");
+let selectedPostCategory = "all";
+
+postCategoryFilters?.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const button = event.target.closest("button[data-category]");
+  if (!button || !postCategoryFilters.contains(button)) return;
+
+  selectedPostCategory = button.dataset.category;
+
+  postCategoryFilters.querySelectorAll("button[data-category]").forEach((filter) => {
+    filter.setAttribute(
+      "aria-pressed",
+      String(filter.dataset.category === selectedPostCategory),
+    );
+  });
+
+  loadPosts();
 });

@@ -108,3 +108,110 @@ test("usuário comum vê tags existentes no catálogo sem poder alterá-las", as
     page.locator("#catalogItemModal .catalog-detail-category"),
   ).toHaveText("😂 Clássicos");
 });
+
+
+async function openCategoryFilterPage(page) {
+  const posts = [
+    {
+      id: 42,
+      author: 7,
+      author_name: "Usuário de teste",
+      title: "Post Clássico",
+      content: "Conteúdo clássico",
+      category: "classic",
+      like_count: 0,
+      liked_by_user: 0,
+      media: [],
+    },
+    {
+      id: 43,
+      author: 7,
+      author_name: "Usuário de teste",
+      title: "Post Brainrot",
+      content: "Conteúdo brainrot",
+      category: "brainrot",
+      like_count: 0,
+      liked_by_user: 0,
+      media: [],
+    },
+  ];
+  const requestedCategories = [];
+
+  await page.route("**/auth/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: 7,
+        username: "Usuário de teste",
+        email: "teste@enciclolixo.test",
+        role: "user",
+      }),
+    }),
+  );
+
+  await page.route(
+    (url) => url.pathname === "/posts",
+    async (route) => {
+      const category = new URL(route.request().url()).searchParams.get("category");
+      requestedCategories.push(category);
+
+      const filteredPosts = category
+        ? posts.filter((post) => post.category === category)
+        : posts;
+
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(filteredPosts),
+      });
+    },
+  );
+
+  await page.route("**/catalog", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: "[]",
+    }),
+  );
+
+  await page.route("**/medias/pending", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: "[]",
+    }),
+  );
+
+  await page.goto("/posts.html");
+  await expect(page.locator(".post")).toHaveCount(2);
+
+  return requestedCategories;
+}
+
+test("filtra posts por categoria e permite voltar a todas", async ({ page }) => {
+  const requestedCategories = await openCategoryFilterPage(page);
+  const filters = page.locator("#postCategoryFilters");
+
+  await filters.locator('[data-category="brainrot"]').click();
+
+  await expect(page.locator(".post")).toHaveCount(1);
+  await expect(page.locator(".post")).toContainText("Post Brainrot");
+  await expect
+    .poll(() => requestedCategories.at(-1))
+    .toBe("brainrot");
+  await expect(
+    filters.locator('[data-category="brainrot"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await filters.locator('[data-category="all"]').click();
+
+  await expect(page.locator(".post")).toHaveCount(2);
+  await expect
+    .poll(() => requestedCategories.at(-1))
+    .toBeNull();
+  await expect(
+    filters.locator('[data-category="all"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+});

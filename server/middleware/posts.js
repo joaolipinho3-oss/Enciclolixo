@@ -126,6 +126,13 @@ routes.post("/", protectRoute, async (req, res) => {
 });
 // Rota de posts perfil consulta
 routes.get("/me", protectRoute, async (req, res) => {
+  const categoryFilter = req.query.category;
+  if(categoryFilter !== undefined &&
+    (typeof categoryFilter !== "string" || !POST_CATEGORIES.includes(categoryFilter))
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+  
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,

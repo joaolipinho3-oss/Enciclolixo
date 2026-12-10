@@ -37,6 +37,14 @@
   color: var(--muted-color);
 }
 
+.card .catalog-card-description {
+  display: block;
+  padding: 12px 14px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted-color);
+}
+
 .container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 2fr));

@@ -563,7 +563,8 @@ function createCatalogCard(post) {
     }
   }
 
-  const description = document.createElement("p");
+  const description = document.createElement("span");
+  description.className = "catalog-card-description";
   description.textContent = post.content;
   openButton.appendChild(description);
   openButton.addEventListener("click", () => openCatalogItem(post));

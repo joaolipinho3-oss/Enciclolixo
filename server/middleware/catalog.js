@@ -1,6 +1,7 @@
 import { Router } from "express";
 import pool from "../src/config/db.js";
 import { protectRoute, requireModerator } from "./routesProtector.js";
+import { processPendingPostMediaCleanup } from "../src/services/postMediaCleanup.js";
 
 const routes = Router();
 
@@ -92,7 +93,7 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
 });
 
 routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
-  const { id } = req.params;
+  const postId = Number(req.params.id);
 
   if (
     typeof id !== "string" ||
@@ -105,12 +106,40 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
     });
   }
 
+  await processPendingPostMediaCleanup(id);
+
+  let connection;
+  let transactionStarted = false;
+
   try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    transactionOpen = true;
+
+    const [posts] = await connection.execute(
+      `SELECT id
+       FROM posts
+       WHERE id = ? AND post_type = 'catalog'
+       LIMIT 1
+       FOR UPDATE`,
+      [postId],
+    );
+
+    if (posts.length === 0) {
+      await connection.rollback();
+      transactionOpen = false;
+      return res.status(404).json({
+        e: "Item do catálogo não encontrado.",
+      });
+    }
+
     const [result] = await pool.execute(
       `DELETE FROM posts
        WHERE id = ? AND author = ? AND post_type = 'catalog'`,
       [id, req.user.id],
     );
+
+    //FALTA IMPLEMENTAR A EXCLUSÃO DE MÍDIAS ASSOCIADAS AO POST, CASO EXISTA ALGUMA
 
     if (result.affectedRows === 0) {
       return res.status(404).json({

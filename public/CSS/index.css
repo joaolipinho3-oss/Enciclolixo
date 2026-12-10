@@ -66,9 +66,32 @@
   right: 10px;
 }
 
-.catalog-card:focus-visible {
+.catalog-card-open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-card-open:focus-visible {
   outline: 3px solid var(--primary-color);
   outline-offset: 3px;
+}
+
+.catalog-delete-button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
 }
 
 .catalog-detail-modal {

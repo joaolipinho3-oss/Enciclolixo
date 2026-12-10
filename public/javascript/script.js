@@ -1055,9 +1055,18 @@ if (closeCommunityPost && communityPostModal) {
   });
 }
 
+let isSubmittingCommunityPost = false;
+
 if (communityPostForm && communityPostModal) {
+  const submitButton = communityPostForm.querySelector('button[type="submit"]');
+
   communityPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (isSubmittingCommunityPost) {
+      return;
+    }
+
     const title = communityPostForm.elements.title.value.trim();
     const content = communityPostForm.elements.content.value.trim();
     const category = communityPostForm.elements.category.value || null;
@@ -1066,6 +1075,11 @@ if (communityPostForm && communityPostModal) {
     if (!loggedUser || !title || !content) {
       showNotification("Título e descrição são obrigatórios.", "error");
       return;
+    }
+
+    isSubmittingCommunityPost = true;
+    if (submitButton) {
+      submitButton.disabled = true;
     }
 
     try {
@@ -1110,6 +1124,11 @@ if (communityPostForm && communityPostModal) {
     } catch (error) {
       console.error("Erro ao criar post da comunidade:", error);
       showNotification(error.message || "Não foi possível criar o post.", "error");
+    } finally {
+      isSubmittingCommunityPost = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
     }
   });
 }

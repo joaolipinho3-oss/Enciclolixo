@@ -94,6 +94,17 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
 routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
   const { id } = req.params;
 
+  if (
+    typeof id !== "string" ||
+    !id.trim() ||
+    isNaN(Number(id)) ||
+    Number(id) <= 0
+  ) {
+    return res.status(400).json({
+      e: "ID do item do catálogo inválido.",
+    });
+  }
+
   try {
     const [result] = await pool.execute(
       `DELETE FROM posts

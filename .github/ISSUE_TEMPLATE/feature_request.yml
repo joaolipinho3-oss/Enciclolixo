@@ -1,0 +1,25 @@
+name: Sugerir uma melhoria
+description: Proponha uma melhoria ou funcionalidade para o Enciclolixo.
+title: "[Sugestão]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema ou necessidade a ideia resolve?
+      description: Explique o contexto e quem se beneficiaria.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qual é a solução sugerida?
+      description: Descreva como você espera que funcione.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: Opcionalmente, cite outras soluções ou referências.
+    validations:
+      required: false

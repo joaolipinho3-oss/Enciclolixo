@@ -91,4 +91,31 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
   }
 });
 
+routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await pool.execute(
+      `DELETE FROM posts
+       WHERE id = ? AND author = ? AND post_type = 'catalog'`,
+      [id, req.user.id],
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        e: "Item do catálogo não encontrado ou você não tem permissão para excluí-lo.",
+      });
+    }
+
+    return res.json({
+      message: "Item do catálogo excluído com sucesso.",
+    });
+  } catch (error) {
+    console.error("Erro ao excluir item do catálogo:", error);
+    return res.status(500).json({
+      e: "Não foi possível excluir o item do catálogo.",
+    });
+  }
+});
+
 export default routes;

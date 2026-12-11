@@ -95,17 +95,11 @@ routes.post("/", protectRoute, requireModerator, async (req, res) => {
 routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
   const postId = Number(req.params.id);
 
-  if (
-    typeof postId !== "number" ||
-    isNaN(postId) ||
-    postId <= 0
-  ) {
+  if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({
       e: "ID do item do catálogo inválido.",
     });
   }
-
-  await processPendingPostMediaCleanup(postId);
 
   let connection;
   let transactionOpen = false;
@@ -132,13 +126,6 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
       });
     }
 
-    const [result] = await connection.execute(
-      `DELETE FROM posts
-       WHERE id = ? AND author = ? AND post_type = 'catalog'`,
-      [postId, req.user.id],
-    );
-
-    //EXCLUSÃO DE MÍDIAS ASSOCIADAS AO POST, CASO EXISTA ALGUMA
     const [medias] = await connection.execute(
       `SELECT public_id, media_type
        FROM media
@@ -146,6 +133,7 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
        FOR UPDATE`,
       [postId],
     );
+
     for (const media of medias) {
       if (!media.public_id) continue;
 
@@ -156,20 +144,69 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
         [postId, media.public_id, media.media_type],
       );
     }
-    
-    if (result.affectedRows === 0) {
+
+    const [result] = await connection.execute(
+      `DELETE FROM posts
+       WHERE id = ? AND post_type = 'catalog'`,
+      [postId],
+    );
+
+    if (result.affectedRows !== 1) {
+      await connection.rollback();
+      transactionOpen = false;
       return res.status(404).json({
-        e: "Item do catálogo não encontrado ou você não tem permissão para excluí-lo.",
+        e: "Item do catálogo não encontrado.",
       });
     }
 
-    return res.json({
-      message: "Item do catálogo excluído com sucesso.",
-    });
+    await connection.commit();
+    transactionOpen = false;
   } catch (error) {
+    if (transactionOpen) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error("Erro ao reverter a exclusão do item:", rollbackError);
+      }
+    }
+
     console.error("Erro ao excluir item do catálogo:", error);
     return res.status(500).json({
       e: "Não foi possível excluir o item do catálogo.",
+    });
+  } finally {
+    connection?.release();
+  }
+
+  try {
+    await processPendingPostMediaCleanup(postId);
+
+    const [jobs] = await pool.execute(
+      `SELECT COUNT(*) AS pending_count
+       FROM post_media_deletion_jobs
+       WHERE post_id = ?`,
+      [postId],
+    );
+
+    if (Number(jobs[0].pending_count) > 0) {
+      return res.status(202).json({
+        cleanup_pending: true,
+        warning:
+          "Item excluído. A remoção de algumas mídias será tentada novamente.",
+      });
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    console.error(
+      "Item excluído, mas não foi possível concluir a limpeza das mídias:",
+      error,
+    );
+
+    return res.status(202).json({
+      cleanup_pending: true,
+      warning:
+        "Item excluído. A limpeza das mídias está pendente e será tentada novamente.",
     });
   }
 });

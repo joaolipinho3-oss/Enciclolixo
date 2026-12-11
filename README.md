@@ -141,6 +141,7 @@ docs/     documentação, roadmap e arquivos SQL
 
 ## Documentação
 
+- [Código de Conduta](CODE_OF_CONDUCT.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Autenticação](docs/authLogica.md)
 - [Funcionalidades](docs/funcionalidades.md)

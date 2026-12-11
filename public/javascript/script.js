@@ -527,11 +527,9 @@ async function loadPosts() {
 }
 
 function createCatalogCard(post) {
-  const card = document.createElement("button");
+  const card = document.createElement("article");
   card.className = "card catalog-card";
-  card.type = "button";
   card.dataset.postId = post.id;
-  card.setAttribute("aria-label", `Abrir item: ${post.content}`);
 
   const categoryBadge = createCategoryBadge(
     post,
@@ -539,6 +537,11 @@ function createCatalogCard(post) {
   );
   post.catalogCategoryBadge = categoryBadge;
   card.appendChild(categoryBadge);
+
+  const openButton = document.createElement("button");
+  openButton.className = "catalog-card-open";
+  openButton.type = "button";
+  openButton.setAttribute("aria-label", `Abrir item: ${post.content}`);
 
   const media = post.media?.[0];
   if (media) {
@@ -556,14 +559,27 @@ function createCatalogCard(post) {
         preview.alt = "";
         preview.loading = "lazy";
       }
-      card.appendChild(preview);
+      openButton.appendChild(preview);
     }
   }
 
-  const description = document.createElement("p");
+  const description = document.createElement("span");
+  description.className = "catalog-card-description";
   description.textContent = post.content;
-  card.appendChild(description);
-  card.addEventListener("click", () => openCatalogItem(post));
+  openButton.appendChild(description);
+  openButton.addEventListener("click", () => openCatalogItem(post));
+  card.appendChild(openButton);
+
+  if (loggedUser?.role === "moderator") {
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "btn-delete catalog-delete-button";
+    deleteButton.type = "button";
+    deleteButton.setAttribute("aria-label", "Excluir item do catálogo");
+    deleteButton.title = "Excluir item do catálogo";
+    deleteButton.textContent = "🗑️";
+    card.appendChild(deleteButton);
+  }
+
   return card;
 }
 
@@ -1055,9 +1071,18 @@ if (closeCommunityPost && communityPostModal) {
   });
 }
 
+let isSubmittingCommunityPost = false;
+
 if (communityPostForm && communityPostModal) {
+  const submitButton = communityPostForm.querySelector('button[type="submit"]');
+
   communityPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (isSubmittingCommunityPost) {
+      return;
+    }
+
     const title = communityPostForm.elements.title.value.trim();
     const content = communityPostForm.elements.content.value.trim();
     const category = communityPostForm.elements.category.value || null;
@@ -1066,6 +1091,11 @@ if (communityPostForm && communityPostModal) {
     if (!loggedUser || !title || !content) {
       showNotification("Título e descrição são obrigatórios.", "error");
       return;
+    }
+
+    isSubmittingCommunityPost = true;
+    if (submitButton) {
+      submitButton.disabled = true;
     }
 
     try {
@@ -1110,6 +1140,11 @@ if (communityPostForm && communityPostModal) {
     } catch (error) {
       console.error("Erro ao criar post da comunidade:", error);
       showNotification(error.message || "Não foi possível criar o post.", "error");
+    } finally {
+      isSubmittingCommunityPost = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
     }
   });
 }

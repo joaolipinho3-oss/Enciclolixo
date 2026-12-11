@@ -1,0 +1,44 @@
+name: Relatar um bug
+description: Informe um problema reproduzível no Enciclolixo.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Não inclua senhas, tokens ou dados pessoais."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afetada
+      options:
+        - Catálogo
+        - Posts da comunidade
+        - Perfil e conta
+        - Login e cadastro
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema e o resultado esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      description: Liste os passos para reproduzir o problema.
+      placeholder: |
+        1. Acesse...
+        2. Clique em...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ambiente
+      description: Navegador, dispositivo e sistema operacional, se relevantes.
+    validations:
+      required: false

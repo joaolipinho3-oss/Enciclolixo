@@ -96,20 +96,19 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
   const postId = Number(req.params.id);
 
   if (
-    typeof id !== "string" ||
-    !id.trim() ||
-    isNaN(Number(id)) ||
-    Number(id) <= 0
+    typeof postId !== "number" ||
+    isNaN(postId) ||
+    postId <= 0
   ) {
     return res.status(400).json({
       e: "ID do item do catálogo inválido.",
     });
   }
 
-  await processPendingPostMediaCleanup(id);
+  await processPendingPostMediaCleanup(postId);
 
   let connection;
-  let transactionStarted = false;
+  let transactionOpen = false;
 
   try {
     connection = await pool.getConnection();
@@ -133,14 +132,31 @@ routes.delete("/:id", protectRoute, requireModerator, async (req, res) => {
       });
     }
 
-    const [result] = await pool.execute(
+    const [result] = await connection.execute(
       `DELETE FROM posts
        WHERE id = ? AND author = ? AND post_type = 'catalog'`,
-      [id, req.user.id],
+      [postId, req.user.id],
     );
 
-    //FALTA IMPLEMENTAR A EXCLUSÃO DE MÍDIAS ASSOCIADAS AO POST, CASO EXISTA ALGUMA
+    //EXCLUSÃO DE MÍDIAS ASSOCIADAS AO POST, CASO EXISTA ALGUMA
+    const [medias] = await connection.execute(
+      `SELECT public_id, media_type
+       FROM media
+       WHERE post_id = ?
+       FOR UPDATE`,
+      [postId],
+    );
+    for (const media of medias) {
+      if (!media.public_id) continue;
 
+      await connection.execute(
+        `INSERT INTO post_media_deletion_jobs
+           (post_id, public_id, resource_type)
+         VALUES (?, ?, ?)`,
+        [postId, media.public_id, media.media_type],
+      );
+    }
+    
     if (result.affectedRows === 0) {
       return res.status(404).json({
         e: "Item do catálogo não encontrado ou você não tem permissão para excluí-lo.",

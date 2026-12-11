@@ -2,54 +2,60 @@
 
 ## Páginas
 
-- `index.html`: catálogo Memeflix com miniaturas, descrições e publicação
-  exclusiva para moderadores;
-- `forms.html`: cadastro;
-- `posts.html`: posts da comunidade com título, descrição, mídia opcional,
-  comentários e curtidas;
-- `profile.html`: dados e posts disponíveis do perfil;
-- `settings.html`: nome, foto e exclusão da conta;
+- `index.html`: catálogo Memeflix, com descrição, miniaturas e itens publicados
+  por moderadores;
+- `forms.html`: cadastro de usuários;
+- `posts.html`: publicações da comunidade, categorias, comentários, curtidas e
+  fila de moderação de mídias;
+- `profile.html`: dados e posts da comunidade do usuário autenticado;
+- `settings.html`: configurações e exclusão da própria conta;
 - `terms.html`: termos do site.
 
 ## Conta e autenticação
 
 - cadastro com senha armazenada em hash bcrypt;
-- login e logout usando cookie de sessão HttpOnly;
-- restauração dos dados do usuário autenticado;
-- edição de nome e bio, troca da foto e exclusão da própria conta;
-- criação ou promoção automática do moderador root no início do servidor,
-  quando as três variáveis `USER_ROOT`, `USER_ROOT_EMAIL` e
-  `USER_ROOT_PASSWORD` estão configuradas.
+- login e logout com cookie de sessão HttpOnly;
+- restauração da sessão e dos dados do usuário autenticado;
+- edição de nome e bio, atualização da foto de perfil e exclusão da própria
+  conta;
+- criação ou promoção automática do moderador root na inicialização, quando
+  `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` estão configuradas.
 
-## Posts e interações
+## Posts, catálogo e interações
 
-- usuários autenticados podem publicar posts da comunidade;
-- moderadores podem publicar na comunidade e adicionar itens ao catálogo;
-- o catálogo Memeflix mostra itens de moderadores com mídia aprovada, sem
-  título, comentários ou curtidas;
-- comentários autenticados e curtidas podem ser criados e removidos pela API e
-  pela interface;
-- edição e exclusão de posts próprios estão disponíveis pela API, mas ainda não
-  estão conectadas aos controles da interface.
+- usuários autenticados podem publicar posts da comunidade com título e
+  descrição; a mídia é opcional;
+- o formulário de publicação impede envios repetidos enquanto uma requisição
+  está em andamento;
+- autores podem editar e excluir seus próprios posts; moderadores também podem
+  excluir posts da comunidade de outras pessoas;
+- moderadores podem atribuir categorias aos posts da comunidade;
+- o catálogo Memeflix recebe itens publicados por moderadores, sem título,
+  comentários ou curtidas, e exibe somente mídias aprovadas;
+- usuários autenticados podem visualizar e adicionar comentários; comentários
+  não têm função de exclusão;
+- curtidas podem ser adicionadas e removidas; a contagem e o estado da curtida
+  do usuário são carregados nos posts.
 
 ## Mídia e moderação
 
-- upload de imagens e vídeos para o Cloudinary, com limite de 50 MB;
-- upload de mídia associado a uma publicação própria;
-- aprovação de mídia pendente por um moderador;
-- edição e exclusão de mídia pela API, com remoção do arquivo anterior do
-  Cloudinary;
-- posts da comunidade servidos por `/posts`, com mídias aprovadas quando
-  existirem; catálogo servido por `/catalog`.
+- imagens e vídeos enviados às publicações são armazenados no Cloudinary, com
+  limite de 50 MB por arquivo;
+- usuários enviam mídias para posts próprios; moderadores podem enviar mídias
+  aos itens de catálogo que publicam;
+- fotos de perfil são armazenadas no Cloudinary e aceitam JPG, PNG ou WebP, até
+  5 MB;
+- moderadores podem aprovar ou rejeitar mídias pendentes; rejeitar remove a
+  mídia, mas mantém o post;
+- se a remoção de uma mídia rejeitada falhar, ela permanece na fila para uma
+  nova tentativa;
+- a API permite editar ou excluir mídias como moderador, mas esses controles
+  ainda não estão disponíveis na interface.
 
 ## Limitações conhecidas
 
-- a interface ainda não apresenta erros de comentários e curtidas em todos os
-  fluxos;
-- os controles de edição e exclusão de posts e mídias ainda não estão ligados
-  às respectivas rotas;
-- o estado inicial de curtidas não é carregado nos cards;
-- o perfil ainda contém texto e foto de exemplo e não lista posts que não
-  aparecem no feed público.
+- a lixeira do catálogo aparece apenas visualmente para moderadores; a exclusão
+  de itens do catálogo ainda não está funcional;
+- comentários não podem ser excluídos pela interface ou pela API.
 
 O plano de trabalho está em [roadmap.md](roadmap.md).

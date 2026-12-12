@@ -49,7 +49,7 @@ Digite "final" para confirmar.
 Para confirmar:
 
 ```text
-> final
+> finalposts
 ```
 
 Para cancelar:

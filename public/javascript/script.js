@@ -522,7 +522,12 @@ async function loadPosts() {
 
     renderPosts(data);
   } catch (error) {
-    console.error("Erro ao carregar posts:", error);
+      showNotification(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar os posts.",
+        "error",
+    );
   }
 }
 //Catalogos

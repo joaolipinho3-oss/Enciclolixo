@@ -13,4 +13,4 @@ secrets/deploy.key
 .blob-report
 playwright/.cache
 .auth
-blob-report
+blob-report/

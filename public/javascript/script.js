@@ -510,10 +510,10 @@ async function loadPosts() {
     const response = await fetch(postsUrl, {
       credentials: "include",
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      throw new Error(data.e || "Não foi possível carregar os posts.");
+      throw new Error(data.e || `Não foi possível carregar os posts (HTTP ${response.status}).`);
     }
 
     if (!Array.isArray(data)) {
@@ -522,10 +522,15 @@ async function loadPosts() {
 
     renderPosts(data);
   } catch (error) {
-    console.error("Erro ao carregar posts:", error);
+      showNotification(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar os posts.",
+        "error",
+    );
   }
 }
-
+//Catalogos
 function createCatalogCard(post) {
   const card = document.createElement("article");
   card.className = "card catalog-card";
@@ -672,6 +677,41 @@ async function loadCatalog() {
     showNotification(error.message || "Não foi possível carregar o catálogo.", "error");
   }
 }
+catalogList?.addEventListener("click", async (event) => {
+  const deleteButton = event.target.closest(".catalog-delete-button");
+  if (!deleteButton) {
+    return;
+  }
+
+  const postId = deleteButton.closest(".catalog-card")?.dataset.postId;
+
+  if (!postId || loggedUser?.role !== "moderator") {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/catalog/${encodeURIComponent(postId)}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+      },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível excluir o item do catálogo.");
+    }
+    await loadCatalog();
+  } catch (error) {
+    console.error("Erro ao excluir item do catálogo:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível excluir o item do catálogo.",
+      "error",
+    );
+  }
+});
 
 async function loadPendingMedia({ notifyOnError = true } = {}) {
   if (!pendingMediaList || loggedUser?.role !== "moderator") {

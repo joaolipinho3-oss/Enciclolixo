@@ -109,6 +109,24 @@ test("usuário comum vê tags existentes no catálogo sem poder alterá-las", as
   ).toHaveText("😂 Clássicos");
 });
 
+test("mostra o erro retornado ao tentar excluir item do catálogo", async ({
+  page,
+}) => {
+  await openCatalog(page, { role: "moderator" });
+  await page.route(`**/catalog/${catalogItemId}`, (route) =>
+    route.fulfill({
+      status: 404,
+      contentType: "application/json",
+      body: JSON.stringify({ e: "Item do catálogo não encontrado." }),
+    }),
+  );
+
+  await page.getByRole("button", { name: "Excluir item do catálogo" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Item do catálogo não encontrado.",
+  );
+});
 
 async function openCategoryFilterPage(page) {
   const posts = [

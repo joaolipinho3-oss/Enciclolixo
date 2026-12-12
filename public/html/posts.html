@@ -42,14 +42,41 @@
       <br /><br />
       <hr />
       <h3 class="side-nav-title">Categorias</h3>
-      <ul class="side-list">
-        <li><button type="button" data-category="all" aria-pressed="true">Todas</button></li>
-        <li><button type="button" data-category="trending" aria-pressed="false">🔥 Trending</button></li>
-        <li><button type="button" data-category="cursed" aria-pressed="false">💀 Cursed</button></li>
-  <li><button type="button" data-category="classic" aria-pressed="false">😂 Clássicos</button></li>
-  <li><button type="button" data-category="brainrot" aria-pressed="false">🧠 Brainrot</button></li>
+      <ul class="side-list" id="postCategoryFilters">
+        <li>
+          <button type="button" data-category="all" aria-pressed="true">
+            Todas
+          </button>
+        </li>
+        <li>
+          <button type="button" data-category="trending" aria-pressed="false">
+            🔥 Trending
+          </button>
+        </li>
+        <li>
+          <button type="button" data-category="cursed" aria-pressed="false">
+            💀 Cursed
+          </button>
+        </li>
+        <li>
+          <button type="button" data-category="classic" aria-pressed="false">
+            😂 Clássicos
+          </button>
+        </li>
+        <li>
+          <button type="button" data-category="brainrot" aria-pressed="false">
+            🧠 Brainrot
+          </button>
+        </li>
       </ul>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Modo escuro</button>
+      <button
+        class="theme-toggle"
+        id="themeToggle"
+        type="button"
+        aria-pressed="false"
+      >
+        🌙 Modo escuro
+      </button>
     </aside>
     <header>
       <h1>Post's da comunidade</h1>
@@ -92,16 +119,31 @@
         <h2>Mídias aguardando aprovação</h2>
         <div id="pendingMediaList"></div>
       </section>
-      <button class="community-post-button" id="openCommunityPost" type="button" hidden>
+      <button
+        class="community-post-button"
+        id="openCommunityPost"
+        type="button"
+        hidden
+      >
         Criar post
       </button>
       <dialog class="createPostModal" id="communityPostModal">
         <form class="createPostForm" id="communityPostForm">
           <h2>Novo post da comunidade</h2>
           <label for="communityPostTitle">Título:</label>
-          <input id="communityPostTitle" name="title" maxlength="200" required />
+          <input
+            id="communityPostTitle"
+            name="title"
+            maxlength="200"
+            required
+          />
           <label for="communityPostContent">Descrição:</label>
-          <textarea id="communityPostContent" name="content" required minlength="1"></textarea>
+          <textarea
+            id="communityPostContent"
+            name="content"
+            required
+            minlength="1"
+          ></textarea>
           <label for="communityPostCategory">Tag:</label>
           <select id="communityPostCategory" name="category">
             <option value="">Sem tag</option>
@@ -110,8 +152,15 @@
             <option value="classic">😂 Clássicos</option>
             <option value="brainrot">🧠 Brainrot</option>
           </select>
-          <label for="communityPostMedia">Imagem ou vídeo opcional (até 50 MB):</label>
-          <input id="communityPostMedia" name="media" type="file" accept="image/*,video/*" />
+          <label for="communityPostMedia"
+            >Imagem ou vídeo opcional (até 50 MB):</label
+          >
+          <input
+            id="communityPostMedia"
+            name="media"
+            type="file"
+            accept="image/*,video/*"
+          />
           <div class="buttonsForms">
             <button class="sendForm" type="submit">Publicar</button>
             <button type="button" id="closeCommunityPost">Fechar</button>
@@ -121,8 +170,8 @@
       <section class="posts-feed" id="postsList" aria-live="polite"></section>
     </main>
     <p class="auth-required-message">
-    Deve estar logado para postar e ver posts
-  </p>
+      Deve estar logado para postar e ver posts
+    </p>
     <script src="/public/javascript/theme.js"></script>
     <script type="module" src="/public/javascript/script.js"></script>
   </body>

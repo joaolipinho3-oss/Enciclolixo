@@ -1,5 +1,7 @@
 FROM node:22-bookworm-slim
 
+LABEL maintainer="Jean Henry <jean.henry0201contato@gmail.com>"
+
 WORKDIR /application
 
 COPY package.json package-lock.json ./

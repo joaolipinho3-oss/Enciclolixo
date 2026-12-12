@@ -17,6 +17,8 @@ async function postExists(postId, postType = "community") {
 
 // Lista posts da comunidade e inclui somente mídias aprovadas.
 routes.get("/", protectRoute, async (req, res) => {
+  const categoryFilter = req.query.category;
+  
   if(
     categoryFilter !== undefined &&
     (typeof categoryFilter !== "string" || !POST_CATEGORIES.includes(categoryFilter))

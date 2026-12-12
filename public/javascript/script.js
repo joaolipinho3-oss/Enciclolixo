@@ -510,10 +510,10 @@ async function loadPosts() {
     const response = await fetch(postsUrl, {
       credentials: "include",
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      throw new Error(data.e || "Não foi possível carregar os posts.");
+      throw new Error(data.e || `Não foi possível carregar os posts (HTTP ${response.status}).`);
     }
 
     if (!Array.isArray(data)) {

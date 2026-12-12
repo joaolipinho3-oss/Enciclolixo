@@ -1,3 +1,35 @@
+/* Os filtros usam o <li> como superfície visual, mantendo o botão acessível. */
+.side-nav .side-list > li {
+  padding: 0;
+  border-radius: 10px;
+  transition: background-color 0.25s ease;
+}
+
+.side-nav .side-list > li:hover,
+.side-nav .side-list > li:has(> button[aria-pressed="true"]) {
+  background: var(--surface-raised-color);
+}
+
+.side-nav .side-list > li > button {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-nav .side-list > li > button:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: -3px;
+}
+
 .posts-container {
   display: flex !important;
   flex-direction: column !important;

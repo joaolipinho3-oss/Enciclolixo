@@ -106,6 +106,39 @@ código atual.
 - cobrir automaticamente edição e exclusão de mídias;
 - ampliar os testes automatizados da interface e dos fluxos de moderação.
 
+## 6. Docker e implantação
+
+**Pronto:**
+
+- adicionar um `Dockerfile` para construir uma imagem de produção baseada no
+  Node.js 22, instalar apenas as dependências de produção e iniciar
+  `server/src/server.js`;
+- configurar `.dockerignore` para excluir do contexto de construção as
+  dependências locais, os arquivos `.env`, os relatórios de teste, os logs, as
+  cópias de segurança e a chave de implantação;
+- configurar `.gitignore` para excluir arquivos de ambiente, dependências,
+  artefatos de teste e arquivos locais de cópia de segurança e implantação.
+
+**Ainda falta:**
+
+- construir a imagem e testar localmente a inicialização da aplicação e a
+  conexão com o banco de dados;
+- definir `compose.yaml` ou a configuração equivalente da plataforma para
+  executar a aplicação e o MySQL, com dados persistentes e garantia de que o
+  banco esteja disponível antes da inicialização da aplicação;
+- definir a estrutura completa para criar um banco novo e um procedimento
+  seguro de migração para bancos existentes; os arquivos atuais em `docs/sql/`
+  contêm migrações e não devem ser executados indiscriminadamente na
+  inicialização;
+- configurar os segredos de produção fora da imagem e do Git, incluindo as
+  credenciais do MySQL e do Cloudinary, o segredo do JWT e os dados da conta
+  inicial de moderador;
+- publicar em um ambiente de homologação e validar HTTPS, cookies seguros,
+  login, posts, catálogo, envio de mídias e persistência do banco usando contas
+  e dados de teste;
+- preparar uma cópia de segurança restaurável, monitoramento básico e um
+  procedimento de reversão antes da publicação para usuários.
+
 ## Ordem para continuar
 
 1. Conectar edição e exclusão de mídias existentes à interface de moderação.
@@ -113,3 +146,11 @@ código atual.
 3. Auditar nomes, bios e fotos históricos no banco de dados.
 4. Completar testes de aprovação, edição e exclusão de mídias para moderadores.
 5. Ampliar os testes automatizados da interface e dos fluxos de moderação.
+6. Construir e testar localmente a imagem Docker.
+7. Configurar a execução da aplicação e do MySQL com dados persistentes e
+   inicialização ordenada.
+8. Preparar e testar a criação da estrutura do banco e as migrações em um banco
+   descartável.
+9. Validar a implantação em um ambiente de homologação, incluindo HTTPS,
+   segredos, envio de mídias e restauração de cópias de segurança.
+10. Publicar somente após confirmar o procedimento de reversão.

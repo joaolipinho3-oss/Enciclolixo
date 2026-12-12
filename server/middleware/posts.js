@@ -17,6 +17,13 @@ async function postExists(postId, postType = "community") {
 
 // Lista posts da comunidade e inclui somente mídias aprovadas.
 routes.get("/", protectRoute, async (req, res) => {
+  if(
+    categoryFilter !== undefined &&
+    (typeof categoryFilter !== "string" || !POST_CATEGORIES.includes(categoryFilter))
+  ) {
+    return res.status(400).json({ e: "Categoria inválida." });
+  }
+
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
@@ -32,8 +39,9 @@ routes.get("/", protectRoute, async (req, res) => {
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.post_type = 'community'
+        AND (? IS NULL OR posts.category = ?)
        ORDER BY posts.created_at DESC`,
-      [req.user.id]
+      [req.user.id, categoryFilter ?? null, categoryFilter ?? null]
     );
 
     if (postList.length === 0) {

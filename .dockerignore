@@ -7,3 +7,10 @@ node_modules
 !**/.env.example
 test-results
 playwright-report
+*.log
+backup.sql.gz
+secrets/deploy.key
+.blob-report
+playwright/.cache
+.auth
+blob-report

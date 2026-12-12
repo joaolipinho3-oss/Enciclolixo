@@ -1,10 +1,12 @@
 # .gitignore óbvio
-/node_modules
+node_modules/
 .env
 .env.*
 !.env.example
-# ignore all files ending with .json
-*.json
+
+# ignore medias and posts tests .json files
+mediasTeste.json
+postsTeste.json
 
 # ignore all files ending with .log
 *.log
@@ -12,6 +14,13 @@
 # Playwright
 /test-results/
 /playwright-report/
-/blob-report/
+blob-report/
 /playwright/.cache/
 /playwright/.auth/
+.blob-report/
+playwright/.cache
+.auth
+
+#Dump files
+backup.sql.gz
+secrets/deploy.key

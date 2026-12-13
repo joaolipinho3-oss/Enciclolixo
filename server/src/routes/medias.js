@@ -260,16 +260,34 @@ routes.post(
           postId,
         });
         const uploaded = await fetchVerifiedMediaAsset(intent);
-        const [result] = await pool.execute(
-          `INSERT INTO media (post_id, media_type, url, public_id, status)
-           VALUES (?, ?, ?, ?, 'pending')`,
-          [
-            postId,
-            intent.resource_type,
-            uploaded.secure_url,
-            uploaded.public_id,
-          ],
-        );
+        let result;
+        try {
+          [result] = await pool.execute(
+            `INSERT INTO media (post_id, media_type, url, public_id, status)
+             VALUES (?, ?, ?, ?, 'pending')`,
+            [
+              postId,
+              intent.resource_type,
+              uploaded.secure_url,
+              uploaded.public_id,
+            ],
+          );
+        } catch (error) {
+          if (error.code !== "ER_DUP_ENTRY") {
+            try {
+              await deleteFromCloudinary(
+                uploaded.public_id,
+                uploaded.resource_type,
+              );
+            } catch (cleanupError) {
+              console.error(
+                "Não foi possível remover a mídia após falha ao salvar:",
+                cleanupError,
+              );
+            }
+          }
+          throw error;
+        }
 
         return response.status(201).json({
           id: result.insertId,

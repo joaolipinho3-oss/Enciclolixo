@@ -282,8 +282,8 @@ routes.put("/me/username", protectRoute, async (req, res) => {
 });
 
 
-// PUT /usuarios/me/photo
-// Atualiza a foto do usuário autenticado usando session cookie.
+// POST /usuarios/me/photo/upload-signature
+// Gera uma autorização curta para upload direto e autenticado ao Cloudinary.
 routes.post(
   "/me/photo/upload-signature",
   protectRoute,
@@ -310,6 +310,8 @@ routes.post(
   },
 );
 
+// PUT /usuarios/me/photo
+// Atualiza a foto de perfil usando uma autorização de upload ou multipart legado.
 routes.put(
   "/me/photo",
   protectRoute,

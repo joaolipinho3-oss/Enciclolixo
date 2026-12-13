@@ -13,7 +13,11 @@ export async function requestCloudinaryUploadIntent(url, payload = {}) {
     !data.upload_url ||
     !data.api_key ||
     !data.signature ||
-    !data.upload_token
+    !data.upload_token ||
+    !data.public_id ||
+    !data.upload_preset ||
+    !Number.isInteger(data.timestamp) ||
+    !["image", "video"].includes(data.resource_type)
   ) {
     throw new Error("A API retornou uma autorização de upload incompleta.");
   }

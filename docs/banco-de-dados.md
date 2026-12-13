@@ -43,6 +43,14 @@ O fluxo de upload direto do Cloudinary requer `media.public_id` único. Antes de
 aplicar `media_public_id_unique.sql` em um banco existente, verifique se há
 identificadores repetidos; resolva eventuais duplicatas antes de criar o índice.
 
+```sql
+SELECT public_id, COUNT(*) AS occurrences
+FROM media
+WHERE public_id IS NOT NULL
+GROUP BY public_id
+HAVING COUNT(*) > 1;
+```
+
 Exemplo de execução:
 
 ```bash

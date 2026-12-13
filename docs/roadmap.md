@@ -30,13 +30,10 @@ código atual.
 - configurar a plataforma para executar a API Node.js e conectar-se ao MySQL,
   com dados persistentes e garantia de que o banco esteja disponível antes da
   inicialização da aplicação;
-- definir a estrutura completa para criar um banco novo e um procedimento
-  seguro de migração para bancos existentes; os arquivos atuais em `docs/sql/`
-  contêm migrações e não devem ser executados indiscriminadamente na
-  inicialização;
-- configurar os segredos de produção fora da imagem e do Git, incluindo as
-  credenciais do MySQL e do Cloudinary, o segredo do JWT e os dados da conta
-  inicial de moderador;
+- criar e validar o banco e as migrações em uma instância descartável antes de
+  atualizar o banco de produção;
+- configurar na Vercel os segredos do MySQL, Cloudinary, JWT, presets de upload
+  e cron, e executar uma única vez o bootstrap do moderador root;
 - publicar em um ambiente de homologação e validar HTTPS, cookies seguros,
   login, posts, catálogo, envio de mídias e persistência do banco usando contas
   e dados de teste;
@@ -50,10 +47,14 @@ código atual.
 3. Auditar nomes, bios e fotos históricos no banco de dados.
 4. Completar testes de aprovação, edição e exclusão de mídias para moderadores.
 5. Ampliar os testes automatizados da interface e dos fluxos de moderação.
-6. Configurar a execução da API Node.js e a conexão ao MySQL na plataforma,
-   com dados persistentes e inicialização ordenada.
-8. Preparar e testar a criação da estrutura do banco e as migrações em um banco
+6. Configurar a execução da API Node.js e a conexão ao MySQL na Vercel, com
+   dados persistentes e inicialização ordenada.
+7. Preparar e testar a criação da estrutura do banco e as migrações em um banco
    descartável.
+8. Configurar secrets, presets de upload e a tarefa de limpeza; executar o
+   bootstrap do moderador root.
 9. Validar a implantação em um ambiente de homologação, incluindo HTTPS,
-   segredos, envio de mídias e restauração de cópias de segurança.
-10. Publicar somente após confirmar o procedimento de reversão.
+   envio de mídias e restauração de cópias de segurança.
+10. Preparar uma cópia de segurança restaurável, monitoramento básico e
+    procedimento de reversão.
+11. Publicar somente após confirmar o procedimento de reversão.

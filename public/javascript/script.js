@@ -2,6 +2,10 @@ import {
   handleApiSessionError,
   showNotification,
 } from "./interface.js";
+import {
+  requestCloudinaryUploadIntent,
+  uploadFileToCloudinary,
+} from "./cloudinaryUpload.js";
 
 // Script para o botão de menu (all pages)
 const menuButton = document.getElementById("menuButton");
@@ -990,13 +994,26 @@ if (logoutButton) {
 }
 
 async function uploadMediaForPost(postId, mediaFile) {
-  const formData = new FormData();
-  formData.append("post_id", String(postId));
-  formData.append("media", mediaFile);
+  const mediaType = mediaFile.type.startsWith("video/")
+    ? "video"
+    : mediaFile.type.startsWith("image/")
+      ? "image"
+      : null;
+  if (!mediaType) {
+    throw new Error("Selecione uma imagem ou vídeo válido.");
+  }
+
+  const intent = await requestCloudinaryUploadIntent(
+    `${postsApiUrl}/medias/upload-signature`,
+    { post_id: postId, media_type: mediaType },
+  );
+  await uploadFileToCloudinary(mediaFile, intent);
+
   const response = await fetch(`${postsApiUrl}/medias`, {
     method: "POST",
     credentials: "include",
-    body: formData,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ post_id: postId, upload_token: intent.upload_token }),
   });
   const data = await response.json();
   if (!response.ok) {

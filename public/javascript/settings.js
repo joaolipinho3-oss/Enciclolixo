@@ -2,6 +2,10 @@ import {
   handleApiSessionError,
   showNotification,
 } from "./interface.js";
+import {
+  requestCloudinaryUploadIntent,
+  uploadFileToCloudinary,
+} from "./cloudinaryUpload.js";
 
 // Script da página de configurações.
 // O botão/formulário deve ter id="deleteAccountButton" ou id="deleteAccountForm".
@@ -89,15 +93,24 @@ savePhotoButton?.addEventListener("click", async () => {
     return;
   }
 
-  const formData = new FormData();
-  formData.append("photo", photoInput.files[0]);
+  const photo = photoInput.files[0];
   savePhotoButton.disabled = true;
   showPhotoMessage("Enviando foto...");
 
   try {
+    const intent = await requestCloudinaryUploadIntent(
+      `${apiBaseUrl}/usuarios/me/photo/upload-signature`,
+    );
+    await uploadFileToCloudinary(photo, intent);
+
     const resposta = await fetch(
       `${apiBaseUrl}/usuarios/me/photo`,
-      { method: "PUT", body: formData, credentials: "include" },
+      {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ upload_token: intent.upload_token }),
+      },
     );
     const data = await resposta.json();
     if (!resposta.ok) {

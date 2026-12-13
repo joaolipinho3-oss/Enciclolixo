@@ -8,13 +8,15 @@ versione esse arquivo nem compartilhe seus valores.
 
 - `users`: contas, hash de senha, dados de perfil e papel (`user` ou
   `moderator`);
-- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`)
-  e data de criação;
+- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`),
+  categoria e datas de criação/atualização;
 - `media`: post associado, URL, identificador do Cloudinary, tipo e estado de
-  moderação (`pending` ou `approved`);
+  moderação (`pending`, `approved` ou `rejected`);
 - `comments`: comentários ligados a post e usuário;
 - `post_likes`: curtidas ligadas a post e usuário; a chave composta impede
-  curtidas repetidas.
+  curtidas repetidas;
+- `post_media_deletion_jobs`: fila durável para remover do Cloudinary mídias de
+  posts excluídos.
 
 As tabelas de posts, comentários, curtidas e mídias usam chaves estrangeiras
 para relacionar os registros. Confira os arquivos em [`sql/`](sql/) antes de

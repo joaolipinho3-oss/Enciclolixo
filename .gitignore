@@ -1,36 +1,26 @@
 # .gitignore óbvio
-SQL_BASICS.TXT
-/Movies
-/Icons
-/node_modules
-/userdata
-cookies.txt
-# ignore all files ending with .env
-.env
+node_modules/
 .env
 .env.*
 !.env.example
-# ignore all files ending with .json
-*.json
+
+# ignore medias and posts tests .json files
+mediasTeste.json
+postsTeste.json
 
 # ignore all files ending with .log
 *.log
 
-# ignore all files ending with .log in the logs directory
-logs/*.log
-
-# ignore all files ending with json in the logs directory
-logs/*.json
-
-# ignore all files ending with .log in the logs directory and its subdirectories
-logs/**/*.log
-
-# Dependências
-node_modules/
-
 # Playwright
 /test-results/
 /playwright-report/
-/blob-report/
+blob-report/
 /playwright/.cache/
 /playwright/.auth/
+.blob-report/
+playwright/.cache
+.auth
+
+#Dump files
+backup.sql.gz
+secrets/deploy.key

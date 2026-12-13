@@ -1,20 +1,22 @@
 # Banco de dados
 
 O projeto usa MySQL e um pool de conexões definido em
-`server/src/config/db.js`. A configuração vem de `server/src/.env`. Não
+`server/src/config/db.js`. A configuração local vem de `server/src/.env`. Não
 versione esse arquivo nem compartilhe seus valores.
 
 ## Tabelas usadas
 
 - `users`: contas, hash de senha, dados de perfil e papel (`user` ou
   `moderator`);
-- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`)
-  e data de criação;
+- `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`),
+  categoria e datas de criação/atualização;
 - `media`: post associado, URL, identificador do Cloudinary, tipo e estado de
-  moderação (`pending` ou `approved`);
+  moderação (`pending`, `approved` ou `rejected`);
 - `comments`: comentários ligados a post e usuário;
 - `post_likes`: curtidas ligadas a post e usuário; a chave composta impede
-  curtidas repetidas.
+  curtidas repetidas;
+- `post_media_deletion_jobs`: fila durável para remover do Cloudinary mídias de
+  posts excluídos.
 
 As tabelas de posts, comentários, curtidas e mídias usam chaves estrangeiras
 para relacionar os registros. Confira os arquivos em [`sql/`](sql/) antes de
@@ -27,6 +29,15 @@ conforme a situação do banco. As migrações `media.sql` e `moderation.sql` s�
 para bancos que ainda não possuem as respectivas colunas; não as execute
 repetidamente, pois `ALTER TABLE ... ADD COLUMN` falha quando a coluna já
 existe.
+
+Para criar um banco de produção vazio com o schema atual, siga
+[`banco-de-dados-producao.md`](banco-de-dados-producao.md) e execute
+[`sql/production_database.sql`](sql/production_database.sql). Não execute esse
+script sobre um banco existente.
+
+Em bancos existentes, `post_categories.sql` adiciona a coluna `category`
+utilizada pelas rotas de posts e catálogo. Execute-a uma única vez somente se
+essa coluna ainda não existir.
 
 Exemplo de execução:
 

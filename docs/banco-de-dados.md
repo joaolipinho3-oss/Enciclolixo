@@ -39,6 +39,10 @@ Em bancos existentes, `post_categories.sql` adiciona a coluna `category`
 utilizada pelas rotas de posts e catálogo. Execute-a uma única vez somente se
 essa coluna ainda não existir.
 
+O fluxo de upload direto do Cloudinary requer `media.public_id` único. Antes de
+aplicar `media_public_id_unique.sql` em um banco existente, verifique se há
+identificadores repetidos; resolva eventuais duplicatas antes de criar o índice.
+
 Exemplo de execução:
 
 ```bash

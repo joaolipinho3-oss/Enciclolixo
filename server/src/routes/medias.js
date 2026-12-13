@@ -2,8 +2,11 @@ import { Router } from "express";
 import multer from "multer";
 import pool from "../config/db.js";
 import {
+  createSignedUploadIntent,
   deleteFromCloudinary,
+  getUploadedCloudinaryAsset,
   uploadToCloudinary,
+  verifySignedUploadIntent,
 } from "../services/cloudinary.js";
 import {
   protectRoute,
@@ -77,6 +80,100 @@ async function getOwnedMedia(mediaId, userId) {
   return medias[0] ?? null;
 }
 
+function getDirectMediaUpload(token, expected) {
+  return verifySignedUploadIntent(token, {
+    ...expected,
+    purpose: "media",
+  });
+}
+
+async function fetchVerifiedMediaAsset(intent) {
+  const uploaded = await getUploadedCloudinaryAsset(
+    intent.public_id,
+    intent.resource_type,
+  );
+  if (
+    uploaded.public_id !== intent.public_id ||
+    uploaded.resource_type !== intent.resource_type ||
+    !uploaded.secure_url ||
+    !Number.isSafeInteger(uploaded.bytes) ||
+    uploaded.bytes <= 0
+  ) {
+    const error = new Error("Os dados enviados pelo Cloudinary são inválidos.");
+    error.code = "INVALID_CLOUDINARY_ASSET";
+    throw error;
+  }
+
+  if (uploaded.bytes > intent.max_bytes) {
+    await deleteFromCloudinary(uploaded.public_id, uploaded.resource_type);
+    const error = new Error("O arquivo excede o tamanho permitido.");
+    error.code = "UPLOAD_FILE_TOO_LARGE";
+    throw error;
+  }
+
+  return uploaded;
+}
+
+function respondToDirectUploadError(response, error, operation) {
+  if (error.code === "INVALID_UPLOAD_TICKET") {
+    return response.status(400).json({ e: error.message });
+  }
+  if (error.code === "UPLOAD_FILE_TOO_LARGE") {
+    return response.status(413).json({ e: error.message });
+  }
+  if (error.http_code === 404) {
+    return response
+      .status(409)
+      .json({ e: "O arquivo enviado não foi encontrado no Cloudinary." });
+  }
+
+  console.error(operation, error);
+  return response
+    .status(error.code === "INVALID_CLOUDINARY_ASSET" ? 502 : 500)
+    .json({ e: "Não foi possível validar o arquivo enviado." });
+}
+
+routes.post("/upload-signature", protectRoute, async (request, response) => {
+  const postId = Number(request.body?.post_id);
+  const mediaType = request.body?.media_type;
+  if (
+    !Number.isInteger(postId) ||
+    postId <= 0 ||
+    !["image", "video"].includes(mediaType)
+  ) {
+    return response
+      .status(400)
+      .json({ e: "Informe um post e um tipo de mídia válidos." });
+  }
+
+  try {
+    if (!(await postBelongsToUser(postId, request.user.id))) {
+      return response
+        .status(403)
+        .json({ e: "Você só pode enviar mídia para um post seu." });
+    }
+
+    return response.json(
+      createSignedUploadIntent({
+        userId: request.user.id,
+        purpose: "media",
+        resourceType: mediaType,
+        postId,
+      }),
+    );
+  } catch (error) {
+    if (error.code === "UPLOAD_CONFIGURATION_MISSING") {
+      return response.status(503).json({
+        e: "O envio direto de mídias não está configurado.",
+      });
+    }
+    console.error("Erro ao gerar assinatura de upload de mídia:", error);
+    return response
+      .status(500)
+      .json({ e: "Não foi possível preparar o envio da mídia." });
+  }
+});
+
 // GET /medias
 routes.get("/", async (request, response) => {
   const { post_id: postId } = request.query;
@@ -137,23 +234,49 @@ routes.post(
   protectRoute,
   parseUpload,
   async (request, response) => {
-    const postId = Number(request.body.post_id);
+    const postId = Number(request.body?.post_id);
 
     if (!Number.isInteger(postId) || postId <= 0) {
       return response
         .status(400)
         .json({ e: "post_id deve ser um inteiro positivo." });
     }
-    if (!request.file) {
+    if (!request.file && typeof request.body?.upload_token !== "string") {
       return response
         .status(400)
-        .json({ e: "Envie um arquivo no campo media." });
+        .json({ e: "Envie um arquivo ou uma autorização de upload válida." });
     }
 
     try {
       if (!(await postBelongsToUser(postId, request.user.id))) {
         return response.status(403).json({
           e: "Você só pode enviar mídia para um post seu.",
+        });
+      }
+
+      if (!request.file) {
+        const intent = getDirectMediaUpload(request.body.upload_token, {
+          userId: request.user.id,
+          postId,
+        });
+        const uploaded = await fetchVerifiedMediaAsset(intent);
+        const [result] = await pool.execute(
+          `INSERT INTO media (post_id, media_type, url, public_id, status)
+           VALUES (?, ?, ?, ?, 'pending')`,
+          [
+            postId,
+            intent.resource_type,
+            uploaded.secure_url,
+            uploaded.public_id,
+          ],
+        );
+
+        return response.status(201).json({
+          id: result.insertId,
+          post_id: postId,
+          media_type: intent.resource_type,
+          url: uploaded.secure_url,
+          status: "pending",
         });
       }
 
@@ -181,6 +304,23 @@ routes.post(
         throw error;
       }
     } catch (error) {
+      if (
+        error.code === "INVALID_UPLOAD_TICKET" ||
+        error.code === "UPLOAD_FILE_TOO_LARGE" ||
+        error.code === "INVALID_CLOUDINARY_ASSET" ||
+        error.http_code === 404
+      ) {
+        return respondToDirectUploadError(
+          response,
+          error,
+          "Não foi possível finalizar o upload de mídia:",
+        );
+      }
+      if (error.code === "ER_DUP_ENTRY") {
+        return response
+          .status(409)
+          .json({ e: "Este arquivo já está associado a uma mídia." });
+      }
       console.error("Erro ao salvar mídia:", error);
       return response
         .status(500)
@@ -354,6 +494,57 @@ routes.delete(
   },
 );
 
+routes.post(
+  "/:id/upload-signature",
+  protectRoute,
+  requireModerator,
+  async (request, response) => {
+    const mediaId = getMediaId(request, response);
+    if (!mediaId) {
+      return;
+    }
+
+    const mediaType = request.body?.media_type;
+    if (!["image", "video"].includes(mediaType)) {
+      return response
+        .status(400)
+        .json({ e: "Informe um tipo de mídia válido." });
+    }
+
+    try {
+      const currentMedia = await getOwnedMedia(mediaId, request.user.id);
+      if (!currentMedia) {
+        return response.status(404).json({ e: "Mídia não encontrada." });
+      }
+      if (currentMedia.status === "rejected") {
+        return response.status(409).json({
+          e: "A remoção desta mídia está pendente. Tente rejeitá-la novamente.",
+        });
+      }
+
+      return response.json(
+        createSignedUploadIntent({
+          userId: request.user.id,
+          purpose: "media",
+          resourceType: mediaType,
+          postId: currentMedia.post_id,
+          mediaId,
+        }),
+      );
+    } catch (error) {
+      if (error.code === "UPLOAD_CONFIGURATION_MISSING") {
+        return response.status(503).json({
+          e: "O envio direto de mídias não está configurado.",
+        });
+      }
+      console.error("Erro ao gerar assinatura de substituição de mídia:", error);
+      return response
+        .status(500)
+        .json({ e: "Não foi possível preparar a substituição da mídia." });
+    }
+  },
+);
+
 // PUT /medias/:id
 routes.put(
   "/:id",
@@ -366,9 +557,11 @@ routes.put(
       return;
     }
     if (!request.file) {
-      return response
-        .status(400)
-        .json({ e: "Envie um novo arquivo no campo media." });
+      if (typeof request.body?.upload_token !== "string") {
+        return response
+          .status(400)
+          .json({ e: "Envie um arquivo ou uma autorização de upload válida." });
+      }
     }
 
     try {
@@ -379,6 +572,46 @@ routes.put(
       if (currentMedia.status === "rejected") {
         return response.status(409).json({
           e: "A remoção desta mídia está pendente. Tente rejeitá-la novamente.",
+        });
+      }
+
+      if (!request.file) {
+        const intent = getDirectMediaUpload(request.body.upload_token, {
+          userId: request.user.id,
+          postId: currentMedia.post_id,
+          mediaId,
+        });
+        const uploaded = await fetchVerifiedMediaAsset(intent);
+        try {
+          await pool.execute(
+            `UPDATE media
+             SET media_type = ?, url = ?, public_id = ?, status = 'pending'
+             WHERE id = ?`,
+            [
+              intent.resource_type,
+              uploaded.secure_url,
+              uploaded.public_id,
+              mediaId,
+            ],
+          );
+        } catch (error) {
+          await deleteFromCloudinary(
+            uploaded.public_id,
+            uploaded.resource_type,
+          );
+          throw error;
+        }
+
+        await deleteFromCloudinary(
+          currentMedia.public_id,
+          currentMedia.media_type,
+        );
+        return response.json({
+          id: mediaId,
+          post_id: currentMedia.post_id,
+          media_type: intent.resource_type,
+          url: uploaded.secure_url,
+          status: "pending",
         });
       }
 
@@ -411,6 +644,18 @@ routes.put(
         status: "pending",
       });
     } catch (error) {
+      if (
+        error.code === "INVALID_UPLOAD_TICKET" ||
+        error.code === "UPLOAD_FILE_TOO_LARGE" ||
+        error.code === "INVALID_CLOUDINARY_ASSET" ||
+        error.http_code === 404
+      ) {
+        return respondToDirectUploadError(
+          response,
+          error,
+          "Não foi possível finalizar a substituição da mídia:",
+        );
+      }
       console.error("Erro ao atualizar mídia:", error);
       return response
         .status(500)

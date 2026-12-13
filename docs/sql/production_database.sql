@@ -44,6 +44,7 @@ CREATE TABLE media (
   public_id VARCHAR(255) NOT NULL,
   status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
   PRIMARY KEY (id),
+  UNIQUE KEY uq_media_public_id (public_id),
   INDEX idx_media_post_id (post_id),
   INDEX idx_media_status_id (status, id),
   CONSTRAINT fk_media_post

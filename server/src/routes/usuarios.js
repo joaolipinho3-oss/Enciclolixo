@@ -7,8 +7,11 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import {protectRoute, requireOwner} from "../../middleware/routesProtector.js";
 import {
+  createSignedUploadIntent,
   deleteFromCloudinary,
+  getUploadedCloudinaryAsset,
   uploadToCloudinary,
+  verifySignedUploadIntent,
 } from "../services/cloudinary.js";
 
 const routes = Router();
@@ -63,10 +66,61 @@ function getManagedPhotoFile(photoUrl) {
 }
 
 function removeManagedPhoto(photoUrl) {
+  if (process.env.VERCEL) {
+    return;
+  }
+
   const photoFile = getManagedPhotoFile(photoUrl);
   if (photoFile && fs.existsSync(photoFile)) {
     fs.unlinkSync(photoFile);
   }
+}
+
+function createProfileUploadError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+async function getVerifiedProfileUpload(token, userId) {
+  const intent = verifySignedUploadIntent(token, {
+    userId,
+    purpose: "profile",
+  });
+  const uploaded = await getUploadedCloudinaryAsset(
+    intent.public_id,
+    intent.resource_type,
+  );
+  if (
+    uploaded.public_id !== intent.public_id ||
+    uploaded.resource_type !== "image" ||
+    !uploaded.secure_url ||
+    !Number.isSafeInteger(uploaded.bytes) ||
+    uploaded.bytes <= 0
+  ) {
+    throw createProfileUploadError(
+      "INVALID_CLOUDINARY_ASSET",
+      "Os dados enviados pelo Cloudinary são inválidos.",
+    );
+  }
+
+  if (uploaded.bytes > intent.max_bytes) {
+    await removeCloudinaryPhoto(uploaded.public_id);
+    throw createProfileUploadError(
+      "UPLOAD_FILE_TOO_LARGE",
+      "A imagem deve ter no máximo 5 MB.",
+    );
+  }
+
+  if (!["jpg", "jpeg", "png", "webp"].includes(uploaded.format)) {
+    await removeCloudinaryPhoto(uploaded.public_id);
+    throw createProfileUploadError(
+      "UNSUPPORTED_PROFILE_PHOTO",
+      "Envie uma imagem JPG, PNG ou WebP.",
+    );
+  }
+
+  return uploaded;
 }
 
 async function removeCloudinaryPhoto(publicId) {
@@ -230,24 +284,83 @@ routes.put("/me/username", protectRoute, async (req, res) => {
 
 // PUT /usuarios/me/photo
 // Atualiza a foto do usuário autenticado usando session cookie.
+routes.post(
+  "/me/photo/upload-signature",
+  protectRoute,
+  (req, res) => {
+    try {
+      return res.json(
+        createSignedUploadIntent({
+          userId: req.user.id,
+          purpose: "profile",
+          resourceType: "image",
+        }),
+      );
+    } catch (error) {
+      if (error.code === "UPLOAD_CONFIGURATION_MISSING") {
+        return res.status(503).json({
+          e: "O envio direto de fotos não está configurado.",
+        });
+      }
+      console.error("Erro ao gerar assinatura para foto de perfil:", error);
+      return res
+        .status(500)
+        .json({ e: "Não foi possível preparar o envio da foto." });
+    }
+  },
+);
+
 routes.put(
   "/me/photo",
   protectRoute,
   parseProfilePhotoUpload,
   async (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ e: "Envie uma imagem JPG, PNG ou WebP." });
+    if (
+      !req.file &&
+      typeof req.body?.upload_token !== "string"
+    ) {
+      return res.status(400).json({
+        e: "Envie uma imagem ou uma autorização de upload válida.",
+      });
     }
 
     let uploadedPhoto;
-    try {
-      uploadedPhoto = await uploadToCloudinary(req.file, {
-        folder: "enciclolixo/profiles",
-        resourceType: "image",
-      });
-    } catch (error) {
-      console.error("Erro ao enviar foto de perfil ao Cloudinary:", error);
-      return res.status(500).json({ e: "Não foi possível enviar a foto." });
+    if (req.file) {
+      try {
+        uploadedPhoto = await uploadToCloudinary(req.file, {
+          folder: "enciclolixo/profiles",
+          resourceType: "image",
+        });
+      } catch (error) {
+        console.error("Erro ao enviar foto de perfil ao Cloudinary:", error);
+        return res.status(500).json({ e: "Não foi possível enviar a foto." });
+      }
+    } else {
+      try {
+        uploadedPhoto = await getVerifiedProfileUpload(
+          req.body.upload_token,
+          req.user.id,
+        );
+      } catch (error) {
+        if (error.code === "INVALID_UPLOAD_TICKET") {
+          return res.status(400).json({ e: error.message });
+        }
+        if (error.code === "UPLOAD_FILE_TOO_LARGE") {
+          return res.status(413).json({ e: error.message });
+        }
+        if (error.code === "UNSUPPORTED_PROFILE_PHOTO") {
+          return res.status(415).json({ e: error.message });
+        }
+        if (error.http_code === 404) {
+          return res.status(409).json({
+            e: "A foto enviada não foi encontrada no Cloudinary.",
+          });
+        }
+        console.error("Erro ao validar foto de perfil no Cloudinary:", error);
+        return res
+          .status(error.code === "INVALID_CLOUDINARY_ASSET" ? 502 : 500)
+          .json({ e: "Não foi possível validar a foto enviada." });
+      }
     }
 
     if (!uploadedPhoto?.secure_url || !uploadedPhoto.public_id) {

@@ -88,4 +88,7 @@ instalação existente, faça backup e verifique o schema atual antes de aplicar
 migrações. Em particular, versões da tabela `posts` anteriores à categorização
 precisam da migração [`sql/post_categories.sql`](sql/post_categories.sql);
 ela deve ser executada uma única vez. As outras migrações e seus pré-requisitos
-estão descritos em [`banco-de-dados.md`](banco-de-dados.md).
+estão descritos em [`banco-de-dados.md`](banco-de-dados.md). O deploy Vercel
+também requer o índice único criado por
+[`sql/media_public_id_unique.sql`](sql/media_public_id_unique.sql); confira e
+resolva duplicatas de `media.public_id` antes de aplicar essa migração.

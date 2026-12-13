@@ -36,6 +36,17 @@ describe("Vercel Express entrypoint", () => {
     assert.match(await response.text(), /Enciclolixo/i);
   });
 
+  it("routes API requests through Express and returns JSON", async () => {
+    const response = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+
+    assert.equal(response.status, 400);
+    assert.match(response.headers.get("content-type"), /application\/json/);
+  });
+
   it("protects the scheduled cleanup endpoint with CRON_SECRET", async () => {
     const response = await fetch(`${baseUrl}/api/api/cron/post-media-cleanup`);
     assert.equal(response.status, 401);

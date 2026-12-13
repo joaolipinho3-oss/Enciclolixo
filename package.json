@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node --watch server/src/server.js",
     "bootstrap:moderator": "node server/src/bootstrap/runRootModerator.js",
-    "test:vercel": "node --test server/tests/vercelEntry.test.js server/tests/cloudinaryDirectUpload.test.js",
+    "test:vercel": "node --test server/tests/vercelEntry.test.js server/tests/cloudinaryDirectUpload.test.js server/tests/cloudinaryBrowserUpload.test.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {

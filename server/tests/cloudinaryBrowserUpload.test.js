@@ -55,7 +55,7 @@ it("rejects a Cloudinary response for a different asset", async () => {
   try {
     await assert.rejects(
       uploadFileToCloudinary(new Blob(["image"]), intent),
-      /different from the authorized one/i,
+      /diferente do autorizado/i,
     );
   } finally {
     globalThis.fetch = originalFetch;

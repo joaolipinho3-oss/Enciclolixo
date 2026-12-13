@@ -46,6 +46,30 @@
       "destination": "/api/handler?__route=/api/cron/:path*"
     },
     {
+      "source": "/index.html",
+      "destination": "/html/index.html"
+    },
+    {
+      "source": "/posts.html",
+      "destination": "/html/posts.html"
+    },
+    {
+      "source": "/forms.html",
+      "destination": "/html/forms.html"
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/html/terms.html"
+    },
+    {
+      "source": "/profile.html",
+      "destination": "/html/profile.html"
+    },
+    {
+      "source": "/settings.html",
+      "destination": "/html/settings.html"
+    },
+    {
       "source": "/",
       "destination": "/html/index.html"
     },

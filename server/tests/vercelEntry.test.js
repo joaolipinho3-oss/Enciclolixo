@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { after, before, describe, it } from "node:test";
-import application from "../../index.js";
+import apiHandler from "../../api/[...path].js";
 
 describe("Vercel Express entrypoint", () => {
   let server;
@@ -9,7 +10,7 @@ describe("Vercel Express entrypoint", () => {
 
   before(async () => {
     process.env.CRON_SECRET = "test-cron-secret";
-    server = application.listen(0, "127.0.0.1");
+    server = createServer(apiHandler).listen(0, "127.0.0.1");
     await new Promise((resolve, reject) => {
       server.once("listening", resolve);
       server.once("error", reject);
@@ -36,13 +37,13 @@ describe("Vercel Express entrypoint", () => {
   });
 
   it("protects the scheduled cleanup endpoint with CRON_SECRET", async () => {
-    const response = await fetch(`${baseUrl}/api/cron/post-media-cleanup`);
+    const response = await fetch(`${baseUrl}/api/api/cron/post-media-cleanup`);
     assert.equal(response.status, 401);
   });
 
   it("reports a missing CRON_SECRET as a configuration error", async () => {
     delete process.env.CRON_SECRET;
-    const response = await fetch(`${baseUrl}/api/cron/post-media-cleanup`, {
+    const response = await fetch(`${baseUrl}/api/api/cron/post-media-cleanup`, {
       headers: { Authorization: "Bearer test-cron-secret" },
     });
     assert.equal(response.status, 503);

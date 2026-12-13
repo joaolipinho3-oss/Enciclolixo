@@ -2,6 +2,30 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/auth/:path*",
+      "destination": "/api/auth/:path*"
+    },
+    {
+      "source": "/usuarios/:path*",
+      "destination": "/api/usuarios/:path*"
+    },
+    {
+      "source": "/medias/:path*",
+      "destination": "/api/medias/:path*"
+    },
+    {
+      "source": "/posts/:path*",
+      "destination": "/api/posts/:path*"
+    },
+    {
+      "source": "/catalog/:path*",
+      "destination": "/api/catalog/:path*"
+    },
+    {
+      "source": "/api/cron/:path*",
+      "destination": "/api/api/cron/:path*"
+    },
+    {
       "source": "/",
       "destination": "/html/index.html"
     },

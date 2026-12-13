@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/html/index.html"
+    },
+    {
+      "source": "/public/:path*",
+      "destination": "/:path*"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/post-media-cleanup",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

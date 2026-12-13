@@ -45,7 +45,8 @@ pela aplicação.
 
 ## 3. Configurar a API
 
-Configure as variáveis no arquivo `server/.env`, que não deve ser versionado:
+Configure as variáveis no arquivo `server/src/.env` para execução local; esse
+arquivo não deve ser versionado:
 
 ```dotenv
 DB_HOST=HOST_DO_MYSQL
@@ -58,6 +59,13 @@ DB_PASSWORD=SENHA_DA_CONTA_DA_APLICACAO
 Se a implantação criar o moderador root automaticamente, configure também
 `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` no ambiente do servidor.
 Defina uma senha forte para esse usuário e mantenha-a fora do código e do Git.
+
+O `.dockerignore` exclui arquivos `.env` da imagem. Em Docker, injete essas
+variáveis na inicialização com o gerenciador de segredos da plataforma ou, em
+testes locais, com `--env-file server/src/.env`; não copie o arquivo para a
+imagem. `DB_HOST` precisa apontar para um endereço do MySQL acessível de dentro
+do container. `localhost` dentro do container aponta para o próprio container,
+não para o host nem para outro container.
 
 ## 4. Conferir a instalação
 

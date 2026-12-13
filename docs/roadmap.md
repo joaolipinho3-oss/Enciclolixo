@@ -25,13 +25,11 @@ código atual.
 - cobrir automaticamente edição e exclusão de mídias;
 - ampliar os testes automatizados da interface e dos fluxos de moderação.
 
-## 5. Docker e implantação
+## 5. Implantação
 
-- construir a imagem e testar localmente a inicialização da aplicação e a
-  conexão com o banco de dados;
-- definir `compose.yaml` ou a configuração equivalente da plataforma para
-  executar a aplicação e o MySQL, com dados persistentes e garantia de que o
-  banco esteja disponível antes da inicialização da aplicação;
+- configurar a plataforma para executar a API Node.js e conectar-se ao MySQL,
+  com dados persistentes e garantia de que o banco esteja disponível antes da
+  inicialização da aplicação;
 - definir a estrutura completa para criar um banco novo e um procedimento
   seguro de migração para bancos existentes; os arquivos atuais em `docs/sql/`
   contêm migrações e não devem ser executados indiscriminadamente na
@@ -52,9 +50,8 @@ código atual.
 3. Auditar nomes, bios e fotos históricos no banco de dados.
 4. Completar testes de aprovação, edição e exclusão de mídias para moderadores.
 5. Ampliar os testes automatizados da interface e dos fluxos de moderação.
-6. Construir e testar localmente a imagem Docker.
-7. Configurar a execução da aplicação e do MySQL com dados persistentes e
-   inicialização ordenada.
+6. Configurar a execução da API Node.js e a conexão ao MySQL na plataforma,
+   com dados persistentes e inicialização ordenada.
 8. Preparar e testar a criação da estrutura do banco e as migrações em um banco
    descartável.
 9. Validar a implantação em um ambiente de homologação, incluindo HTTPS,

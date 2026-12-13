@@ -60,12 +60,9 @@ Se a implantação criar o moderador root automaticamente, configure também
 `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` no ambiente do servidor.
 Defina uma senha forte para esse usuário e mantenha-a fora do código e do Git.
 
-O `.dockerignore` exclui arquivos `.env` da imagem. Em Docker, injete essas
-variáveis na inicialização com o gerenciador de segredos da plataforma ou, em
-testes locais, com `--env-file server/src/.env`; não copie o arquivo para a
-imagem. `DB_HOST` precisa apontar para um endereço do MySQL acessível de dentro
-do container. `localhost` dentro do container aponta para o próprio container,
-não para o host nem para outro container.
+Em produção, configure essas variáveis na área segura de configuração da
+plataforma de hospedagem ou em um gerenciador de segredos. Não versione
+`server/src/.env` nem inclua credenciais no código.
 
 ## 4. Conferir a instalação
 

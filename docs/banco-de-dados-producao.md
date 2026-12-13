@@ -56,9 +56,9 @@ DB_USER=enciclolixo_app
 DB_PASSWORD=SENHA_DA_CONTA_DA_APLICACAO
 ```
 
-Se a implantação criar o moderador root automaticamente, configure também
-`USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` no ambiente do servidor.
-Defina uma senha forte para esse usuário e mantenha-a fora do código e do Git.
+`USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` são usados pelo bootstrap
+do moderador root. O entrypoint da Vercel não executa esse bootstrap
+automaticamente; siga a etapa específica abaixo para criá-lo uma única vez.
 
 Em produção, configure essas variáveis na área segura de configuração da
 plataforma de hospedagem ou em um gerenciador de segredos. Não versione
@@ -99,8 +99,9 @@ plataforma de hospedagem ou em um gerenciador de segredos. Não versione
    aceitar imagens e vídeos usados pelo projeto, com limite de 50 MB; configure
    o de perfil para JPG, PNG e WebP, com limite de 5 MB. Coloque os nomes em
    `CLOUDINARY_MEDIA_UPLOAD_PRESET` e `CLOUDINARY_PROFILE_UPLOAD_PRESET`.
-   O backend assina cada upload e valida o asset antes de salvar a referência
-   no banco; o segredo da API do Cloudinary nunca vai ao navegador.
+   O navegador envia os arquivos diretamente ao Cloudinary; a API assina cada
+   upload e valida o asset antes de salvar a referência no banco. O segredo da
+   API do Cloudinary nunca vai ao navegador.
 5. Antes do primeiro deploy, crie o moderador root uma vez, de uma máquina que
    possa acessar o banco de produção. Coloque temporariamente as variáveis de
    banco e `USER_ROOT`, `USER_ROOT_EMAIL`, `USER_ROOT_PASSWORD` em
@@ -140,4 +141,12 @@ ela deve ser executada uma única vez. As outras migrações e seus pré-requisi
 estão descritos em [`banco-de-dados.md`](banco-de-dados.md). O deploy Vercel
 também requer o índice único criado por
 [`sql/media_public_id_unique.sql`](sql/media_public_id_unique.sql); confira e
-resolva duplicatas de `media.public_id` antes de aplicar essa migração.
+resolva duplicatas de `media.public_id` antes de aplicar essa migração:
+
+```sql
+SELECT public_id, COUNT(*) AS quantidade
+FROM media
+WHERE public_id IS NOT NULL
+GROUP BY public_id
+HAVING COUNT(*) > 1;
+```

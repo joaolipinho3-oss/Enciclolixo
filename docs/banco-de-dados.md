@@ -1,7 +1,7 @@
 # Banco de dados
 
 O projeto usa MySQL e um pool de conexões definido em
-`server/src/config/db.js`. A configuração vem de `server/src/.env`. Não
+`server/src/config/db.js`. A configuração vem de `server/.env`. Não
 versione esse arquivo nem compartilhe seus valores.
 
 ## Tabelas usadas

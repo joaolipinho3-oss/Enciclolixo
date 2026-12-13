@@ -28,6 +28,15 @@ para bancos que ainda não possuem as respectivas colunas; não as execute
 repetidamente, pois `ALTER TABLE ... ADD COLUMN` falha quando a coluna já
 existe.
 
+Para criar um banco de produção vazio com o schema atual, siga
+[`banco-de-dados-producao.md`](banco-de-dados-producao.md) e execute
+[`sql/production_database.sql`](sql/production_database.sql). Não execute esse
+script sobre um banco existente.
+
+Em bancos existentes, `post_categories.sql` adiciona a coluna `category`
+utilizada pelas rotas de posts e catálogo. Execute-a uma única vez somente se
+essa coluna ainda não existir.
+
 Exemplo de execução:
 
 ```bash

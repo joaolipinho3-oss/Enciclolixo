@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { after, before, describe, it } from "node:test";
-import apiHandler from "../../api/[...path].js";
+import apiHandler from "../../api/handler.js";
 
 describe("Vercel Express entrypoint", () => {
   let server;
@@ -37,26 +37,32 @@ describe("Vercel Express entrypoint", () => {
   });
 
   it("routes API requests through Express and returns JSON", async () => {
-    const response = await fetch(`${baseUrl}/api/auth/login`, {
+    const response = await fetch(
+      `${baseUrl}/api/handler?__route=${encodeURIComponent("/auth/login")}`,
+      {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",
-    });
+      },
+    );
 
     assert.equal(response.status, 400);
     assert.match(response.headers.get("content-type"), /application\/json/);
   });
 
   it("protects the scheduled cleanup endpoint with CRON_SECRET", async () => {
-    const response = await fetch(`${baseUrl}/api/api/cron/post-media-cleanup`);
+    const response = await fetch(
+      `${baseUrl}/api/handler?__route=${encodeURIComponent("/api/cron/post-media-cleanup")}`,
+    );
     assert.equal(response.status, 401);
   });
 
   it("reports a missing CRON_SECRET as a configuration error", async () => {
     delete process.env.CRON_SECRET;
-    const response = await fetch(`${baseUrl}/api/api/cron/post-media-cleanup`, {
-      headers: { Authorization: "Bearer test-cron-secret" },
-    });
+    const response = await fetch(
+      `${baseUrl}/api/handler?__route=${encodeURIComponent("/api/cron/post-media-cleanup")}`,
+      { headers: { Authorization: "Bearer test-cron-secret" } },
+    );
     assert.equal(response.status, 503);
   });
 });

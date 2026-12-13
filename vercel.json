@@ -2,28 +2,48 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/auth",
+      "destination": "/api/handler?__route=/auth"
+    },
+    {
       "source": "/auth/:path*",
-      "destination": "/api/auth/:path*"
+      "destination": "/api/handler?__route=/auth/:path*"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/api/handler?__route=/usuarios"
     },
     {
       "source": "/usuarios/:path*",
-      "destination": "/api/usuarios/:path*"
+      "destination": "/api/handler?__route=/usuarios/:path*"
+    },
+    {
+      "source": "/medias",
+      "destination": "/api/handler?__route=/medias"
     },
     {
       "source": "/medias/:path*",
-      "destination": "/api/medias/:path*"
+      "destination": "/api/handler?__route=/medias/:path*"
+    },
+    {
+      "source": "/posts",
+      "destination": "/api/handler?__route=/posts"
     },
     {
       "source": "/posts/:path*",
-      "destination": "/api/posts/:path*"
+      "destination": "/api/handler?__route=/posts/:path*"
+    },
+    {
+      "source": "/catalog",
+      "destination": "/api/handler?__route=/catalog"
     },
     {
       "source": "/catalog/:path*",
-      "destination": "/api/catalog/:path*"
+      "destination": "/api/handler?__route=/catalog/:path*"
     },
     {
       "source": "/api/cron/:path*",
-      "destination": "/api/api/cron/:path*"
+      "destination": "/api/handler?__route=/api/cron/:path*"
     },
     {
       "source": "/",

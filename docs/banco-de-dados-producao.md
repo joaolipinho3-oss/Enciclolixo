@@ -56,6 +56,10 @@ DB_USER=enciclolixo_app
 DB_PASSWORD=SENHA_DA_CONTA_DA_APLICACAO
 ```
 
+Para conexões que exigem TLS, como TiDB Cloud, configure também
+`DB_SSL=true`. A conexão valida o certificado do servidor e exige TLS 1.2 ou
+superior.
+
 Se a implantação criar o moderador root automaticamente, configure também
 `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` no ambiente do servidor.
 Defina uma senha forte para esse usuário e mantenha-a fora do código e do Git.

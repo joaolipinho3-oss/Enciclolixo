@@ -10,6 +10,9 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'mydatabase',
   port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
+  ssl: process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined,
   waitForConnections: true,
   connectionLimit: process.env.VERCEL ? 1 : 10,
   queueLimit: 0

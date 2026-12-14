@@ -9,6 +9,41 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('permite abrir a edição da foto de perfil', async ({ page }) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 1,
+        username: 'Aluno Playwright',
+        email: 'aluno@enciclolixo.test',
+        role: 'user',
+        bio: 'Minha bio',
+        profile_photo: null,
+      }),
+    });
+  });
+
+  await page.route('**/posts', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    });
+  });
+
+  await page.goto('/profile.html');
+
+  const editPhoto = page.getByRole('link', { name: 'Editar foto' });
+  await expect(editPhoto).toBeVisible();
+  await editPhoto.click();
+
+  await expect(page).toHaveURL(/settings\.html#photo-title$/);
+  await expect(page.getByRole('heading', { name: 'Alterar foto de perfil' })).toBeVisible();
+  await expect(page.getByLabel('Selecionar imagem')).toBeVisible();
+});
+
 test('cria uma postagem na comunidade', async ({ page }) => {
   const posts = [];
 

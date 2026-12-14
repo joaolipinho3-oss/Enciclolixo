@@ -24,8 +24,32 @@
   border-radius: 50%;
   width: 100px;
   height: 100px;
-  margin: 20px;
-  cursor: pointer;
+  margin: 20px 20px 10px;
+  object-fit: cover;
+}
+
+.profile-photo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.editProfilePhotoButton {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.editProfilePhotoButton:hover,
+.editProfilePhotoButton:focus-visible {
+  background: var(--hover-color);
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
 
 .infoAccount {

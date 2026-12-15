@@ -7,6 +7,7 @@ Aqui ficam os testes da API e o arquivo que ajuda a fazer os requests.
 - `apiTests.js`: testa as rotas do backend;
 - `postsTests.js`: testa a criação de posts;
 - `moderatorPostDeleteTests.js`: testa exclusão moderada de posts comuns;
+- `roleManagementTests.js`: testa a autorização para gerenciar papéis;
 - `mediaTests.js`: testa o upload de uma imagem ou vídeo;
 - `requestTests.js`: faz os requests e lê as respostas.
 
@@ -84,6 +85,20 @@ node --test server/tests/postsTests.js
 O teste faz login, cria um post autenticado, confere os dados iniciais de
 curtidas no feed e no perfil, verifica a atualização após curtir e remove a
 curtida antes de encerrar.
+
+### Teste de gerenciamento de papéis
+
+Antes de atualizar um banco existente, aplique `docs/sql/user_roles.sql` para
+adicionar `root` ao enum `users.role`. O teste de API usa uma conta root já
+configurada e cria uma conta comum descartável:
+
+```bash
+TEST_ROOT_EMAIL="root@test.com" \
+TEST_ROOT_PASSWORD="senha_do_root" \
+node --test server/tests/roleManagementTests.js
+```
+
+Os testes locais de autorização do middleware também rodam sem credenciais.
 
 Para testar a exclusão por moderação, configure as credenciais de uma conta
 moderadora. O teste cria duas contas comuns descartáveis, verifica que a segunda

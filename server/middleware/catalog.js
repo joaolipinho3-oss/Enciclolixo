@@ -13,7 +13,7 @@ routes.get("/", protectRoute, async (_req, res) => {
        FROM posts
        INNER JOIN users ON users.id = posts.author
        WHERE posts.post_type = 'catalog'
-         AND users.role = 'moderator'
+         AND users.role IN ('moderator', 'root')
          AND EXISTS (
            SELECT 1
            FROM media

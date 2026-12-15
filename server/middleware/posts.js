@@ -342,7 +342,7 @@ routes.put("/:id/category", protectRoute, async (req, res) => {
   if (!Number.isInteger(postId) || postId <= 0) {
     return res.status(400).json({ e: "ID de post inválido." });
   }
-  if (req.user.role !== "moderator") {
+  if (!["moderator", "root"].includes(req.user.role)) {
     return res.status(403).json({ e: "Somente moderadores podem adicionar categorias." });
   }
 
@@ -489,7 +489,8 @@ routes.delete("/:id", protectRoute, async (req, res) => {
     const post = posts[0];
     const isAuthor = Number(post.author) === Number(req.user.id);
     const canModerateDelete =
-      req.user.role === "moderator" && post.post_type === "community";
+      ["moderator", "root"].includes(req.user.role) &&
+      post.post_type === "community";
     if (!isAuthor && !canModerateDelete) {
       await connection.rollback();
       transactionOpen = false;

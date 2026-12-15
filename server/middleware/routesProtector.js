@@ -113,9 +113,19 @@ export function requireOwner(req, res, next) {
 }
 
 export function requireModerator(req, res, next) {
-  if (req.user?.role !== "moderator") {
+  if (!["moderator", "root"].includes(req.user?.role)) {
     return res.status(403).json({
       e: "Apenas moderadores podem realizar esta ação."
+    });
+  }
+
+  return next();
+}
+
+export function requireRootModerator(req, res, next) {
+  if (req.user?.role !== "root") {
+    return res.status(403).json({
+      e: "Apenas a conta root pode gerenciar papéis de usuários."
     });
   }
 

@@ -54,14 +54,14 @@ export async function ensureRootModerator() {
     if (matches.length === 1) {
       await connection.execute(
         `UPDATE users
-         SET username = ?, email = ?, senha_hash = ?, role = 'moderator'
+         SET username = ?, email = ?, senha_hash = ?, role = 'root'
          WHERE id = ?`,
         [username, email, passwordHash, matches[0].id],
       );
     } else {
       await connection.execute(
         `INSERT INTO users (username, email, bio, senha_hash, role)
-         VALUES (?, ?, '', ?, 'moderator')`,
+         VALUES (?, ?, '', ?, 'root')`,
         [username, email, passwordHash],
       );
     }

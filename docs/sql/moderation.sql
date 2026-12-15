@@ -1,5 +1,5 @@
 ALTER TABLE users
-  ADD COLUMN role ENUM('user', 'moderator') NOT NULL DEFAULT 'user'
+  ADD COLUMN role ENUM('user', 'moderator', 'root') NOT NULL DEFAULT 'user'
   AFTER profile_photo;
 
 ALTER TABLE media

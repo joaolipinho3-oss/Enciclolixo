@@ -40,6 +40,10 @@ function getBrowserMediaUrl(value) {
   }
 }
 
+function isModeratorRole(role) {
+  return role === "moderator" || role === "root";
+}
+
 // Script para o botão de Curtir (posts.html)
 document.addEventListener("click", async (event) => {
   const likeButton = event.target.closest(".btn-like");
@@ -220,13 +224,13 @@ function updateAuthUI(user) {
     profileBio.textContent = user.bio;
   }
   if (moderatorUploadButton) {
-    moderatorUploadButton.hidden = user?.role !== "moderator";
+    moderatorUploadButton.hidden = !isModeratorRole(user?.role);
   }
   if (communityPostButton) {
     communityPostButton.hidden = !user;
   }
   if (moderationQueue) {
-    moderationQueue.hidden = user?.role !== "moderator";
+    moderationQueue.hidden = !isModeratorRole(user?.role);
   }
   if (loginButton) {
     const loginButtonParent = loginButton.parentElement; // Seleciona o <li> pai do botão
@@ -257,7 +261,7 @@ function createPostElement(post) {
 
   const postCategory = createCategoryBadge(post);
 
-  if (loggedUser?.role === "moderator") {
+  if (isModeratorRole(loggedUser?.role)) {
     const categoryControl = createCategorySelector(
       post,
       [postCategory],
@@ -373,7 +377,7 @@ function createPostElement(post) {
   const isPostAuthor =
     loggedUser && String(loggedUser.id) === String(post.author);
   const isModeratorDeletion =
-    loggedUser?.role === "moderator" && !isPostAuthor;
+    isModeratorRole(loggedUser?.role) && !isPostAuthor;
   deleteButton.textContent = isModeratorDeletion
     ? "🗑️Excluir (moderação)"
     : "🗑️Excluir";
@@ -579,7 +583,7 @@ function createCatalogCard(post) {
   openButton.addEventListener("click", () => openCatalogItem(post));
   card.appendChild(openButton);
 
-  if (loggedUser?.role === "moderator") {
+  if (isModeratorRole(loggedUser?.role)) {
     const deleteButton = document.createElement("button");
     deleteButton.className = "btn-delete catalog-delete-button";
     deleteButton.type = "button";
@@ -603,7 +607,7 @@ function openCatalogItem(post) {
     "post-category catalog-detail-category",
   );
   catalogItemDetail.appendChild(categoryBadge);
-  if (loggedUser?.role === "moderator") {
+  if (isModeratorRole(loggedUser?.role)) {
     catalogItemDetail.appendChild(
       createCategorySelector(
         post,
@@ -689,7 +693,7 @@ catalogList?.addEventListener("click", async (event) => {
 
   const postId = deleteButton.closest(".catalog-card")?.dataset.postId;
 
-  if (!postId || loggedUser?.role !== "moderator") {
+  if (!postId || !isModeratorRole(loggedUser?.role)) {
     return;
   }
 
@@ -718,7 +722,7 @@ catalogList?.addEventListener("click", async (event) => {
 });
 
 async function loadPendingMedia({ notifyOnError = true } = {}) {
-  if (!pendingMediaList || loggedUser?.role !== "moderator") {
+  if (!pendingMediaList || !isModeratorRole(loggedUser?.role)) {
     return false;
   }
 
@@ -798,7 +802,7 @@ async function loadPendingMedia({ notifyOnError = true } = {}) {
 
 document.addEventListener("click", async (event) => {
   const rejectButton = event.target.closest(".reject-media");
-  if (!rejectButton || loggedUser?.role !== "moderator") {
+  if (!rejectButton || !isModeratorRole(loggedUser?.role)) {
     return;
   }
 
@@ -846,7 +850,7 @@ document.addEventListener("click", async (event) => {
 
 document.addEventListener("click", async (event) => {
   const approveButton = event.target.closest(".approve-media");
-  if (!approveButton || loggedUser?.role !== "moderator") {
+  if (!approveButton || !isModeratorRole(loggedUser?.role)) {
     return;
   }
 
@@ -1050,7 +1054,7 @@ const closeCatalogModal = document.getElementById("closeCatalogModal");
 
 if (createCatalogButton && createCatalogModal) {
   createCatalogButton.addEventListener("click", () => {
-    if (loggedUser?.role !== "moderator") {
+    if (!isModeratorRole(loggedUser?.role)) {
       return;
     }
     createCatalogModal.showModal();
@@ -1071,7 +1075,7 @@ if (createCatalogForm && createCatalogModal) {
     const content = createCatalogForm.elements.content.value.trim();
     const mediaFile = createCatalogForm.elements.media.files[0];
 
-    if (loggedUser?.role !== "moderator" || !content || !mediaFile) {
+    if (!isModeratorRole(loggedUser?.role) || !content || !mediaFile) {
       showNotification("Informe a descrição e selecione uma imagem ou vídeo.", "error");
       return;
     }

@@ -5,7 +5,11 @@ import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import {protectRoute, requireOwner} from "../../middleware/routesProtector.js";
+import {
+  protectRoute,
+  requireOwner,
+  requireRootModerator,
+} from "../../middleware/routesProtector.js";
 import {
   createSignedUploadIntent,
   deleteFromCloudinary,
@@ -147,6 +151,90 @@ routes.get("/", async (req, res) => {
     return res.status(500).json({ e: "Não foi possível consultar os usuários." });
   }
 });
+
+// GET /usuarios/admin
+// Lista contas para a ferramenta restrita de gestão de papéis.
+routes.get("/admin", protectRoute, requireRootModerator, async (req, res) => {
+  const search =
+    typeof req.query.q === "string" ? req.query.q.trim() : "";
+  if (search.length > 100) {
+    return res.status(400).json({ e: "A busca deve ter até 100 caracteres." });
+  }
+
+  try {
+    const searchPattern = `%${search}%`;
+    const [users] = await pool.execute(
+      `SELECT id, username, email, role
+       FROM users
+       WHERE (? = '' OR username LIKE ? OR email LIKE ?)
+       ORDER BY username ASC
+       LIMIT 100`,
+      [search, searchPattern, searchPattern],
+    );
+    return res.json(users);
+  } catch (error) {
+    console.error("Erro ao listar usuários para gestão de papéis:", error);
+    return res.status(500).json({
+      e: "Não foi possível carregar os usuários.",
+    });
+  }
+});
+
+// PUT /usuarios/admin/:id/role
+// Somente a conta root pode definir papéis de usuário ou moderador.
+routes.put(
+  "/admin/:id/role",
+  protectRoute,
+  requireRootModerator,
+  async (req, res) => {
+    const userId = Number(req.params.id);
+    const role = req.body?.role;
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({ e: "ID de usuário inválido." });
+    }
+    if (!["user", "moderator"].includes(role)) {
+      return res.status(400).json({
+        e: "Escolha o papel user ou moderator.",
+      });
+    }
+    if (userId === Number(req.user.id)) {
+      return res.status(403).json({
+        e: "A role da conta root não pode ser alterada por esta ferramenta.",
+      });
+    }
+
+    try {
+      const [users] = await pool.execute(
+        "SELECT id, username, role FROM users WHERE id = ? LIMIT 1",
+        [userId],
+      );
+      if (users.length === 0) {
+        return res.status(404).json({ e: "Usuário não encontrado." });
+      }
+      if (users[0].role === "root") {
+        return res.status(403).json({
+          e: "A role da conta root só pode ser definida pelo bootstrap.",
+        });
+      }
+
+      await pool.execute("UPDATE users SET role = ? WHERE id = ?", [
+        role,
+        userId,
+      ]);
+      return res.json({
+        id: users[0].id,
+        username: users[0].username,
+        role,
+      });
+    } catch (error) {
+      console.error("Erro ao atualizar papel do usuário:", error);
+      return res.status(500).json({
+        e: "Não foi possível atualizar o papel do usuário.",
+      });
+    }
+  },
+);
 
 // GET /usuarios/:id
 // Busca os dados públicos de um usuário pelo ID informado na URL.

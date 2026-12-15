@@ -16,6 +16,51 @@
         <a class="sendForm" href="profile.html">Voltar ao perfil</a>
         <a class="sendForm" href="index.html">Ir para o início</a>
       </nav>
+      <section
+        class="post settings-card role-management"
+        id="role-management"
+        aria-labelledby="role-management-title"
+        hidden
+      >
+        <h2 id="role-management-title">Gerenciar papéis de usuários</h2>
+        <p class="description">
+          Busque uma conta pelo nome ou email para promovê-la a moderador ou
+          voltar ao papel de usuário. A conta root não pode ser alterada aqui.
+        </p>
+        <form class="role-search-form" id="role-search-form">
+          <label for="role-search">Buscar usuário</label>
+          <div class="role-search-row">
+            <input
+              id="role-search"
+              name="q"
+              type="search"
+              maxlength="100"
+              placeholder="Nome de usuário ou email"
+            />
+            <button type="submit">Buscar</button>
+          </div>
+        </form>
+        <p
+          class="feedback"
+          id="role-management-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div class="role-table-wrapper">
+          <table class="role-users-table">
+            <thead>
+              <tr>
+                <th scope="col">Usuário</th>
+                <th scope="col">Email</th>
+                <th scope="col">Papel</th>
+                <th scope="col">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="role-users-list"></tbody>
+          </table>
+        </div>
+        <p class="hint">A lista mostra até 100 contas por busca.</p>
+      </section>
       <aside class="notice" role="note">
         <strong>Atenção:</strong> a exclusão da conta é permanente e remove o
         usuário do banco de dados.

@@ -34,6 +34,7 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
           author_profile_photo: creatorPhoto,
           title: 'Test post',
           content: 'Post content',
+          created_at: '2026-12-15T12:30:00.000Z',
           like_count: 0,
           liked_by_user: 0,
           media: [],
@@ -72,6 +73,11 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
     /\/public\/Photos\/7650202b-f7be-45bf-90d5-1799910e44f5\.png$/,
   );
   await expect(page.locator('.post-author')).toHaveText('Post Creator');
+  await expect(page.locator('.post-date')).toBeVisible();
+  await expect(page.locator('.post-date')).toHaveAttribute(
+    'datetime',
+    '2026-12-15T12:30:00.000Z',
+  );
 
   await page.getByRole('button', { name: /Comentários/ }).click();
   const commentAuthorPhoto = page.locator('.comment-author-photo');

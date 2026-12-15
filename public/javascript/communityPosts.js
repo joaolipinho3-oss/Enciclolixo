@@ -1,10 +1,189 @@
-
-
 /*
-PRIMEIRO ORGANIZAR OS ARQUIVOS E DEPOIS VERIFICAR SE FUNCIONA, 
-POIS ESTÁ COM ERRO DE SINTAXE, 
-NÃO ESTÁ FECHANDO A FUNÇÃO createPostElement
+CÓPIA PARA REVISÃO — este arquivo contém somente código comentado e não é executado.
+O código original continua em script.js. Não descomente nem importe este arquivo antes da revisão e integração.
+Dependências compartilhadas continuam em script.js/interface.js/cloudinaryUpload.js; a moderação de mídia também permanece no script.js.
 
+// URL e helpers compartilhados usados pelos posts
+const postsApiUrl = window.location.origin;
+
+function getBrowserMediaUrl(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value, window.location.origin);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function createProfilePhoto(photoUrl, alt, className) {
+  const image = document.createElement("img");
+  image.className = className;
+  image.alt = alt;
+  image.src =
+    getBrowserMediaUrl(photoUrl) || "/public/images/default-profile.svg";
+  image.addEventListener(
+    "error",
+    () => {
+      image.src = "/public/images/default-profile.svg";
+    },
+    { once: true },
+  );
+  return image;
+}
+
+function isModeratorRole(role) {
+  return role === "moderator" || role === "root";
+}
+
+// Curtidas
+// Script para o botão de Curtir (posts.html)
+document.addEventListener("click", async (event) => {
+  const likeButton = event.target.closest(".btn-like");
+
+  if (!likeButton) {
+    return;
+  }
+
+  const postId =
+    likeButton.closest(".post")?.dataset.postId || likeButton.dataset.postId;
+  if (!postId || !loggedUser) {
+    return;
+  }
+
+  const liked = likeButton.classList.contains("Curtido");
+  likeButton.disabled = true;
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/like`,
+      {
+        method: liked ? "DELETE" : "PUT",
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível atualizar a curtida.");
+    }
+
+    const currentCount = Number(likeButton.dataset.likeCount) || 0;
+    const nextCount = Math.max(0, currentCount + (liked ? -1 : 1));
+    updateLikeButton(likeButton, nextCount, !liked);
+  } catch (error) {
+    console.error("Erro ao atualizar curtida:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível atualizar a curtida.",
+      "error",
+    );
+  } finally {
+    likeButton.disabled = false;
+  }
+});
+
+// Estado e helpers de posts e categorias
+const postsList = document.getElementById("postsList");
+const showsPostAuthors = Boolean(postsList);
+const catalogList = document.getElementById("catalogList");
+const isProfilePage = Boolean(document.querySelector(".postsProfile"));
+const moderationQueue = document.getElementById("moderationQueue");
+const pendingMediaList = document.getElementById("pendingMediaList");
+const communityPostButton = document.getElementById("openCommunityPost");
+const catalogItemModal = document.getElementById("catalogItemModal");
+const catalogItemDetail = document.getElementById("catalogItemDetail");
+const profileLink = document.querySelector(".profileButton");
+const postCategoryLabels = {
+  trending: "🔥 Trending",
+  cursed: "💀 Cursed",
+  classic: "😂 Clássicos",
+  brainrot: "🧠 Brainrot",
+};
+
+function createCategoryBadge(post, className = "post-category") {
+  const badge = document.createElement("div");
+  badge.className = className;
+  const label = postCategoryLabels[post.category];
+  if (label) {
+    badge.textContent = label;
+  } else {
+    badge.hidden = true;
+  }
+  return badge;
+}
+
+function createCategorySelector(
+  post,
+  badges,
+  { className, label, title = "Adicionar tag ao item" },
+) {
+  const control = document.createElement("label");
+  control.className = className;
+  control.title = title;
+
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", label);
+  select.add(new Option("Sem tag", ""));
+  for (const [value, text] of Object.entries(postCategoryLabels)) {
+    select.add(new Option(text, value));
+  }
+  select.value = post.category || "";
+  select.addEventListener("change", async () => {
+    select.disabled = true;
+    try {
+      const response = await fetch(
+        `${postsApiUrl}/posts/${encodeURIComponent(post.id)}/category`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category: select.value || null }),
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível atualizar a categoria.");
+      }
+
+      post.category = data.category;
+      for (const badge of badges) {
+        const categoryLabel = postCategoryLabels[post.category];
+        if (categoryLabel) {
+          badge.textContent = categoryLabel;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
+      showNotification("Tag atualizada.", "success");
+    } catch (error) {
+      select.value = post.category || "";
+      showNotification(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar a categoria.",
+        "error",
+      );
+    } finally {
+      select.disabled = false;
+    }
+  });
+
+  control.append("🏷️ ", select);
+  return control;
+}
+
+// Renderização, edição, exclusão e mídia do post
 function createPostElement(post) {
   const postId = String(post.id);
   const article = document.createElement("article");
@@ -264,4 +443,421 @@ function createPostElement(post) {
   postActions.append(likeButton, commentButton, commentsButton);
   article.append(postMedia, postTitle, postText, postActions, commentModal);
   return article;
-}*/
+}
+
+// Renderização e carregamento dos posts
+function renderPosts(posts) {
+  if (!postsList) {
+    return;
+  }
+
+  postsList.replaceChildren();
+
+  if (posts.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-posts-message";
+    emptyMessage.textContent = "Ainda não há posts da comunidade.";
+    postsList.appendChild(emptyMessage);
+    return;
+  }
+
+  posts.forEach((post) => postsList.appendChild(createPostElement(post)));
+}
+
+function updateLikeButton(button, count, liked) {
+  button.dataset.likeCount = String(count);
+  button.classList.toggle("Curtido", liked);
+  button.setAttribute("aria-pressed", String(liked));
+  button.style.backgroundColor = liked ? "green" : "#3e438b";
+  button.textContent = `${liked ? "✅Curtido" : "❤️Curtir"} · ${count}`;
+}
+
+async function loadPosts() {
+  if (!postsList || !loggedUser) {
+    return;
+  }
+
+  try {
+    const postsUrl = isProfilePage
+  ? `${postsApiUrl}/posts/me`
+  : `${postsApiUrl}/posts${
+      selectedPostCategory === "all"
+        ? ""
+        : `?category=${encodeURIComponent(selectedPostCategory)}`
+    }`;
+    const response = await fetch(postsUrl, {
+      credentials: "include",
+    });
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(data.e || `Não foi possível carregar os posts (HTTP ${response.status}).`);
+    }
+
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta da API de posts é inválida.");
+    }
+
+    renderPosts(data);
+  } catch (error) {
+      showNotification(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar os posts.",
+        "error",
+    );
+  }
+}
+
+// Upload de mídia associado ao post
+async function uploadMediaForPost(postId, mediaFile) {
+  const mediaType = mediaFile.type.startsWith("video/")
+    ? "video"
+    : mediaFile.type.startsWith("image/")
+      ? "image"
+      : null;
+  if (!mediaType) {
+    throw new Error("Selecione uma imagem ou vídeo válido.");
+  }
+
+  const intent = await requestCloudinaryUploadIntent(
+    `${postsApiUrl}/medias/upload-signature`,
+    { post_id: postId, media_type: mediaType },
+  );
+  await uploadFileToCloudinary(mediaFile, intent);
+
+  const response = await fetch(`${postsApiUrl}/medias`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ post_id: postId, upload_token: intent.upload_token }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.e || "Não foi possível enviar a mídia.");
+  }
+}
+
+// Criação de posts da comunidade
+const communityPostModal = document.getElementById("communityPostModal");
+const communityPostForm = document.getElementById("communityPostForm");
+const closeCommunityPost = document.getElementById("closeCommunityPost");
+
+if (communityPostButton && communityPostModal) {
+  communityPostButton.addEventListener("click", () => {
+    if (!loggedUser) {
+      return;
+    }
+    communityPostModal.showModal();
+    communityPostModal.classList.add("Modalactive");
+  });
+}
+
+if (closeCommunityPost && communityPostModal) {
+  closeCommunityPost.addEventListener("click", () => {
+    communityPostModal.close();
+    communityPostModal.classList.remove("Modalactive");
+  });
+}
+
+let isSubmittingCommunityPost = false;
+
+if (communityPostForm && communityPostModal) {
+  const submitButton = communityPostForm.querySelector('button[type="submit"]');
+
+  communityPostForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (isSubmittingCommunityPost) {
+      return;
+    }
+
+    const title = communityPostForm.elements.title.value.trim();
+    const content = communityPostForm.elements.content.value.trim();
+    const category = communityPostForm.elements.category.value || null;
+    const mediaFile = communityPostForm.elements.media.files[0];
+
+    if (!loggedUser || !title || !content) {
+      showNotification("Título e descrição são obrigatórios.", "error");
+      return;
+    }
+
+    isSubmittingCommunityPost = true;
+    if (submitButton) {
+      submitButton.disabled = true;
+    }
+
+    try {
+      const response = await fetch(`${postsApiUrl}/posts`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content, category }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.e || "Não foi possível criar o post.");
+      }
+
+      let uploadError;
+      if (mediaFile) {
+        try {
+          await uploadMediaForPost(data.id, mediaFile);
+        } catch (error) {
+          uploadError = error;
+          console.error("Post criado, mas o envio da mídia falhou:", error);
+        }
+      }
+
+      await Promise.all([loadPosts(), loadPendingMedia()]);
+      communityPostForm.reset();
+      communityPostModal.close();
+      communityPostModal.classList.remove("Modalactive");
+      if (uploadError) {
+        showNotification(
+          `Post publicado, mas a mídia não foi enviada: ${uploadError.message}`,
+          "error",
+        );
+      } else {
+        showNotification(
+          mediaFile
+            ? "Post publicado; a mídia aguardará aprovação."
+            : "Post publicado.",
+          "success",
+        );
+      }
+    } catch (error) {
+      console.error("Erro ao criar post da comunidade:", error);
+      showNotification(error.message || "Não foi possível criar o post.", "error");
+    } finally {
+      isSubmittingCommunityPost = false;
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+    }
+  });
+}
+
+// Comentários: abertura, listagem, criação e fechamento
+// Abrir e fechar modais de comentários (posts.html)
+function openCommentModal(postId, focusInput = false) {
+  const modal = document.getElementById(`comment-section-${postId}`);
+
+  if (!modal) {
+    return;
+  }
+
+  if (!modal.open) {
+    modal.showModal();
+  }
+
+  modal.classList.add("Modalactive");
+  loadComments(postId, modal);
+
+  if (focusInput) {
+    const input = modal.querySelector('input[name="comment"]');
+    if (input) {
+      input.focus();
+    }
+  }
+}
+
+async function loadComments(postId, modal) {
+  const commentsList = modal.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível carregar os comentários.");
+    }
+
+    const comments = await response.json();
+    commentsList.replaceChildren();
+    comments.forEach((item) =>
+      appendComment(
+        commentsList,
+        item.username,
+        item.content,
+        item.profile_photo,
+      ),
+    );
+  } catch (error) {
+    console.error("Erro ao carregar comentários:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível carregar os comentários.",
+      "error",
+    );
+  }
+}
+
+function appendComment(commentsList, username, content, profilePhoto) {
+  const commentItem = document.createElement("li");
+  const comment = document.createElement("div");
+  const author = document.createElement("h4");
+  const text = document.createElement("p");
+
+  comment.className = "comment";
+  author.textContent = username;
+  text.textContent = content;
+
+  if (showsPostAuthors) {
+    const authorHeader = document.createElement("div");
+    authorHeader.className = "comment-author-header";
+    authorHeader.append(
+      createProfilePhoto(
+        profilePhoto,
+        `Foto de perfil de ${username}`,
+        "comment-author-photo",
+      ),
+      author,
+    );
+    comment.append(authorHeader, text);
+  } else {
+    comment.append(author, text);
+  }
+
+  commentItem.append(comment);
+  commentsList.append(commentItem);
+}
+
+document.addEventListener("click", (event) => {
+  const openCommentButton = event.target.closest(".btn-openComments");
+  if (openCommentButton) {
+    openCommentModal(openCommentButton.dataset.postId);
+    return;
+  }
+
+  const writeCommentButton = event.target.closest(".btn-comment");
+  if (writeCommentButton) {
+    openCommentModal(writeCommentButton.dataset.postId, true);
+    return;
+  }
+
+  const closeCommentButton = event.target.closest(".closeComments");
+  if (closeCommentButton) {
+    const modal = closeCommentButton.closest(".comment-section");
+    if (modal) {
+      modal.close();
+      modal.classList.remove("Modalactive");
+    }
+  }
+});
+
+// Abrir e fechar modais de comentários usando command="open-modal" e command="close-modal"
+document.addEventListener("submit", async (event) => {
+  const commentForm = event.target.closest(".comment-form");
+  if (!commentForm) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const input = commentForm.elements.comment;
+  const commentText = input.value.trim();
+
+  if (!commentText) {
+    return;
+  }
+
+  const commentsList = commentForm
+    .closest(".comment-section")
+    ?.querySelector(".comments-list");
+  if (!commentsList) {
+    return;
+  }
+
+  const postId = commentForm
+    .closest(".comment-section")
+    ?.id.replace("comment-section-", "");
+  if (!postId || !loggedUser) {
+    return;
+  }
+
+  const submitButton = commentForm.querySelector("button[type='submit']");
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
+
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: commentText }),
+      },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível salvar o comentário.");
+    }
+
+    appendComment(
+      commentsList,
+      data.username,
+      data.content,
+      data.profile_photo,
+    );
+    commentForm.reset();
+  } catch (error) {
+    console.error("Erro ao salvar comentário:", error);
+    showNotification(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível salvar o comentário.",
+      "error",
+    );
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  }
+});
+const commentButtons = document.querySelectorAll(".btn-openComments");
+const modalComments = document.querySelectorAll(".modal-comments");
+
+commentButtons.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    modalComments[index].classList.add("active-comments");
+  });
+});
+
+// Filtro de categorias do feed
+//Posts filter(filtro de categorias) (posts.html e profile.html)
+const postCategoryFilters = document.getElementById("postCategoryFilters");
+let selectedPostCategory = "all";
+
+postCategoryFilters?.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const button = event.target.closest("button[data-category]");
+  if (!button || !postCategoryFilters.contains(button)) return;
+
+  selectedPostCategory = button.dataset.category;
+
+  postCategoryFilters.querySelectorAll("button[data-category]").forEach((filter) => {
+    filter.setAttribute(
+      "aria-pressed",
+      String(filter.dataset.category === selectedPostCategory),
+    );
+  });
+
+  loadPosts();
+});
+*/

@@ -709,6 +709,43 @@ function renderPosts(posts) {
   posts.forEach((post) => postsList.appendChild(createPostElement(post)));
 }
 
+function renderSkeletons(container, type, count) {
+  const shapesByType = {
+    post: ["media", "line", "line-short"],
+    catalog: ["media", "line"],
+    comment: ["avatar", "line", "line-short"],
+    pending: ["media", "line", "line-short"],
+  };
+  const tagName = type === "comment" ? "li" : "div";
+  const skeletons = Array.from({ length: count }, () => {
+    const skeleton = document.createElement(tagName);
+    skeleton.className = `loading-skeleton loading-skeleton-${type}`;
+    skeleton.setAttribute("aria-hidden", "true");
+
+    for (const shape of shapesByType[type]) {
+      const block = document.createElement("span");
+      block.className = `loading-skeleton-shape loading-skeleton-${shape}`;
+      skeleton.appendChild(block);
+    }
+
+    return skeleton;
+  });
+
+  container.setAttribute("aria-busy", "true");
+  container.replaceChildren(...skeletons);
+}
+
+function clearSkeletons(container) {
+  if (!container) {
+    return;
+  }
+
+  container.querySelectorAll(".loading-skeleton").forEach((skeleton) => {
+    skeleton.remove();
+  });
+  container.setAttribute("aria-busy", "false");
+}
+
 function updateLikeButton(button, count, liked) {
   button.dataset.likeCount = String(count);
   button.classList.toggle("Curtido", liked);
@@ -721,6 +758,8 @@ async function loadPosts() {
   if (!postsList || !loggedUser) {
     return;
   }
+
+  renderSkeletons(postsList, "post", 3);
 
   try {
     const postsUrl = isProfilePage
@@ -751,6 +790,8 @@ async function loadPosts() {
           : "Não foi possível carregar os posts.",
         "error",
     );
+  } finally {
+    clearSkeletons(postsList);
   }
 }
 //Catalogos
@@ -874,6 +915,8 @@ async function loadCatalog() {
     return;
   }
 
+  renderSkeletons(catalogList, "catalog", 4);
+
   try {
     const response = await fetch(`${postsApiUrl}/catalog`, {
       credentials: "include",
@@ -898,6 +941,8 @@ async function loadCatalog() {
   } catch (error) {
     console.error("Erro ao carregar o catálogo:", error);
     showNotification(error.message || "Não foi possível carregar o catálogo.", "error");
+  } finally {
+    clearSkeletons(catalogList);
   }
 }
 catalogList?.addEventListener("click", async (event) => {
@@ -940,6 +985,8 @@ async function loadPendingMedia({ notifyOnError = true } = {}) {
   if (!pendingMediaList || !isModeratorRole(loggedUser?.role)) {
     return false;
   }
+
+  renderSkeletons(pendingMediaList, "pending", 2);
 
   try {
     const response = await fetch(`${postsApiUrl}/medias/pending`, {
@@ -1012,6 +1059,8 @@ async function loadPendingMedia({ notifyOnError = true } = {}) {
       showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
     }
     return false;
+  } finally {
+    clearSkeletons(pendingMediaList);
   }
 }
 
@@ -1351,6 +1400,7 @@ let isSubmittingCommunityPost = false;
 
 if (communityPostForm && communityPostModal) {
   const submitButton = communityPostForm.querySelector('button[type="submit"]');
+  const submitButtonLabel = submitButton?.textContent.trim() || "Publicar";
 
   communityPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1372,6 +1422,10 @@ if (communityPostForm && communityPostModal) {
     isSubmittingCommunityPost = true;
     if (submitButton) {
       submitButton.disabled = true;
+      submitButton.textContent = "Publicando post...";
+      submitButton.classList.add("is-loading");
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.setAttribute("aria-live", "polite");
     }
 
     try {
@@ -1420,6 +1474,10 @@ if (communityPostForm && communityPostModal) {
       isSubmittingCommunityPost = false;
       if (submitButton) {
         submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+        submitButton.classList.remove("is-loading");
+        submitButton.removeAttribute("aria-busy");
+        submitButton.removeAttribute("aria-live");
       }
     }
   });
@@ -1459,6 +1517,8 @@ async function loadComments(postId, modal) {
     return;
   }
 
+  renderSkeletons(commentsList, "comment", 3);
+
   try {
     const response = await fetch(
       `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
@@ -1490,6 +1550,8 @@ async function loadComments(postId, modal) {
         : "Não foi possível carregar os comentários.",
       "error",
     );
+  } finally {
+    clearSkeletons(commentsList);
   }
 }
 

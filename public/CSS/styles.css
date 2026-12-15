@@ -195,6 +195,96 @@ nav.navegation li > #loginButton {
 body.navigation-at-bottom {
   padding-bottom: 88px;
 }
+ .loading-skeleton {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--surface-color);
+}
+.loading-skeleton-shape {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--surface-raised-color) 25%,
+    var(--border-color) 50%,
+    var(--surface-raised-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.loading-skeleton-media {
+  height: 140px;
+  border-radius: 8px;
+}
+.loading-skeleton-line {
+  height: 14px;
+  border-radius: 999px;
+}
+.loading-skeleton-line-short {
+  width: 58%;
+}
+.loading-skeleton-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  grid-row: span 2;
+}
+.loading-skeleton-post {
+  min-height: 225px;
+  padding: 16px;
+  border-radius: 18px;
+}
+.loading-skeleton-catalog {
+  min-height: 210px;
+  align-content: start;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 16px;
+}
+.loading-skeleton-comment {
+  min-height: 62px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-content: center;
+  padding: 12px;
+  border-radius: 10px;
+}
+.loading-skeleton-pending {
+  min-height: 190px;
+}
+button.is-loading {
+  justify-content: center;
+  gap: 8px;
+  cursor: progress;
+}
+button.is-loading::before {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: button-loading-spin 0.7s linear infinite;
+}
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes button-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton-shape,
+  button.is-loading::before {
+    animation-duration: 2.5s;
+  }
+}
 /* -- FECHA Barra de navegação -- */
 
 /* Configurações gerais FECHA */

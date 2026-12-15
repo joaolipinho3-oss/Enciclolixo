@@ -570,6 +570,10 @@ h3{
   resize: vertical;
 }
 
+#communityPostContent {
+  resize: none;
+}
+
 .createPostForm .buttonsForms {
   display: flex;
   flex-wrap: wrap;

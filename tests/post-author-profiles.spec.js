@@ -33,7 +33,8 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
           author_name: 'Post Creator',
           author_profile_photo: creatorPhoto,
           title: 'Test post',
-          content: 'Post content',
+          content: 'A'.repeat(160),
+          created_at: '2026-12-15T12:30:00.000Z',
           like_count: 0,
           liked_by_user: 0,
           media: [],
@@ -72,6 +73,13 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
     /\/public\/Photos\/7650202b-f7be-45bf-90d5-1799910e44f5\.png$/,
   );
   await expect(page.locator('.post-author')).toHaveText('Post Creator');
+  const postDate = page.locator('.post-date');
+  await expect(postDate).toBeVisible();
+  await expect(postDate).toHaveText(/\d{2}\/\d{2}\/\d{2,4}.*\d{2}:\d{2}/);
+  await expect(postDate).toHaveAttribute(
+    'datetime',
+    '2026-12-15T12:30:00.000Z',
+  );
 
   await page.getByRole('button', { name: /Comentários/ }).click();
   const commentAuthorPhoto = page.locator('.comment-author-photo');
@@ -99,6 +107,11 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
       return left >= 0 && right <= window.innerWidth;
     });
     expect(postBounds).toBe(true);
+
+    const postContentFits = await page
+      .locator('.post-content')
+      .evaluate((content) => content.scrollWidth <= content.clientWidth);
+    expect(postContentFits).toBe(true);
   }
 });
 

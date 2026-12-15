@@ -477,7 +477,27 @@ function createPostElement(post) {
     author.className = "post-author";
     author.textContent = authorName;
 
-    postHeader.append(authorPhoto, author);
+    const authorInfo = document.createElement("div");
+    authorInfo.className = "post-author-info";
+    authorInfo.appendChild(author);
+
+    if (post.created_at) {
+      const date = new Date(post.created_at);
+
+      if (!Number.isNaN(date.getTime())) {
+        const time = document.createElement("time");
+        time.className = "post-date";
+        time.dateTime = date.toISOString();
+        time.textContent = new Intl.DateTimeFormat("pt-BR", {
+          dateStyle: "short",
+          timeStyle: "short",
+        }).format(date);
+
+        authorInfo.appendChild(time);
+      }
+    }
+
+    postHeader.append(authorPhoto, authorInfo);
     article.appendChild(postHeader);
   }
 
@@ -608,9 +628,14 @@ function createPostElement(post) {
       return;
     }
 
-    if (!title.trim() || title.trim().length > 200 || !content.trim()) {
+    if (
+      !title.trim() ||
+      title.trim().length > 100 ||
+      !content.trim() ||
+      content.trim().length > 300
+    ) {
       showNotification(
-        "O título deve ter até 200 caracteres e o conteúdo não pode ficar vazio.",
+        "O título deve ter até 100 caracteres e a descrição até 300.",
         "error",
       );
       return;
@@ -1434,6 +1459,14 @@ if (communityPostForm && communityPostModal) {
 
     if (!loggedUser || !title || !content) {
       showNotification("Título e descrição são obrigatórios.", "error");
+      return;
+    }
+
+    if (title.length > 100 || content.length > 300) {
+      showNotification(
+        "O título deve ter até 100 caracteres e a descrição até 300.",
+        "error",
+      );
       return;
     }
 

@@ -46,8 +46,8 @@ Senhas são salvas com bcrypt.
 | Método e rota | Autenticação | Descrição |
 |---|---|---|
 | `GET /posts` | Sim | Lista posts da comunidade, com mídias aprovadas quando existirem. |
-| `POST /posts` | Sim | Cria post da comunidade com `title` (1–200 caracteres) e `content`; qualquer usuário autenticado pode publicar. |
-| `PUT /posts/:id` | Dono do post | Atualiza a descrição; exige título na comunidade e mantém `title = NULL` no catálogo. |
+| `POST /posts` | Sim | Cria post da comunidade com `title` (1–100 caracteres) e `content` (1–300 caracteres); qualquer usuário autenticado pode publicar. |
+| `PUT /posts/:id` | Dono do post | Atualiza a descrição (até 300 caracteres) e o título da comunidade (até 100); mantém `title = NULL` no catálogo. |
 | `DELETE /posts/:id` | Dono do post ou moderador (posts da comunidade) | Exclui o post e agenda a remoção de suas mídias do Cloudinary. Responde `204` quando concluída ou `202` enquanto houver limpeza pendente. |
 | `GET /posts/:postId/comments` | Sim | Lista comentários em ordem de criação. |
 | `POST /posts/:postId/comments` | Sim | Cria comentário com `content` entre 1 e 300 caracteres. |

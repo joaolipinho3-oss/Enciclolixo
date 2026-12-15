@@ -158,6 +158,18 @@ body.posts-container .post-author {
   overflow-wrap: anywhere;
 }
 
+body.posts-container .post-author-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+body.posts-container .post-author-info .post-date {
+  color: var(--muted-color);
+  font-size: 0.8rem;
+}
+
 .post-author-photo,
 .comment-author-photo {
   flex: 0 0 auto;
@@ -178,6 +190,7 @@ body.posts-container .post-author {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text-color);
+  overflow-wrap: anywhere;
 }
 
 .post-title {

@@ -132,6 +132,7 @@ main.posts-container {
 
 .post-header {
   display: flex;
+  align-items: center;
   gap: 15px;
   margin-bottom: 15px;
   font-size: 0.85rem;
@@ -141,6 +142,31 @@ main.posts-container {
 .post-author {
   font-weight: bold;
   font-size: 1rem;
+}
+
+body.posts-container .post-header {
+  min-width: 0;
+  gap: 12px;
+  margin: 0;
+  padding: 2px 115px 12px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+body.posts-container .post-author {
+  min-width: 0;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.post-author-photo,
+.comment-author-photo {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised-color);
 }
 
 .post-date {
@@ -371,6 +397,24 @@ main.posts-container {
   color: var(--text-color);
 }
 
+body.posts-container .comment-author-header {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+body.posts-container .comment-author-header h4 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.posts-container .comment-author-photo {
+  width: 34px;
+  height: 34px;
+}
+
 .closeComments {
   position: absolute;
   top: 12px;
@@ -539,5 +583,25 @@ main.posts-container {
 
   .posts-feed {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  body.posts-container .post {
+    padding: 12px;
+  }
+
+  body.posts-container .post-header {
+    gap: 9px;
+    padding-right: 105px;
+  }
+
+  body.posts-container .post-author-photo {
+    width: 38px;
+    height: 38px;
+  }
+
+  body.posts-container .comment-section {
+    padding: 20px 14px;
   }
 }

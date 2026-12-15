@@ -40,6 +40,22 @@ function getBrowserMediaUrl(value) {
   }
 }
 
+function createProfilePhoto(photoUrl, alt, className) {
+  const image = document.createElement("img");
+  image.className = className;
+  image.alt = alt;
+  image.src =
+    getBrowserMediaUrl(photoUrl) || "/public/images/default-profile.svg";
+  image.addEventListener(
+    "error",
+    () => {
+      image.src = "/public/images/default-profile.svg";
+    },
+    { once: true },
+  );
+  return image;
+}
+
 function isModeratorRole(role) {
   return role === "moderator" || role === "root";
 }
@@ -114,6 +130,7 @@ const profileBio = document.querySelector(".bio");
 const moderatorUploadButton = document.querySelector(".uploadSource");
 const isPostsPage = Boolean(document.querySelector(".auth-required-message"));
 const postsList = document.getElementById("postsList");
+const showsPostAuthors = Boolean(postsList);
 const catalogList = document.getElementById("catalogList");
 const isProfilePage = Boolean(document.querySelector(".postsProfile"));
 const moderationQueue = document.getElementById("moderationQueue");
@@ -408,6 +425,24 @@ function createPostElement(post) {
     article.append(postCategory, categoryControl);
   } else {
     article.appendChild(postCategory);
+  }
+
+  if (showsPostAuthors) {
+    const authorName = post.author_name || "Usuário";
+    const postHeader = document.createElement("div");
+    postHeader.className = "post-header";
+
+    const authorPhoto = createProfilePhoto(
+      post.author_profile_photo,
+      `Foto de perfil de ${authorName}`,
+      "post-author-photo",
+    );
+    const author = document.createElement("span");
+    author.className = "post-author";
+    author.textContent = authorName;
+
+    postHeader.append(authorPhoto, author);
+    article.appendChild(postHeader);
   }
 
   const postTitle = document.createElement("h3");
@@ -1394,7 +1429,12 @@ async function loadComments(postId, modal) {
     const comments = await response.json();
     commentsList.replaceChildren();
     comments.forEach((item) =>
-      appendComment(commentsList, item.username, item.content),
+      appendComment(
+        commentsList,
+        item.username,
+        item.content,
+        item.profile_photo,
+      ),
     );
   } catch (error) {
     console.error("Erro ao carregar comentários:", error);
@@ -1407,7 +1447,7 @@ async function loadComments(postId, modal) {
   }
 }
 
-function appendComment(commentsList, username, content) {
+function appendComment(commentsList, username, content, profilePhoto) {
   const commentItem = document.createElement("li");
   const comment = document.createElement("div");
   const author = document.createElement("h4");
@@ -1416,7 +1456,23 @@ function appendComment(commentsList, username, content) {
   comment.className = "comment";
   author.textContent = username;
   text.textContent = content;
-  comment.append(author, text);
+
+  if (showsPostAuthors) {
+    const authorHeader = document.createElement("div");
+    authorHeader.className = "comment-author-header";
+    authorHeader.append(
+      createProfilePhoto(
+        profilePhoto,
+        `Foto de perfil de ${username}`,
+        "comment-author-photo",
+      ),
+      author,
+    );
+    comment.append(authorHeader, text);
+  } else {
+    comment.append(author, text);
+  }
+
   commentItem.append(comment);
   commentsList.append(commentItem);
 }
@@ -1497,7 +1553,12 @@ document.addEventListener("submit", async (event) => {
       throw new Error(data.e || "Não foi possível salvar o comentário.");
     }
 
-    appendComment(commentsList, data.username, data.content);
+    appendComment(
+      commentsList,
+      data.username,
+      data.content,
+      data.profile_photo,
+    );
     commentForm.reset();
   } catch (error) {
     console.error("Erro ao salvar comentário:", error);

@@ -104,11 +104,14 @@ async function loadRoleUsers(query = "") {
       const roleCell = document.createElement("td");
       const roleSelect = document.createElement("select");
       roleSelect.setAttribute("aria-label", `Papel de ${user.username}`);
-      roleSelect.add(new Option("Usuário", "user"));
-      roleSelect.add(new Option("Moderador", "moderator"));
-      roleSelect.add(new Option("Root", "root"));
-      roleSelect.value = user.role;
       const isRootAccount = user.role === "root";
+      if (isRootAccount) {
+        roleSelect.add(new Option("Root", "root"));
+      } else {
+        roleSelect.add(new Option("Usuário", "user"));
+        roleSelect.add(new Option("Moderador", "moderator"));
+      }
+      roleSelect.value = user.role;
       roleSelect.disabled = isRootAccount;
       roleCell.appendChild(roleSelect);
 

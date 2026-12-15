@@ -2,9 +2,45 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { cookieHeader, request } from "./requestTests.js";
 import { it } from "node:test";
+import {
+  requireModerator,
+  requireRootModerator,
+} from "../middleware/routesProtector.js";
 
 const rootEmail = process.env.TEST_ROOT_EMAIL;
 const rootPassword = process.env.TEST_ROOT_PASSWORD;
+
+function invokeMiddleware(middleware, role) {
+  const result = { statusCode: null, body: null, nextCalled: false };
+  const response = {
+    status(statusCode) {
+      result.statusCode = statusCode;
+      return this;
+    },
+    json(body) {
+      result.body = body;
+      return this;
+    },
+  };
+  middleware(
+    { user: { role } },
+    response,
+    () => {
+      result.nextCalled = true;
+    },
+  );
+  return result;
+}
+
+it("trata root com permissões de moderador", () => {
+  const result = invokeMiddleware(requireModerator, "root");
+  assert.equal(result.nextCalled, true);
+});
+
+it("reserva a gestão de papéis à conta root", () => {
+  assert.equal(invokeMiddleware(requireRootModerator, "moderator").statusCode, 403);
+  assert.equal(invokeMiddleware(requireRootModerator, "root").nextCalled, true);
+});
 
 it(
   "permite somente à conta root gerenciar papéis e não altera root",

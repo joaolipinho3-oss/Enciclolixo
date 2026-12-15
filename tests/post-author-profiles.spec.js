@@ -73,8 +73,10 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
     /\/public\/Photos\/7650202b-f7be-45bf-90d5-1799910e44f5\.png$/,
   );
   await expect(page.locator('.post-author')).toHaveText('Post Creator');
-  await expect(page.locator('.post-date')).toBeVisible();
-  await expect(page.locator('.post-date')).toHaveAttribute(
+  const postDate = page.locator('.post-date');
+  await expect(postDate).toBeVisible();
+  await expect(postDate).toHaveText(/\d{2}\/\d{2}\/\d{2}.*\d{2}:\d{2}/);
+  await expect(postDate).toHaveAttribute(
     'datetime',
     '2026-12-15T12:30:00.000Z',
   );

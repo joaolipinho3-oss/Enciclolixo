@@ -88,6 +88,11 @@ describe("Teste de criação de post", () => {
       (post) => String(post.id) === String(createdPostId)
     );
     assert.ok(feedPost, "O post criado não apareceu no feed.");
+    assert.ok(feedPost.created_at, "A data de criação não foi persistida.");
+    assert.ok(
+      Number.isFinite(Date.parse(feedPost.created_at)),
+      "A data de criação retornada pelo feed é inválida."
+    );
     assert.equal(Number(feedPost.like_count), 0);
     assert.equal(Number(feedPost.liked_by_user), 0);
 
@@ -100,6 +105,11 @@ describe("Teste de criação de post", () => {
       (post) => String(post.id) === String(createdPostId)
     );
     assert.ok(profilePost, "O post criado não apareceu no perfil.");
+    assert.equal(
+      Date.parse(profilePost.created_at),
+      Date.parse(feedPost.created_at),
+      "A data de criação do perfil deve corresponder à data persistida no feed."
+    );
     assert.equal(Number(profilePost.like_count), 0);
     assert.equal(Number(profilePost.liked_by_user), 0);
 

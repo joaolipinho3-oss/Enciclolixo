@@ -106,6 +106,38 @@ describe("API Enciclolixo", () => {
     assert.equal(result.body.e, "Título e conteúdo são obrigatórios.");
   });
 
+  it("deve rejeitar título de post com mais de 100 caracteres", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "T".repeat(101),
+        content: "Conteúdo de teste"
+      })
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "O título deve ter no máximo 100 caracteres.");
+  });
+
+  it("deve rejeitar descrição de post com mais de 300 caracteres", async () => {
+    const result = await request("/posts", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título de teste",
+        content: "D".repeat(301)
+      })
+    });
+
+    assert.equal(result.response.status, 400);
+    assert.equal(result.body.e, "A descrição deve ter no máximo 300 caracteres.");
+  });
+
   it("deve permitir criar item de catálogo somente para moderadores", async () => {
     const result = await request("/catalog", {
       method: "POST",

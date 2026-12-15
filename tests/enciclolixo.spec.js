@@ -162,10 +162,14 @@ test('cria uma postagem na comunidade', async ({ page }) => {
   await page.getByRole('button', { name: 'Criar post' }).click();
 
   const modal = page.locator('#communityPostModal');
-  await modal.getByLabel('Título:').fill('Meu primeiro teste');
-  await modal
-    .getByLabel('Descrição:')
-    .fill('Esta postagem foi criada pelo Playwright.');
+  const titleField = modal.getByLabel('Título:');
+  const contentField = modal.getByLabel('Descrição:');
+  await titleField.pressSequentially('T'.repeat(101));
+  await expect(titleField).toHaveValue('T'.repeat(100));
+  await contentField.pressSequentially('D'.repeat(301));
+  await expect(contentField).toHaveValue('D'.repeat(300));
+  await titleField.fill('Meu primeiro teste');
+  await contentField.fill('Esta postagem foi criada pelo Playwright.');
 
   await modal.getByRole('button', { name: 'Publicar' }).click();
 

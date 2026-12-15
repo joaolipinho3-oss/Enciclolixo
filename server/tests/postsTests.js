@@ -79,6 +79,38 @@ describe("Teste de criação de post", () => {
     assert.equal(result.body.category, "trending");
     assert.equal(result.body.type, "text");
 
+    const tooLongTitle = await request(`/posts/${createdPostId}`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "T".repeat(101),
+        content: "Descrição válida"
+      })
+    });
+    assert.equal(tooLongTitle.response.status, 400);
+    assert.equal(
+      tooLongTitle.body.e,
+      "O título deve ter entre 1 e 100 caracteres."
+    );
+
+    const tooLongContent = await request(`/posts/${createdPostId}`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título válido",
+        content: "D".repeat(301)
+      })
+    });
+    assert.equal(tooLongContent.response.status, 400);
+    assert.equal(
+      tooLongContent.body.e,
+      "A descrição deve ter no máximo 300 caracteres."
+    );
+
     const feed = await request("/posts", {
       headers: {
         Cookie: sessionCookie

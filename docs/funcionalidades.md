@@ -7,7 +7,8 @@
 - `forms.html`: cadastro de usuários;
 - `posts.html`: publicações da comunidade, categorias, comentários, curtidas e
   fila de moderação de mídias;
-- `profile.html`: dados e posts da comunidade do usuário autenticado;
+- `profile.html`: dados e posts da comunidade do usuário autenticado, com
+  edição da foto de perfil, prévia e confirmação;
 - `settings.html`: configurações e exclusão da própria conta;
 - `terms.html`: termos do site.
 
@@ -16,8 +17,8 @@
 - cadastro com senha armazenada em hash bcrypt;
 - login e logout com cookie de sessão HttpOnly;
 - restauração da sessão e dos dados do usuário autenticado;
-- edição de nome e bio, atualização da foto de perfil e exclusão da própria
-  conta;
+- edição de nome e bio, atualização da foto de perfil pelo perfil ou pelas
+  configurações e exclusão da própria conta;
 - criação ou promoção automática do moderador root na inicialização, quando
   `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD` estão configuradas.
 

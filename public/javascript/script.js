@@ -431,6 +431,9 @@ function createPostElement(post) {
     const authorName = post.author_name || "Usuário";
     const postHeader = document.createElement("div");
     postHeader.className = "post-header";
+    const authorInfo = document.createElement("div");
+    authorInfo.className = "post-author-info";
+    authorInfo.appendChild(author);
 
     const authorPhoto = createProfilePhoto(
       post.author_profile_photo,
@@ -451,6 +454,24 @@ function createPostElement(post) {
   const postText = document.createElement("p");
   postText.className = "post-content";
   postText.textContent = post.content;
+
+  if (post.created_at) {
+  const date = new Date(post.created_at);
+
+  if (!Number.isNaN(date.getTime())) {
+    const time = document.createElement("time");
+    time.className = "post-date";
+    time.dateTime = date.toISOString();
+    time.textContent = new Intl.DateTimeFormat("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(date);
+
+    authorInfo.appendChild(time);
+  }
+}
+
+postHeader.append(authorPhoto, authorInfo);
 
   const postMedia = document.createElement("div");
   postMedia.className = "post-media";

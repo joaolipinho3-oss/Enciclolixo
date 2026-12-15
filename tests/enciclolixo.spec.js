@@ -9,7 +9,9 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('esconde as opções de cadastro enquanto há uma sessão autenticada', async ({ page }) => {
+test('esconde as opções de cadastro enquanto há uma sessão autenticada', async ({
+  page,
+}) => {
   await page.route('**/auth/me', async (route) => {
     await route.fulfill({
       status: 200,
@@ -23,12 +25,14 @@ test('esconde as opções de cadastro enquanto há uma sessão autenticada', asy
     });
   });
 
-  await page.goto('/');
+  await page.goto('/public/html/index.html');
 
+  await expect(page.locator('body')).toHaveClass(/is-authenticated/);
   await expect(page.locator('a[href$="forms.html"]')).toBeHidden();
 
-  await page.goto('/forms.html');
+  await page.goto('/public/html/forms.html');
 
+  await expect(page.locator('body')).toHaveClass(/is-authenticated/);
   await expect(page.locator('#sendProfileEmailForm')).toBeHidden();
 });
 

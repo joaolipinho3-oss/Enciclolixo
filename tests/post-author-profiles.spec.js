@@ -102,6 +102,72 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
   }
 });
 
+test('shows skeletons while the profile feed and comments are loading', async ({
+  page,
+}) => {
+  await mockUserSession(page);
+
+  let releasePosts;
+  const postsResponse = new Promise((resolve) => {
+    releasePosts = resolve;
+  });
+  await page.route('**/posts/me', async (route) => {
+    await postsResponse;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: 42,
+          author: 2,
+          author_name: 'Post Creator',
+          title: 'Post with loading skeleton',
+          content: 'Post content',
+          like_count: 0,
+          liked_by_user: 0,
+          media: [],
+        },
+      ]),
+    });
+  });
+
+  let releaseComments;
+  const commentsResponse = new Promise((resolve) => {
+    releaseComments = resolve;
+  });
+  await page.route('**/posts/42/comments', async (route) => {
+    await commentsResponse;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          username: 'Comment Creator',
+          content: 'Loaded comment',
+          profile_photo: null,
+        },
+      ]),
+    });
+  });
+
+  await page.goto('/public/html/profile.html');
+  await expect(page.locator('#postsList .loading-skeleton-post')).toHaveCount(3);
+  releasePosts();
+  await expect(page.locator('#postsList .post')).toHaveCount(1);
+
+  await page.getByRole('button', { name: /Comentários/ }).click();
+  const commentModal = page.locator('#comment-section-42');
+  await expect(
+    commentModal.locator('.loading-skeleton-comment'),
+  ).toHaveCount(3);
+  releaseComments();
+  await expect(commentModal.locator('.comments-list .comment')).toHaveCount(1);
+  await expect(commentModal.locator('.comments-list')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+});
+
 test('keeps catalog cards free of post author profile UI', async ({ page }) => {
   await mockUserSession(page);
   await page.route('**/catalog', async (route) => {

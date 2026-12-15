@@ -195,7 +195,7 @@ nav.navegation li > #loginButton {
 body.navigation-at-bottom {
   padding-bottom: 88px;
 }
- .loading-skeleton {
+.loading-skeleton {
   display: grid;
   min-width: 0;
   gap: 12px;
@@ -282,7 +282,7 @@ button.is-loading::before {
 @media (prefers-reduced-motion: reduce) {
   .loading-skeleton-shape,
   button.is-loading::before {
-    animation-duration: 2.5s;
+    animation: none;
   }
 }
 /* -- FECHA Barra de navegação -- */

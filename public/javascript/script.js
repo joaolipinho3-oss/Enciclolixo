@@ -710,6 +710,15 @@ function renderPosts(posts) {
 }
 
 function renderSkeletons(container, type, count) {
+  if (!container) {
+    return;
+  }
+
+  container.setAttribute("aria-busy", "true");
+  if (container.childElementCount > 0) {
+    return;
+  }
+
   const shapesByType = {
     post: ["media", "line", "line-short"],
     catalog: ["media", "line"],
@@ -731,7 +740,6 @@ function renderSkeletons(container, type, count) {
     return skeleton;
   });
 
-  container.setAttribute("aria-busy", "true");
   container.replaceChildren(...skeletons);
 }
 
@@ -1139,12 +1147,20 @@ document.addEventListener("click", async (event) => {
 });
 
 function clearPosts() {
-  postsList?.replaceChildren();
-  catalogList?.replaceChildren();
-  pendingMediaList?.replaceChildren();
+  for (const container of [postsList, catalogList, pendingMediaList]) {
+    if (!container) {
+      continue;
+    }
+
+    container.replaceChildren();
+    container.setAttribute("aria-busy", "false");
+  }
 }
 
 async function restoreAuthenticatedUser() {
+  renderSkeletons(postsList, "post", 3);
+  renderSkeletons(catalogList, "catalog", 4);
+
   try {
     const response = await fetch(`${postsApiUrl}/auth/me`, {
       credentials: "include",
@@ -1158,6 +1174,7 @@ async function restoreAuthenticatedUser() {
       }
       loggedUser = null;
       updateAuthUI(null);
+      clearPosts();
       return;
     }
 
@@ -1167,6 +1184,7 @@ async function restoreAuthenticatedUser() {
   } catch (error) {
     loggedUser = null;
     updateAuthUI(null);
+    clearPosts();
     console.error("Não foi possível verificar a sessão:", error);
   }
 }

@@ -9,7 +9,7 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('permite abrir a edição da foto de perfil', async ({ page }) => {
+test('edita a foto de perfil e salva a nova imagem no sistema', async ({ page }) => {
   await page.route('**/auth/me', async (route) => {
     await route.fulfill({
       status: 200,
@@ -33,15 +33,72 @@ test('permite abrir a edição da foto de perfil', async ({ page }) => {
     });
   });
 
+  await page.route('**/usuarios/me/photo/upload-signature', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        upload_url: 'https://api.cloudinary.com/v1_1/test-cloud/image/upload',
+        api_key: 'test-key',
+        signature: 'test-signature',
+        upload_token: 'test-upload-token',
+        public_id: 'enciclolixo/profiles/test-user',
+        upload_preset: 'test-preset',
+        timestamp: 123,
+        resource_type: 'image',
+        overwrite: true,
+      }),
+    });
+  });
+
+  await page.route(
+    'https://api.cloudinary.com/v1_1/test-cloud/image/upload',
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          public_id: 'enciclolixo/profiles/test-user',
+          resource_type: 'image',
+        }),
+      });
+    },
+  );
+
+  await page.route('**/usuarios/me/photo', async (route) => {
+    expect(route.request().method()).toBe('PUT');
+    expect(route.request().postDataJSON()).toEqual({
+      upload_token: 'test-upload-token',
+    });
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        profile_photo:
+          'https://res.cloudinary.com/test-cloud/image/upload/profile.jpg',
+      }),
+    });
+  });
+
   await page.goto('/profile.html');
 
-  const editPhoto = page.getByRole('link', { name: 'Editar foto' });
+  const editPhoto = page.getByRole('button', { name: 'Editar foto' });
   await expect(editPhoto).toBeVisible();
   await editPhoto.click();
 
-  await expect(page).toHaveURL(/settings\.html#photo-title$/);
-  await expect(page.getByRole('heading', { name: 'Alterar foto de perfil' })).toBeVisible();
-  await expect(page.getByLabel('Selecionar imagem')).toBeVisible();
+  await page.locator('#profilePhotoInput').setInputFiles({
+    name: 'avatar.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('fake image'),
+  });
+  await expect(page.locator('.profilePhoto')).toHaveAttribute('src', /^blob:/);
+  await page.getByRole('button', { name: 'Confirmar foto' }).click();
+
+  await expect(page.locator('.profilePhoto')).toHaveAttribute(
+    'src',
+    'https://res.cloudinary.com/test-cloud/image/upload/profile.jpg',
+  );
+  await expect(page.locator('#profilePhotoEditor')).toBeHidden();
 });
 
 test('cria uma postagem na comunidade', async ({ page }) => {

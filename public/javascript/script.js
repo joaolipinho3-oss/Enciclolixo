@@ -470,7 +470,12 @@ function createPostElement(post) {
     mediaLink.href = mediaUrl;
     mediaLink.target = "_blank";
     mediaLink.rel = "noopener noreferrer";
-    mediaLink.setAttribute("aria-label", `Abrir mídia do post ${post.title}`);
+    const mediaKind = media.media_type === "video" ? "vídeo" : "imagem";
+    mediaLink.setAttribute(
+      "aria-label",
+      `Abrir ${mediaKind} do post ${post.title} em uma nova aba`,
+    );
+    mediaLink.dataset.mediaType = media.media_type === "video" ? "video" : "image";
 
     const mediaElement = document.createElement(
       media.media_type === "video" ? "video" : "img",
@@ -483,7 +488,12 @@ function createPostElement(post) {
       mediaElement.alt = `Mídia do post #${postId}`;
       mediaElement.loading = "lazy";
     }
-    mediaLink.appendChild(mediaElement);
+    const mediaIndicator = document.createElement("span");
+    mediaIndicator.className = "post-media-indicator";
+    mediaIndicator.setAttribute("aria-hidden", "true");
+    mediaIndicator.textContent = media.media_type === "video" ? "▶" : "🖼️";
+
+    mediaLink.append(mediaElement, mediaIndicator);
     postMedia.appendChild(mediaLink);
   }
   if (!visibleMedia.length || hasUnavailableMedia) {

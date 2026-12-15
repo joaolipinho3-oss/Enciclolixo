@@ -231,11 +231,36 @@ body.posts-container .post-author {
 }
 
 .post-media-link {
+  position: relative;
   display: block;
   overflow: hidden;
   border-radius: 10px;
   background: #080a1e;
   cursor: pointer;
+}
+
+.post-media-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  font-size: 1.65rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.post-media-link:hover .post-media-indicator,
+.post-media-link:focus-visible .post-media-indicator {
+  background: var(--primary-color);
 }
 
 .post-media-link:focus-visible {

@@ -49,9 +49,6 @@ header h1 {
 header {
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 0;
-  z-index: 20;
   width: min(100%, 1200px);
   gap: 4px;
   background: var(--surface-color);
@@ -176,8 +173,27 @@ nav.navegation #menuButton .nav-icon {
   display: block;
   flex: 0 0 18px;
 }
+nav.navegation.nav-fixed-top,
+nav.navegation.nav-fixed-bottom {
+  position: fixed;
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  transform: translateX(-50%);
+}
+nav.navegation.nav-fixed-top {
+  top: 16px;
+  bottom: auto;
+}
+nav.navegation.nav-fixed-bottom {
+  top: auto;
+  bottom: 16px;
+}
 nav.navegation li > #loginButton {
   background: var(--nav-icon-hover);
+}
+body.navigation-at-bottom {
+  padding-bottom: 88px;
 }
 /* -- FECHA Barra de navegação -- */
 
@@ -621,7 +637,19 @@ textarea:focus-visible {
 /*Ajuste para mobile ABRE*/
 @media (max-width: 800px) {
   body {
-    padding: 15px;
+    padding: 15px 15px 88px;
+  }
+
+  nav.navegation,
+  nav.navegation.nav-fixed-top,
+  nav.navegation.nav-fixed-bottom {
+    position: fixed;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 40;
+    width: max-content;
+    transform: translateX(-50%);
   }
 
   h1 {

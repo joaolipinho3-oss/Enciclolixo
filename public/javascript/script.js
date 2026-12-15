@@ -23,6 +23,35 @@ if (menuButton && sideNav) {
   });
 }
 
+const navigation = document.querySelector("nav.navegation");
+const isProfileNavigation = Boolean(document.querySelector(".postsProfile"));
+const mobileNavigationQuery = window.matchMedia("(max-width: 800px)");
+
+function updateNavigationPosition() {
+  if (!navigation) {
+    return;
+  }
+
+  const isMobile = mobileNavigationQuery.matches;
+  const isScrolled = window.scrollY > 0;
+  const stickToTop = !isMobile && isProfileNavigation && isScrolled;
+  const stickToBottom =
+    isMobile || (!isProfileNavigation && isScrolled);
+
+  navigation.classList.toggle("nav-fixed-top", stickToTop);
+  navigation.classList.toggle("nav-fixed-bottom", stickToBottom);
+  document.body.classList.toggle("navigation-at-bottom", stickToBottom);
+}
+
+if (navigation) {
+  window.addEventListener("scroll", updateNavigationPosition, {
+    passive: true,
+  });
+  window.addEventListener("resize", updateNavigationPosition);
+  mobileNavigationQuery.addEventListener("change", updateNavigationPosition);
+  updateNavigationPosition();
+}
+
 const postsApiUrl = window.location.origin;
 
 function getBrowserMediaUrl(value) {

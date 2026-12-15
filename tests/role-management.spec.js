@@ -96,3 +96,35 @@ test("a ferramenta de gestão não aparece para usuário comum", async ({
     page.getByRole("region", { name: "Gerenciar papéis de usuários" }),
   ).toBeHidden();
 });
+
+test("a tabela de gestão não alarga a página no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/public/html/settings.html");
+
+  await page.locator("#role-management").evaluate((section) => {
+    section.hidden = false;
+  });
+
+  const management = page.getByRole("region", {
+    name: "Gerenciar papéis de usuários",
+  });
+  await expect(management).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator(".role-table-wrapper").evaluate(
+        (wrapper) => wrapper.scrollWidth > wrapper.clientWidth,
+      ),
+    )
+    .toBe(true);
+
+  for (const width of [375, 738]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      )
+      .toBe(true);
+  }
+});

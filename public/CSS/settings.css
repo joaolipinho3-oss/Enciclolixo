@@ -1,5 +1,6 @@
 .settings-container {
   gap: 20px;
+  min-width: 0;
 }
 
 .settings-container h1 {
@@ -41,6 +42,7 @@ html[data-theme="dark"] .settings-container .notice {
 
 .settings-container .settings-card {
   width: 100%;
+  min-width: 0;
   gap: 14px;
   border: 1px solid var(--border-color);
   background: var(--surface-color);
@@ -179,11 +181,15 @@ html[data-theme="dark"] .settings-container .notice {
 }
 
 .role-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
 }
 
 .role-users-table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -258,6 +264,13 @@ html[data-theme="dark"] .settings-card .feedback {
 
   .settings-card button {
     width: 100%;
+  }
+}
+
+@media (max-width: 800px) {
+  main.posts-container.settings-container {
+    width: 100%;
+    max-width: 100%;
   }
 }
 

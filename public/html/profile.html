@@ -67,13 +67,43 @@
             class="profilePhoto"
             alt="Foto de perfil"
           />
-          <a
+          <button
             class="editProfilePhotoButton"
             id="editProfilePhotoButton"
-            href="settings.html#photo-title"
+            type="button"
           >
             Editar foto
-          </a>
+          </button>
+          <div
+            class="profile-photo-editor"
+            id="profilePhotoEditor"
+            hidden
+          >
+            <label for="profilePhotoInput">Escolher imagem</label>
+            <input
+              id="profilePhotoInput"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-describedby="profilePhotoHint profilePhotoMessage"
+            />
+            <p class="profile-photo-hint" id="profilePhotoHint">
+              JPG, PNG ou WebP, até 5 MB.
+            </p>
+            <div class="profile-photo-actions">
+              <button id="saveProfilePhoto" type="button" disabled>
+                Confirmar foto
+              </button>
+              <button id="cancelProfilePhoto" type="button">
+                Cancelar
+              </button>
+            </div>
+            <p
+              class="profile-photo-message"
+              id="profilePhotoMessage"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
         </div>
         <div class="userInfos">
           <h2 class="userName"></h2>

@@ -102,6 +102,12 @@ const logoutButton = document.getElementById("logoutButton");
 const profileName = document.getElementById("profileName");
 const profileEmail = document.getElementById("profileEmail");
 const profilePhoto = document.querySelector(".profilePhoto");
+const editProfilePhotoButton = document.getElementById("editProfilePhotoButton");
+const profilePhotoEditor = document.getElementById("profilePhotoEditor");
+const profilePhotoInput = document.getElementById("profilePhotoInput");
+const saveProfilePhotoButton = document.getElementById("saveProfilePhoto");
+const cancelProfilePhotoButton = document.getElementById("cancelProfilePhoto");
+const profilePhotoMessage = document.getElementById("profilePhotoMessage");
 const sidebarProfilePhoto = document.querySelector(".sidebar-profile-photo");
 const profileUserName = document.querySelector(".userName");
 const profileBio = document.querySelector(".bio");
@@ -212,6 +218,12 @@ function updateAuthUI(user) {
       getBrowserMediaUrl(user?.profile_photo) ||
       "/public/images/default-profile.svg";
   }
+  if (editProfilePhotoButton) {
+    editProfilePhotoButton.hidden = !user;
+  }
+  if (!user && profilePhotoEditor) {
+    profilePhotoEditor.hidden = true;
+  }
   if (sidebarProfilePhoto) {
     sidebarProfilePhoto.src =
       getBrowserMediaUrl(user?.profile_photo) ||
@@ -252,6 +264,128 @@ function updateAuthUI(user) {
 
 let loggedUser = null;
 updateAuthUI(null);
+
+let profilePhotoPreviewUrl = null;
+
+function showProfilePhotoMessage(message, isError = false) {
+  if (!profilePhotoMessage) {
+    return;
+  }
+  profilePhotoMessage.textContent = message;
+  profilePhotoMessage.classList.toggle("error", isError);
+}
+
+function clearProfilePhotoPreview() {
+  if (profilePhotoPreviewUrl) {
+    URL.revokeObjectURL(profilePhotoPreviewUrl);
+    profilePhotoPreviewUrl = null;
+  }
+  if (profilePhotoInput) {
+    profilePhotoInput.value = "";
+  }
+  if (saveProfilePhotoButton) {
+    saveProfilePhotoButton.disabled = true;
+  }
+  if (profilePhoto) {
+    profilePhoto.src =
+      getBrowserMediaUrl(loggedUser?.profile_photo) ||
+      "/public/images/default-profile.svg";
+  }
+}
+
+editProfilePhotoButton?.addEventListener("click", () => {
+  if (!loggedUser?.id) {
+    showNotification("Faça login para alterar sua foto de perfil.", "error");
+    return;
+  }
+  if (profilePhotoEditor) {
+    profilePhotoEditor.hidden = false;
+  }
+  profilePhotoInput?.click();
+});
+
+profilePhotoInput?.addEventListener("change", () => {
+  const photo = profilePhotoInput.files?.[0];
+  if (!photo) {
+    return;
+  }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+    showProfilePhotoMessage("Escolha uma imagem JPG, PNG ou WebP.", true);
+    saveProfilePhotoButton.disabled = true;
+    return;
+  }
+  if (photo.size > 5 * 1024 * 1024) {
+    showProfilePhotoMessage("A imagem deve ter no máximo 5 MB.", true);
+    saveProfilePhotoButton.disabled = true;
+    return;
+  }
+
+  if (profilePhotoPreviewUrl) {
+    URL.revokeObjectURL(profilePhotoPreviewUrl);
+  }
+  profilePhotoPreviewUrl = URL.createObjectURL(photo);
+  profilePhoto.src = profilePhotoPreviewUrl;
+  saveProfilePhotoButton.disabled = false;
+  showProfilePhotoMessage("");
+});
+
+cancelProfilePhotoButton?.addEventListener("click", () => {
+  clearProfilePhotoPreview();
+  showProfilePhotoMessage("");
+  if (profilePhotoEditor) {
+    profilePhotoEditor.hidden = true;
+  }
+});
+
+saveProfilePhotoButton?.addEventListener("click", async () => {
+  const photo = profilePhotoInput?.files?.[0];
+  if (!loggedUser?.id || !photo) {
+    showProfilePhotoMessage("Faça login e selecione uma imagem.", true);
+    return;
+  }
+
+  saveProfilePhotoButton.disabled = true;
+  cancelProfilePhotoButton.disabled = true;
+  showProfilePhotoMessage("Enviando foto...");
+
+  try {
+    const intent = await requestCloudinaryUploadIntent(
+      `${postsApiUrl}/usuarios/me/photo/upload-signature`,
+    );
+    await uploadFileToCloudinary(photo, intent);
+
+    const response = await fetch(`${postsApiUrl}/usuarios/me/photo`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ upload_token: intent.upload_token }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível atualizar a foto.");
+    }
+
+    loggedUser = { ...loggedUser, profile_photo: data.profile_photo };
+    updateAuthUI(loggedUser);
+    clearProfilePhotoPreview();
+    profilePhotoEditor.hidden = true;
+    showNotification(
+      data.warning || "Foto de perfil atualizada.",
+      data.warning ? "error" : "success",
+    );
+  } catch (error) {
+    showProfilePhotoMessage(
+      error instanceof Error ? error.message : "Não foi possível atualizar a foto.",
+      true,
+    );
+  } finally {
+    saveProfilePhotoButton.disabled = !profilePhotoInput?.files?.[0];
+    cancelProfilePhotoButton.disabled = false;
+  }
+});
 
 function createPostElement(post) {
   const postId = String(post.id);

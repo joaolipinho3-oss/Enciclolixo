@@ -37,6 +37,13 @@ const usernameForm = document.getElementById("username-form");
 const usernameInput = document.getElementById("username");
 const currentUsername = document.getElementById("current-username");
 const usernameMessage = document.getElementById("username-message");
+const roleManagement = document.getElementById("role-management");
+const roleSearchForm = document.getElementById("role-search-form");
+const roleSearchInput = document.getElementById("role-search");
+const roleUsersList = document.getElementById("role-users-list");
+const roleManagementMessage = document.getElementById(
+  "role-management-message",
+);
 
 let loggedUser = null;
 
@@ -57,6 +64,118 @@ function showSettingsMessage(message, isError = false) {
 
 function showPhotoMessage(message, isError = false) {
   updateFeedback(photoMessage, message, isError);
+}
+
+function showRoleManagementMessage(message, isError = false) {
+  updateFeedback(roleManagementMessage, message, isError);
+}
+
+async function loadRoleUsers(query = "") {
+  if (!roleUsersList || loggedUser?.role !== "root") {
+    return;
+  }
+
+  showRoleManagementMessage("Carregando usuários...");
+  roleUsersList.replaceChildren();
+
+  try {
+    const search = new URLSearchParams();
+    if (query) {
+      search.set("q", query);
+    }
+    const response = await fetch(
+      `${apiBaseUrl}/usuarios/admin${search.size ? `?${search}` : ""}`,
+      { credentials: "include" },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (handleApiSessionError(response)) {
+        return;
+      }
+      throw new Error(data.e || "Não foi possível carregar os usuários.");
+    }
+
+    for (const user of data) {
+      const row = document.createElement("tr");
+      const usernameCell = document.createElement("td");
+      usernameCell.textContent = user.username;
+      const emailCell = document.createElement("td");
+      emailCell.textContent = user.email;
+      const roleCell = document.createElement("td");
+      const roleSelect = document.createElement("select");
+      roleSelect.setAttribute("aria-label", `Papel de ${user.username}`);
+      roleSelect.add(new Option("Usuário", "user"));
+      roleSelect.add(new Option("Moderador", "moderator"));
+      roleSelect.add(new Option("Root", "root"));
+      roleSelect.value = user.role;
+      const isRootAccount = user.role === "root";
+      roleSelect.disabled = isRootAccount;
+      roleCell.appendChild(roleSelect);
+
+      const actionCell = document.createElement("td");
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.textContent = "Salvar";
+      saveButton.disabled = isRootAccount;
+      saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        try {
+          const update = await fetch(
+            `${apiBaseUrl}/usuarios/admin/${encodeURIComponent(user.id)}/role`,
+            {
+              method: "PUT",
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify({ role: roleSelect.value }),
+            },
+          );
+          const result = await update.json().catch(() => ({}));
+          if (!update.ok) {
+            if (handleApiSessionError(update)) {
+              return;
+            }
+            throw new Error(
+              result.e || "Não foi possível atualizar o papel do usuário.",
+            );
+          }
+
+          user.role = result.role;
+          roleSelect.value = result.role;
+          showRoleManagementMessage(
+            `Papel de ${result.username} atualizado para ${result.role}.`,
+          );
+        } catch (error) {
+          showRoleManagementMessage(
+            error instanceof Error
+              ? error.message
+              : "Não foi possível atualizar o papel do usuário.",
+            true,
+          );
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+      actionCell.appendChild(saveButton);
+      row.append(usernameCell, emailCell, roleCell, actionCell);
+      roleUsersList.appendChild(row);
+    }
+
+    showRoleManagementMessage(
+      data.length === 0
+        ? "Nenhum usuário encontrado."
+        : `${data.length} usuário(s) encontrado(s).`,
+    );
+  } catch (error) {
+    showRoleManagementMessage(
+      error instanceof Error
+        ? error.message
+        : "Não foi possível carregar os usuários.",
+      true,
+    );
+  }
 }
 
 if (loggedUser?.profile_photo && profilePreview) {
@@ -237,6 +356,10 @@ async function loadAuthenticatedUser() {
     if (usernameInput) {
       usernameInput.value = loggedUser.username;
     }
+    if (loggedUser.role === "root" && roleManagement) {
+      roleManagement.hidden = false;
+      await loadRoleUsers();
+    }
   } catch (error) {
     showNotification(error.message || "Você precisa estar logado.", "error");
 
@@ -247,6 +370,11 @@ async function loadAuthenticatedUser() {
 }
 
 loadAuthenticatedUser();
+
+roleSearchForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  loadRoleUsers(roleSearchInput?.value.trim() || "");
+});
 
 usernameForm?.addEventListener("submit", async (event) => {
   event.preventDefault();

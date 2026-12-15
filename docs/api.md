@@ -22,6 +22,8 @@ cookie.
 | Método e rota | Autenticação | Descrição |
 |---|---|---|
 | `GET /usuarios` | Não | Lista `id`, `username`, `email` e `profile_photo`. |
+| `GET /usuarios/admin?q=termo` | Root | Lista até 100 contas por nome ou email para gestão de papéis. |
+| `PUT /usuarios/admin/:id/role` | Root | Define `role` como `user` ou `moderator`; root não pode ser atribuído nem alterado por esta rota. |
 | `GET /usuarios/:id` | Não | Consulta os dados públicos do usuário. |
 | `POST /usuarios` | Não | Cria conta comum; recebe nome, email, senha e bio opcional. |
 | `PUT /usuarios/me/username` | Sim | Atualiza o nome da conta atual; recebe `username`. |
@@ -92,4 +94,6 @@ será repetida automaticamente.
 
 O papel é carregado do banco em cada request autenticado. Não envie um papel do
 usuário no corpo para obter permissões. A conta root é criada ou atualizada na
-inicialização usando `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD`.
+inicialização usando `USER_ROOT`, `USER_ROOT_EMAIL` e `USER_ROOT_PASSWORD`;
+ela herda as permissões de moderador e pode gerenciar os papéis das demais
+contas.

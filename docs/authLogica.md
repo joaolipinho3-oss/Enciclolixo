@@ -31,10 +31,13 @@ obtido do banco em cada request autenticado.
 - `user`: pode criar posts da comunidade, anexar mídia aos próprios posts,
   comentar e curtir;
 - `moderator`: também pode criar itens do catálogo, publicar em ambas as áreas
-  e moderar mídias pendentes.
+  e moderar mídias pendentes;
+- `root`: tem as permissões de moderador e pode alterar os papéis de outras
+  contas pela página de configurações. A role root é reservada à conta definida
+  no bootstrap e não pode ser atribuída nem removida pela interface.
 
 A interface mostra a publicação na comunidade para qualquer usuário logado e
-o formulário do catálogo somente para moderadores. As mesmas restrições são
+o formulário do catálogo para moderadores e root. As mesmas restrições são
 validadas no backend e não dependem da interface.
 
 ## Moderador root
@@ -47,6 +50,6 @@ os dados forem inválidos, a inicialização falha para não ocultar uma
 configuração incompleta.
 
 O bootstrap pode ser executado novamente com os mesmos dados: atualiza a conta
-correspondente e garante que ela tenha papel `moderator`. Se o nome ou o email
+correspondente e garante que ela tenha papel `root`. Se o nome ou o email
 configurados pertencerem a contas diferentes, o servidor falha em vez de
 promover uma conta ambígua.

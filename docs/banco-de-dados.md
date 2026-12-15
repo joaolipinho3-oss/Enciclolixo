@@ -6,8 +6,8 @@ versione esse arquivo nem compartilhe seus valores.
 
 ## Tabelas usadas
 
-- `users`: contas, hash de senha, dados de perfil e papel (`user` ou
-  `moderator`);
+- `users`: contas, hash de senha, dados de perfil e papel (`user`,
+  `moderator` ou `root`);
 - `posts`: autor, título opcional, descrição, tipo (`community` ou `catalog`),
   categoria e datas de criação/atualização;
 - `media`: post associado, URL, identificador do Cloudinary, tipo e estado de
@@ -68,7 +68,11 @@ catálogo, com título `NULL`, preservando sua descrição e mídia.
 `docs/sql/moderation.sql` adiciona o papel `role` e os estados de moderação de
 mídia. Contas cadastradas começam como `user`. Na inicialização, o servidor
 cria ou atualiza a conta indicada por `USER_ROOT`, `USER_ROOT_EMAIL` e
-`USER_ROOT_PASSWORD`, atribuindo o papel `moderator`.
+`USER_ROOT_PASSWORD`, atribuindo o papel `root`.
+
+Em bancos que já possuem a coluna `role`, aplique
+`docs/sql/user_roles.sql` uma única vez para habilitar o papel `root`. Em banco
+novo, os scripts de criação já incluem essa opção.
 
 Para bancos que já executaram `moderation.sql`, aplique
 `docs/sql/media_rejection.sql` uma vez para habilitar o estado `rejected`,
@@ -83,10 +87,11 @@ Antes de habilitar a exclusão de posts com mídias, aplique
 de remoção dos assets do Cloudinary; o servidor tenta processá-la imediatamente
 e repete automaticamente as tentativas pendentes a cada 30 segundos.
 
-Não existe rota pública para alterar papéis. Usuários autenticados podem criar
-posts da comunidade; somente moderadores podem criar itens do catálogo e
-aprovar mídias. O envio de mídia exige autenticação e que o post associado
-pertença ao usuário autenticado.
+Não existe rota pública para alterar papéis. A conta root pode promover contas
+comuns a moderador ou voltar a role `user`; somente o bootstrap pode definir a
+role root. Moderadores e root podem criar itens do catálogo e aprovar mídias.
+O envio de mídia exige autenticação e que o post associado pertença ao usuário
+autenticado.
 
 ## Mídias
 

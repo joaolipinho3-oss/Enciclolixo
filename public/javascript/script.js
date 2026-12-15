@@ -23,6 +23,35 @@ if (menuButton && sideNav) {
   });
 }
 
+const navigation = document.querySelector("nav.navegation");
+const isProfileNavigation = Boolean(document.querySelector(".postsProfile"));
+const mobileNavigationQuery = window.matchMedia("(max-width: 800px)");
+
+function updateNavigationPosition() {
+  if (!navigation) {
+    return;
+  }
+
+  const isMobile = mobileNavigationQuery.matches;
+  const isScrolled = window.scrollY > 0;
+  const stickToTop = !isMobile && isProfileNavigation && isScrolled;
+  const stickToBottom =
+    isMobile || (!isProfileNavigation && isScrolled);
+
+  navigation.classList.toggle("nav-fixed-top", stickToTop);
+  navigation.classList.toggle("nav-fixed-bottom", stickToBottom);
+  document.body.classList.toggle("navigation-at-bottom", stickToBottom);
+}
+
+if (navigation) {
+  window.addEventListener("scroll", updateNavigationPosition, {
+    passive: true,
+  });
+  window.addEventListener("resize", updateNavigationPosition);
+  mobileNavigationQuery.addEventListener("change", updateNavigationPosition);
+  updateNavigationPosition();
+}
+
 const postsApiUrl = window.location.origin;
 
 function getBrowserMediaUrl(value) {
@@ -277,6 +306,13 @@ function updateAuthUI(user) {
   if (profileLink) {
     profileLink.style.display = user ? "" : "none";
   }
+  document
+    .querySelectorAll('a[href$="forms.html"], #sendProfileEmailForm')
+    .forEach((registrationAction) => {
+      const registrationItem =
+        registrationAction.closest("li") || registrationAction;
+      registrationItem.style.display = user ? "none" : "";
+    });
 }
 
 let loggedUser = null;
@@ -592,9 +628,14 @@ function createPostElement(post) {
       return;
     }
 
-    if (!title.trim() || title.trim().length > 200 || !content.trim()) {
+    if (
+      !title.trim() ||
+      title.trim().length > 100 ||
+      !content.trim() ||
+      content.trim().length > 300
+    ) {
       showNotification(
-        "O título deve ter até 200 caracteres e o conteúdo não pode ficar vazio.",
+        "O título deve ter até 100 caracteres e a descrição até 300.",
         "error",
       );
       return;
@@ -693,6 +734,51 @@ function renderPosts(posts) {
   posts.forEach((post) => postsList.appendChild(createPostElement(post)));
 }
 
+function renderSkeletons(container, type, count) {
+  if (!container) {
+    return;
+  }
+
+  container.setAttribute("aria-busy", "true");
+  if (container.childElementCount > 0) {
+    return;
+  }
+
+  const shapesByType = {
+    post: ["media", "line", "line-short"],
+    catalog: ["media", "line"],
+    comment: ["avatar", "line", "line-short"],
+    pending: ["media", "line", "line-short"],
+  };
+  const tagName = type === "comment" ? "li" : "div";
+  const skeletons = Array.from({ length: count }, () => {
+    const skeleton = document.createElement(tagName);
+    skeleton.className = `loading-skeleton loading-skeleton-${type}`;
+    skeleton.setAttribute("aria-hidden", "true");
+
+    for (const shape of shapesByType[type]) {
+      const block = document.createElement("span");
+      block.className = `loading-skeleton-shape loading-skeleton-${shape}`;
+      skeleton.appendChild(block);
+    }
+
+    return skeleton;
+  });
+
+  container.replaceChildren(...skeletons);
+}
+
+function clearSkeletons(container) {
+  if (!container) {
+    return;
+  }
+
+  container.querySelectorAll(".loading-skeleton").forEach((skeleton) => {
+    skeleton.remove();
+  });
+  container.setAttribute("aria-busy", "false");
+}
+
 function updateLikeButton(button, count, liked) {
   button.dataset.likeCount = String(count);
   button.classList.toggle("Curtido", liked);
@@ -705,6 +791,8 @@ async function loadPosts() {
   if (!postsList || !loggedUser) {
     return;
   }
+
+  renderSkeletons(postsList, "post", 3);
 
   try {
     const postsUrl = isProfilePage
@@ -735,6 +823,8 @@ async function loadPosts() {
           : "Não foi possível carregar os posts.",
         "error",
     );
+  } finally {
+    clearSkeletons(postsList);
   }
 }
 //Catalogos
@@ -858,6 +948,8 @@ async function loadCatalog() {
     return;
   }
 
+  renderSkeletons(catalogList, "catalog", 4);
+
   try {
     const response = await fetch(`${postsApiUrl}/catalog`, {
       credentials: "include",
@@ -882,6 +974,8 @@ async function loadCatalog() {
   } catch (error) {
     console.error("Erro ao carregar o catálogo:", error);
     showNotification(error.message || "Não foi possível carregar o catálogo.", "error");
+  } finally {
+    clearSkeletons(catalogList);
   }
 }
 catalogList?.addEventListener("click", async (event) => {
@@ -924,6 +1018,8 @@ async function loadPendingMedia({ notifyOnError = true } = {}) {
   if (!pendingMediaList || !isModeratorRole(loggedUser?.role)) {
     return false;
   }
+
+  renderSkeletons(pendingMediaList, "pending", 2);
 
   try {
     const response = await fetch(`${postsApiUrl}/medias/pending`, {
@@ -996,6 +1092,8 @@ async function loadPendingMedia({ notifyOnError = true } = {}) {
       showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
     }
     return false;
+  } finally {
+    clearSkeletons(pendingMediaList);
   }
 }
 
@@ -1074,12 +1172,20 @@ document.addEventListener("click", async (event) => {
 });
 
 function clearPosts() {
-  postsList?.replaceChildren();
-  catalogList?.replaceChildren();
-  pendingMediaList?.replaceChildren();
+  for (const container of [postsList, catalogList, pendingMediaList]) {
+    if (!container) {
+      continue;
+    }
+
+    container.replaceChildren();
+    container.setAttribute("aria-busy", "false");
+  }
 }
 
 async function restoreAuthenticatedUser() {
+  renderSkeletons(postsList, "post", 3);
+  renderSkeletons(catalogList, "catalog", 4);
+
   try {
     const response = await fetch(`${postsApiUrl}/auth/me`, {
       credentials: "include",
@@ -1093,6 +1199,7 @@ async function restoreAuthenticatedUser() {
       }
       loggedUser = null;
       updateAuthUI(null);
+      clearPosts();
       return;
     }
 
@@ -1102,6 +1209,7 @@ async function restoreAuthenticatedUser() {
   } catch (error) {
     loggedUser = null;
     updateAuthUI(null);
+    clearPosts();
     console.error("Não foi possível verificar a sessão:", error);
   }
 }
@@ -1335,6 +1443,7 @@ let isSubmittingCommunityPost = false;
 
 if (communityPostForm && communityPostModal) {
   const submitButton = communityPostForm.querySelector('button[type="submit"]');
+  const submitButtonLabel = submitButton?.textContent.trim() || "Publicar";
 
   communityPostForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1353,9 +1462,21 @@ if (communityPostForm && communityPostModal) {
       return;
     }
 
+    if (title.length > 100 || content.length > 300) {
+      showNotification(
+        "O título deve ter até 100 caracteres e a descrição até 300.",
+        "error",
+      );
+      return;
+    }
+
     isSubmittingCommunityPost = true;
     if (submitButton) {
       submitButton.disabled = true;
+      submitButton.textContent = "Publicando post...";
+      submitButton.classList.add("is-loading");
+      submitButton.setAttribute("aria-busy", "true");
+      submitButton.setAttribute("aria-live", "polite");
     }
 
     try {
@@ -1404,6 +1525,10 @@ if (communityPostForm && communityPostModal) {
       isSubmittingCommunityPost = false;
       if (submitButton) {
         submitButton.disabled = false;
+        submitButton.textContent = submitButtonLabel;
+        submitButton.classList.remove("is-loading");
+        submitButton.removeAttribute("aria-busy");
+        submitButton.removeAttribute("aria-live");
       }
     }
   });
@@ -1443,6 +1568,8 @@ async function loadComments(postId, modal) {
     return;
   }
 
+  renderSkeletons(commentsList, "comment", 3);
+
   try {
     const response = await fetch(
       `${postsApiUrl}/posts/${encodeURIComponent(postId)}/comments`,
@@ -1474,6 +1601,8 @@ async function loadComments(postId, modal) {
         : "Não foi possível carregar os comentários.",
       "error",
     );
+  } finally {
+    clearSkeletons(commentsList);
   }
 }
 

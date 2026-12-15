@@ -79,6 +79,38 @@ describe("Teste de criação de post", () => {
     assert.equal(result.body.category, "trending");
     assert.equal(result.body.type, "text");
 
+    const tooLongTitle = await request(`/posts/${createdPostId}`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "T".repeat(101),
+        content: "Descrição válida"
+      })
+    });
+    assert.equal(tooLongTitle.response.status, 400);
+    assert.equal(
+      tooLongTitle.body.e,
+      "O título deve ter entre 1 e 100 caracteres."
+    );
+
+    const tooLongContent = await request(`/posts/${createdPostId}`, {
+      method: "PUT",
+      headers: {
+        Cookie: sessionCookie
+      },
+      body: JSON.stringify({
+        title: "Título válido",
+        content: "D".repeat(301)
+      })
+    });
+    assert.equal(tooLongContent.response.status, 400);
+    assert.equal(
+      tooLongContent.body.e,
+      "A descrição deve ter no máximo 300 caracteres."
+    );
+
     const feed = await request("/posts", {
       headers: {
         Cookie: sessionCookie
@@ -88,6 +120,11 @@ describe("Teste de criação de post", () => {
       (post) => String(post.id) === String(createdPostId)
     );
     assert.ok(feedPost, "O post criado não apareceu no feed.");
+    assert.ok(feedPost.created_at, "A data de criação não foi persistida.");
+    assert.ok(
+      Number.isFinite(Date.parse(feedPost.created_at)),
+      "A data de criação retornada pelo feed é inválida."
+    );
     assert.equal(Number(feedPost.like_count), 0);
     assert.equal(Number(feedPost.liked_by_user), 0);
 
@@ -100,6 +137,11 @@ describe("Teste de criação de post", () => {
       (post) => String(post.id) === String(createdPostId)
     );
     assert.ok(profilePost, "O post criado não apareceu no perfil.");
+    assert.equal(
+      Date.parse(profilePost.created_at),
+      Date.parse(feedPost.created_at),
+      "A data de criação do perfil deve corresponder à data persistida no feed."
+    );
     assert.equal(Number(profilePost.like_count), 0);
     assert.equal(Number(profilePost.liked_by_user), 0);
 

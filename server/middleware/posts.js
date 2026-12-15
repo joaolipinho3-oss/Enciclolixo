@@ -91,12 +91,24 @@ routes.post("/", protectRoute, async (req, res) => {
   if (
     typeof title !== "string" ||
     !title.trim() ||
-    title.trim().length > 200 ||
     typeof content !== "string" ||
     !content.trim()
   ) {
     return res.status(400).json({
       e: "Título e conteúdo são obrigatórios."
+    });
+  }
+
+  const normalizedTitle = title.trim();
+  const normalizedContent = content.trim();
+  if (normalizedTitle.length > 100) {
+    return res.status(400).json({
+      e: "O título deve ter no máximo 100 caracteres."
+    });
+  }
+  if (normalizedContent.length > 300) {
+    return res.status(400).json({
+      e: "A descrição deve ter no máximo 300 caracteres."
     });
   }
 
@@ -110,9 +122,6 @@ routes.post("/", protectRoute, async (req, res) => {
   }
 
   try {
-    const normalizedTitle = title.trim();
-    const normalizedContent = content.trim();
-
     const [result] = await pool.execute(
       `INSERT INTO posts (author, title, content, type, post_type, category)
        VALUES (?, ?, ?, ?, 'community', ?)`,
@@ -419,6 +428,12 @@ routes.put("/:id", protectRoute, async (req, res) => {
     }
 
     const postType = posts[0].post_type;
+    if (postType === "community" && normalizedContent.length > 300) {
+      return res.status(400).json({
+        e: "A descrição deve ter no máximo 300 caracteres."
+      });
+    }
+
     const normalizedTitle =
       postType === "catalog"
         ? null
@@ -428,10 +443,10 @@ routes.put("/:id", protectRoute, async (req, res) => {
 
     if (
       postType === "community" &&
-      (!normalizedTitle || normalizedTitle.length > 200)
+      (!normalizedTitle || normalizedTitle.length > 100)
     ) {
       return res.status(400).json({
-        e: "O título deve ter entre 1 e 200 caracteres."
+        e: "O título deve ter entre 1 e 100 caracteres."
       });
     }
 

@@ -44,16 +44,24 @@
       <nav class="navegation">
         <ul>
           <li>
-            <button class="navegation" id="menuButton">Menu</button>
+            <button class="navegation" id="menuButton" type="button" aria-label="Abrir menu" title="Menu">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
           </li>
           <li>
-            <a href="index.html" class="navegation">Início</a>
+            <a href="index.html" class="navegation" aria-label="Início" title="Início">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+            </a>
           </li>
           <li>
-            <a href="posts.html" class="navegation">Posts</a>
+            <a href="posts.html" class="navegation" aria-label="Posts" title="Posts">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5" /></svg>
+            </a>
           </li>
           <li>
-            <a href="settings.html" class="navegation">Configurações</a>
+            <a href="settings.html" class="navegation" aria-label="Configurações" title="Configurações">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.4v-2.6h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.1H15v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.6h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+            </a>
           </li>
         </ul>
       </nav>
@@ -110,6 +118,7 @@
           <h2 class="status"></h2>
           <p class="bio"></p>
           <p class="editStatus">
+            Editar bio/status
             <button class="editStatusButton" id="editStatusButton">✏️</button>
           </p>
         </div>

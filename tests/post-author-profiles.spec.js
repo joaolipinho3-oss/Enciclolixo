@@ -33,7 +33,7 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
           author_name: 'Post Creator',
           author_profile_photo: creatorPhoto,
           title: 'Test post',
-          content: 'Post content',
+          content: 'A'.repeat(160),
           created_at: '2026-12-15T12:30:00.000Z',
           like_count: 0,
           liked_by_user: 0,
@@ -73,8 +73,10 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
     /\/public\/Photos\/7650202b-f7be-45bf-90d5-1799910e44f5\.png$/,
   );
   await expect(page.locator('.post-author')).toHaveText('Post Creator');
-  await expect(page.locator('.post-date')).toBeVisible();
-  await expect(page.locator('.post-date')).toHaveAttribute(
+  const postDate = page.locator('.post-date');
+  await expect(postDate).toBeVisible();
+  await expect(postDate).toHaveText(/\d{2}\/\d{2}\/\d{2,4}.*\d{2}:\d{2}/);
+  await expect(postDate).toHaveAttribute(
     'datetime',
     '2026-12-15T12:30:00.000Z',
   );
@@ -105,7 +107,78 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
       return left >= 0 && right <= window.innerWidth;
     });
     expect(postBounds).toBe(true);
+
+    const postContentFits = await page
+      .locator('.post-content')
+      .evaluate((content) => content.scrollWidth <= content.clientWidth);
+    expect(postContentFits).toBe(true);
   }
+});
+
+test('shows skeletons while the profile feed and comments are loading', async ({
+  page,
+}) => {
+  await mockUserSession(page);
+
+  let releasePosts;
+  const postsResponse = new Promise((resolve) => {
+    releasePosts = resolve;
+  });
+  await page.route('**/posts/me', async (route) => {
+    await postsResponse;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: 42,
+          author: 2,
+          author_name: 'Post Creator',
+          title: 'Post with loading skeleton',
+          content: 'Post content',
+          like_count: 0,
+          liked_by_user: 0,
+          media: [],
+        },
+      ]),
+    });
+  });
+
+  let releaseComments;
+  const commentsResponse = new Promise((resolve) => {
+    releaseComments = resolve;
+  });
+  await page.route('**/posts/42/comments', async (route) => {
+    await commentsResponse;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          username: 'Comment Creator',
+          content: 'Loaded comment',
+          profile_photo: null,
+        },
+      ]),
+    });
+  });
+
+  await page.goto('/public/html/profile.html');
+  await expect(page.locator('#postsList .loading-skeleton-post')).toHaveCount(3);
+  releasePosts();
+  await expect(page.locator('#postsList .post')).toHaveCount(1);
+
+  await page.getByRole('button', { name: /Comentários/ }).click();
+  const commentModal = page.locator('#comment-section-42');
+  await expect(
+    commentModal.locator('.loading-skeleton-comment'),
+  ).toHaveCount(3);
+  releaseComments();
+  await expect(commentModal.locator('.comments-list .comment')).toHaveCount(1);
+  await expect(commentModal.locator('.comments-list')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
 });
 
 test('keeps catalog cards free of post author profile UI', async ({ page }) => {

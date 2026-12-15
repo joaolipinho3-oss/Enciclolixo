@@ -9,6 +9,78 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('esconde as opções de cadastro enquanto há uma sessão autenticada', async ({
+  page,
+}) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 1,
+        username: 'Aluno Playwright',
+        email: 'aluno@enciclolixo.test',
+        role: 'user',
+      }),
+    });
+  });
+
+  await page.goto('/public/html/index.html');
+
+  await expect(page.locator('body')).toHaveClass(/is-authenticated/);
+  await expect(page.locator('a[href$="forms.html"]')).toBeHidden();
+
+  await page.goto('/public/html/forms.html');
+
+  await expect(page.locator('body')).toHaveClass(/is-authenticated/);
+  await expect(page.locator('#sendProfileEmailForm')).toBeHidden();
+});
+
+test('exibe skeletons enquanto o catálogo está carregando', async ({ page }) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 1,
+        username: 'Aluno Playwright',
+        email: 'aluno@enciclolixo.test',
+        role: 'user',
+      }),
+    });
+  });
+
+  let releaseCatalog;
+  const catalogResponse = new Promise((resolve) => {
+    releaseCatalog = resolve;
+  });
+  await page.route('**/catalog', async (route) => {
+    await catalogResponse;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: 7,
+          content: 'Catalog item',
+          media: [],
+        },
+      ]),
+    });
+  });
+
+  await page.goto('/public/html/index.html');
+  await expect(page.locator('#catalogList .loading-skeleton-catalog')).toHaveCount(
+    4,
+  );
+  releaseCatalog();
+  await expect(page.locator('#catalogList .catalog-card')).toHaveCount(1);
+  await expect(page.locator('#catalogList')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+});
+
 test('edita a foto de perfil e salva a nova imagem no sistema', async ({ page }) => {
   await page.route('**/auth/me', async (route) => {
     await route.fulfill({
@@ -142,6 +214,7 @@ test('cria uma postagem na comunidade', async ({ page }) => {
 
       posts.unshift(post);
 
+      await new Promise((resolve) => setTimeout(resolve, 300));
       await route.fulfill({
         status: 201,
         contentType: 'application/json',
@@ -162,12 +235,22 @@ test('cria uma postagem na comunidade', async ({ page }) => {
   await page.getByRole('button', { name: 'Criar post' }).click();
 
   const modal = page.locator('#communityPostModal');
-  await modal.getByLabel('Título:').fill('Meu primeiro teste');
-  await modal
-    .getByLabel('Descrição:')
-    .fill('Esta postagem foi criada pelo Playwright.');
+  const titleField = modal.getByLabel('Título:');
+  const contentField = modal.getByLabel('Descrição:');
+  await titleField.pressSequentially('T'.repeat(101));
+  await expect(titleField).toHaveValue('T'.repeat(100));
+  await contentField.pressSequentially('D'.repeat(301));
+  await expect(contentField).toHaveValue('D'.repeat(300));
+  await titleField.fill('Meu primeiro teste');
+  await contentField.fill('Esta postagem foi criada pelo Playwright.');
 
   await modal.getByRole('button', { name: 'Publicar' }).click();
+
+  const publishButton = modal.getByRole('button', {
+    name: 'Publicando post...',
+  });
+  await expect(publishButton).toBeDisabled();
+  await expect(publishButton).toHaveAttribute('aria-busy', 'true');
 
   await expect(page.getByRole('heading', { name: 'Meu primeiro teste' })).toBeVisible();
   await expect(page.getByText('Esta postagem foi criada pelo Playwright.')).toBeVisible();

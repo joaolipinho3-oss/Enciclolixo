@@ -9,6 +9,29 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('esconde as opções de cadastro enquanto há uma sessão autenticada', async ({ page }) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 1,
+        username: 'Aluno Playwright',
+        email: 'aluno@enciclolixo.test',
+        role: 'user',
+      }),
+    });
+  });
+
+  await page.goto('/');
+
+  await expect(page.locator('a[href$="forms.html"]')).toBeHidden();
+
+  await page.goto('/forms.html');
+
+  await expect(page.locator('#sendProfileEmailForm')).toBeHidden();
+});
+
 test('edita a foto de perfil e salva a nova imagem no sistema', async ({ page }) => {
   await page.route('**/auth/me', async (route) => {
     await route.fulfill({

@@ -277,6 +277,13 @@ function updateAuthUI(user) {
   if (profileLink) {
     profileLink.style.display = user ? "" : "none";
   }
+  document
+    .querySelectorAll('a[href$="forms.html"], #sendProfileEmailForm')
+    .forEach((registrationAction) => {
+      const registrationItem =
+        registrationAction.closest("li") || registrationAction;
+      registrationItem.style.display = user ? "none" : "";
+    });
 }
 
 let loggedUser = null;

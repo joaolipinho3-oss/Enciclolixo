@@ -167,6 +167,15 @@ nav.navegation .nav-icon {
   stroke-width: 2;
   pointer-events: none;
 }
+nav.navegation #menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+nav.navegation #menuButton .nav-icon {
+  display: block;
+  flex: 0 0 18px;
+}
 nav.navegation li > #loginButton {
   background: var(--nav-icon-hover);
 }

@@ -1,7 +1,7 @@
 /*
 CÓPIA PARA REVISÃO — este arquivo contém somente código comentado e não é executado.
 O código original continua em script.js. Não descomente nem importe este arquivo antes da revisão e integração.
-Dependências compartilhadas continuam em script.js/interface.js/cloudinaryUpload.js; a moderação de mídia também permanece no script.js.
+Dependências compartilhadas e de autenticação permanecem em script.js/interface.js/cloudinaryUpload.js; a implementação do catálogo não está incluída.
 
 // URL e helpers compartilhados usados pelos posts
 const postsApiUrl = window.location.origin;
@@ -537,6 +537,160 @@ async function uploadMediaForPost(postId, mediaFile) {
     throw new Error(data.e || "Não foi possível enviar a mídia.");
   }
 }
+
+// Fila e moderação das mídias dos posts
+async function loadPendingMedia({ notifyOnError = true } = {}) {
+  if (!pendingMediaList || !isModeratorRole(loggedUser?.role)) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${postsApiUrl}/medias/pending`, {
+      credentials: "include",
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível carregar as mídias pendentes.");
+    }
+    if (!Array.isArray(data)) {
+      throw new Error("A resposta de mídias pendentes é inválida.");
+    }
+
+    pendingMediaList.replaceChildren();
+    if (data.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.textContent = "Não há mídias aguardando aprovação.";
+      pendingMediaList.appendChild(emptyMessage);
+      return true;
+    }
+
+    for (const media of data) {
+      const item = document.createElement("article");
+      item.className = "pending-media-item";
+      const description = document.createElement("p");
+      const cleanupPending = media.status === "rejected";
+      description.textContent = cleanupPending
+        ? `Remoção do arquivo pendente — ${media.content} — ${media.author_name}`
+        : `${media.content} — ${media.author_name}`;
+      if (!cleanupPending) {
+        const mediaUrl = getBrowserMediaUrl(media.url);
+        if (mediaUrl) {
+          const preview = document.createElement(media.media_type === "video" ? "video" : "img");
+          preview.src = mediaUrl;
+          if (media.media_type === "video") {
+            preview.controls = true;
+          } else {
+            preview.alt = `Mídia pendente: ${media.content}`;
+          }
+          item.appendChild(preview);
+        } else {
+          const unavailablePreview = document.createElement("p");
+          unavailablePreview.textContent =
+            "Prévia indisponível: o endereço da mídia não pode ser acessado pelo navegador.";
+          item.appendChild(unavailablePreview);
+        }
+      }
+      if (!cleanupPending) {
+        const approveButton = document.createElement("button");
+        approveButton.className = "approve-media";
+        approveButton.type = "button";
+        approveButton.dataset.mediaId = media.id;
+        approveButton.textContent = "Aprovar";
+        item.appendChild(approveButton);
+      }
+      const rejectButton = document.createElement("button");
+      rejectButton.className = "reject-media";
+      rejectButton.type = "button";
+      rejectButton.dataset.mediaId = media.id;
+      rejectButton.textContent = cleanupPending
+        ? "Tentar remoção novamente"
+        : "Rejeitar";
+      item.append(description, rejectButton);
+      pendingMediaList.appendChild(item);
+    }
+    return true;
+  } catch (error) {
+    console.error("Erro ao carregar mídias pendentes:", error);
+    if (notifyOnError) {
+      showNotification(error.message || "Não foi possível carregar as mídias pendentes.", "error");
+    }
+    return false;
+  }
+}
+
+document.addEventListener("click", async (event) => {
+  const rejectButton = event.target.closest(".reject-media");
+  if (!rejectButton || !isModeratorRole(loggedUser?.role)) {
+    return;
+  }
+
+  if (
+    !window.confirm(
+      "Rejeitar e remover esta mídia? O post e o texto serão mantidos.",
+    )
+  ) {
+    return;
+  }
+
+  rejectButton.disabled = true;
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/medias/${encodeURIComponent(rejectButton.dataset.mediaId)}/reject`,
+      { method: "DELETE", credentials: "include" },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível rejeitar a mídia.");
+    }
+
+    if (await loadPendingMedia({ notifyOnError: false })) {
+      showNotification(
+        "Mídia rejeitada e removida. O post foi mantido.",
+        "success",
+      );
+    } else {
+      rejectButton.closest(".pending-media-item")?.remove();
+      showNotification(
+        "Mídia rejeitada, mas não foi possível atualizar a fila. Recarregue a página.",
+        "error",
+      );
+    }
+  } catch (error) {
+    console.error("Erro ao rejeitar mídia:", error);
+    await loadPendingMedia({ notifyOnError: false });
+    showNotification(
+      error instanceof Error ? error.message : "Não foi possível rejeitar a mídia.",
+      "error",
+    );
+    rejectButton.disabled = false;
+  }
+});
+
+document.addEventListener("click", async (event) => {
+  const approveButton = event.target.closest(".approve-media");
+  if (!approveButton || !isModeratorRole(loggedUser?.role)) {
+    return;
+  }
+
+  approveButton.disabled = true;
+  try {
+    const response = await fetch(
+      `${postsApiUrl}/medias/${encodeURIComponent(approveButton.dataset.mediaId)}/approve`,
+      { method: "PUT", credentials: "include" },
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.e || "Não foi possível aprovar a mídia.");
+    }
+
+    await Promise.all([loadPendingMedia(), loadPosts()]);
+    showNotification("Mídia aprovada.", "success");
+  } catch (error) {
+    console.error("Erro ao aprovar mídia:", error);
+    showNotification(error.message || "Não foi possível aprovar a mídia.", "error");
+    approveButton.disabled = false;
+  }
+});
 
 // Criação de posts da comunidade
 const communityPostModal = document.getElementById("communityPostModal");

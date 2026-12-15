@@ -29,6 +29,7 @@ routes.get("/", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
+              users.profile_photo AS author_profile_photo,
               posts.title, posts.content, posts.created_at,
               posts.category,
               (SELECT COUNT(*) FROM post_likes
@@ -215,7 +216,7 @@ routes.get("/:postId/comments", protectRoute, async (req, res) => {
 
     const [comments] = await pool.execute(
       `SELECT comments.id, comments.content, comments.created_at,
-              comments.user_id, users.username
+              comments.user_id, users.username, users.profile_photo
        FROM comments
        INNER JOIN users ON users.id = comments.user_id
        WHERE comments.post_id = ?
@@ -268,6 +269,7 @@ routes.post("/:postId/comments", protectRoute, async (req, res) => {
       post_id: postId,
       user_id: req.user.id,
       username: req.user.username,
+      profile_photo: req.user.profile_photo,
       content: normalizedContent
     });
   } catch (error) {

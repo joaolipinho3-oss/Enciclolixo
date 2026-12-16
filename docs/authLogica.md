@@ -7,7 +7,7 @@ banco; não confiam em um papel ou ID fornecido pelo navegador.
 ## Login e sessão
 
 1. O cliente envia email e senha para `POST /auth/login`.
-2. O servidor procura o email normalizado e compara a senha com o hash bcrypt.
+2. O servidor procura o emails normalizado e compara a senha com o hash bcrypt.
 3. Se as credenciais forem válidas, o servidor assina um JWT com validade de um
    dia e define o cookie `enciclolixo_token`.
 4. A resposta JSON contém os dados públicos do usuário, incluindo seu papel,
@@ -16,7 +16,10 @@ banco; não confiam em um papel ou ID fornecido pelo navegador.
    `credentials: "include"`.
 
 `GET /auth/me` valida o cookie, consulta o usuário atual no banco e retorna os
-dados públicos da sessão. `POST /auth/logout` remove o cookie.
+dados públicos da sessão. Sem cookie, responde `401` com o código
+`UNAUTHENTICATED`, que indica um visitante sem login (não uma sessão expirada).
+Cookies inválidos ou expirados respondem `401` com o código `INVALID_SESSION`.
+`POST /auth/logout` remove o cookie.
 
 O cookie usa `HttpOnly`, `SameSite=Lax`, `Path=/` e expiração de um dia. A opção
 `Secure` é ativada quando `NODE_ENV=production`. O segredo de assinatura vem

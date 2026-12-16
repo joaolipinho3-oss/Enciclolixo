@@ -1192,7 +1192,11 @@ async function restoreAuthenticatedUser() {
     });
 
     if (!response.ok) {
-      if (handleApiSessionError(response)) {
+      const error = await response.json().catch(() => ({}));
+      if (
+        error.code !== "UNAUTHENTICATED" &&
+        handleApiSessionError(response)
+      ) {
         updateAuthUI(null);
         clearPosts();
         return;

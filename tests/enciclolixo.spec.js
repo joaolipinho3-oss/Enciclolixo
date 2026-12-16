@@ -9,6 +9,45 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('não mostra sessão expirada para visitantes sem login', async ({ page }) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        e: 'Usuário não autenticado.',
+        code: 'UNAUTHENTICATED',
+      }),
+    });
+  });
+
+  await page.goto('/public/html/forms.html');
+
+  await expect(page.locator('#registerForm')).toBeVisible();
+  await expect(page.locator('#message-container')).toHaveCount(0);
+});
+
+test('mostra sessão expirada quando o cookie de autenticação é inválido', async ({
+  page,
+}) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        e: 'Sessão inválida ou expirada.',
+        code: 'INVALID_SESSION',
+      }),
+    });
+  });
+
+  await page.goto('/public/html/forms.html');
+
+  await expect(page.locator('#message-container')).toContainText(
+    'Sua sessão expirou. Faça login novamente.',
+  );
+});
+
 test('esconde as opções de cadastro enquanto há uma sessão autenticada', async ({
   page,
 }) => {

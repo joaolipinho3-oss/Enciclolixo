@@ -89,13 +89,17 @@ routes.post("/login", async (req, res) => {
 routes.get("/me", async (req, res) => {
   const token = readCookie(req, authCookieName);
   if (!token) {
-    return res.status(401).json({ e: "Usuário não autenticado." });
+    return res
+      .status(401)
+      .json({ e: "Usuário não autenticado.", code: "UNAUTHENTICATED" });
   }
 
   try {
     const payload = jwt.verify(token, getJwtSecret());
     if (typeof payload !== "object" || typeof payload.sub !== "string") {
-      return res.status(401).json({ e: "Sessão inválida." });
+      return res
+        .status(401)
+        .json({ e: "Sessão inválida.", code: "INVALID_SESSION" });
     }
 
     const [users] = await pool.execute(
@@ -104,13 +108,17 @@ routes.get("/me", async (req, res) => {
     );
 
     if (users.length === 0) {
-      return res.status(401).json({ e: "Usuário não encontrado." });
+      return res
+        .status(401)
+        .json({ e: "Usuário não encontrado.", code: "INVALID_SESSION" });
     }
 
     return res.json(getUserData(users[0]));
   } catch (error) {
     if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
-      return res.status(401).json({ e: "Sessão inválida ou expirada." });
+      return res
+        .status(401)
+        .json({ e: "Sessão inválida ou expirada.", code: "INVALID_SESSION" });
     }
 
     console.error("Erro ao consultar sessão:", error);

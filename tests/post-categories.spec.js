@@ -171,6 +171,7 @@ test("filtro de categoria atualiza os posts do perfil", async ({ page }) => {
 
   await page.goto("/profile.html");
   await expect(page.locator("#postsList .post")).toHaveCount(2);
+  await page.locator("#menuButton").click();
   await page
     .locator('#postCategoryFilters [data-category="classic"]')
     .click();

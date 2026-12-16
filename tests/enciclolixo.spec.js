@@ -9,6 +9,35 @@ test('abre a pagina inicial da Enciclolixo', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('exibe login em um botão mais largo na navegação', async ({ page }) => {
+  await page.route('**/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        e: 'Usuário não autenticado.',
+        code: 'UNAUTHENTICATED',
+      }),
+    });
+  });
+
+  for (const path of ['/public/html/index.html', '/public/html/posts.html']) {
+    await page.goto(path);
+
+    const loginButton = page.locator('#loginButton');
+    const otherNavButton = page.locator('nav.navegation a.navegation').first();
+
+    await expect(loginButton.locator('span')).toHaveText('login');
+    const loginWidth = await loginButton.evaluate(
+      (button) => button.getBoundingClientRect().width,
+    );
+    const otherButtonWidth = await otherNavButton.evaluate(
+      (button) => button.getBoundingClientRect().width,
+    );
+    expect(loginWidth).toBeGreaterThan(otherButtonWidth);
+  }
+});
+
 test('não mostra sessão expirada para visitantes sem login', async ({ page }) => {
   await page.route('**/auth/me', async (route) => {
     await route.fulfill({

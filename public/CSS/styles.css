@@ -190,7 +190,17 @@ nav.navegation.nav-fixed-bottom {
   bottom: 16px;
 }
 nav.navegation li > #loginButton {
+  display: flex;
+  width: auto;
+  min-width: 82px;
+  height: 36px;
+  padding: 0 11px;
+  gap: 6px;
+  border-radius: 999px;
   background: var(--nav-icon-hover);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 body.navigation-at-bottom {
   padding-bottom: 88px;

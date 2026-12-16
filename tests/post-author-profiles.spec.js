@@ -118,11 +118,6 @@ test('shows post and comment authors only on posts.html and fits mobile', async 
 test('shows skeletons while the profile feed and comments are loading', async ({
   page,
 }) => {
-  page.on('pageerror', (error) => console.log('PAGE ERROR:', error.message));
-  page.on('requestfailed', (request) =>
-    console.log('REQUEST FAILED:', request.url(), request.failure()?.errorText),
-  );
-  page.on('request', (request) => console.log('REQUEST:', request.url()));
   await mockUserSession(page);
 
   let releasePosts;

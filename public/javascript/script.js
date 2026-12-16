@@ -795,13 +795,13 @@ async function loadPosts() {
   renderSkeletons(postsList, "post", 3);
 
   try {
-    const postsUrl = isProfilePage
-  ? `${postsApiUrl}/posts/me`
-  : `${postsApiUrl}/posts${
+    const categoryQuery =
       selectedPostCategory === "all"
         ? ""
-        : `?category=${encodeURIComponent(selectedPostCategory)}`
-    }`;
+        : `?category=${encodeURIComponent(selectedPostCategory)}`;
+    const postsUrl = `${postsApiUrl}${
+      isProfilePage ? "/posts/me" : "/posts"
+    }${categoryQuery}`;
     const response = await fetch(postsUrl, {
       credentials: "include",
     });

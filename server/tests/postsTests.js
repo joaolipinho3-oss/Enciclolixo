@@ -141,6 +141,31 @@ describe("Teste de criação de post", () => {
       "author_profile_photo" in profilePost,
       "O post do perfil deve incluir a foto de perfil do autor."
     );
+    const filteredProfile = await request("/posts/me?category=trending", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(filteredProfile.response.status, 200);
+    assert.ok(
+      filteredProfile.body.some(
+        (post) => String(post.id) === String(createdPostId)
+      ),
+      "O filtro trending deve incluir o post correspondente do perfil."
+    );
+
+    const otherCategoryProfile = await request("/posts/me?category=classic", {
+      headers: {
+        Cookie: sessionCookie
+      }
+    });
+    assert.equal(otherCategoryProfile.response.status, 200);
+    assert.ok(
+      !otherCategoryProfile.body.some(
+        (post) => String(post.id) === String(createdPostId)
+      ),
+      "O filtro classic não deve incluir um post trending."
+    );
     assert.equal(
       Date.parse(profilePost.created_at),
       Date.parse(feedPost.created_at),

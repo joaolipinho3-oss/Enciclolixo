@@ -170,8 +170,14 @@ routes.get("/me", protectRoute, async (req, res) => {
        INNER JOIN users ON users.id = posts.author
        WHERE posts.author = ?
          AND posts.post_type = 'community'
+         AND (? IS NULL OR posts.category = ?)
        ORDER BY posts.created_at DESC`,
-      [req.user.id, req.user.id],
+      [
+        req.user.id,
+        req.user.id,
+        categoryFilter ?? null,
+        categoryFilter ?? null,
+      ],
     );
 
     if (postList.length === 0) {

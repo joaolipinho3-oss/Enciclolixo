@@ -156,6 +156,7 @@ routes.get("/me", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
+              users.profile_photo AS author_profile_photo,
               posts.title, posts.content, posts.created_at,
               posts.category,
               (SELECT COUNT(*) FROM post_likes

@@ -134,6 +134,7 @@ test('shows skeletons while the profile feed and comments are loading', async ({
           id: 42,
           author: 2,
           author_name: 'Post Creator',
+          author_profile_photo: creatorPhoto,
           title: 'Post with loading skeleton',
           content: 'Post content',
           like_count: 0,
@@ -167,6 +168,10 @@ test('shows skeletons while the profile feed and comments are loading', async ({
   await expect(page.locator('#postsList .loading-skeleton-post')).toHaveCount(3);
   releasePosts();
   await expect(page.locator('#postsList .post')).toHaveCount(1);
+  await expect(page.locator('#postsList .post-author-photo')).toHaveAttribute(
+    'src',
+    /\/public\/Photos\/7650202b-f7be-45bf-90d5-1799910e44f5\.png$/,
+  );
 
   await page.getByRole('button', { name: /Comentários/ }).click();
   const commentModal = page.locator('#comment-section-42');

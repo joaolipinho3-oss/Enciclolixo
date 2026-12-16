@@ -137,6 +137,10 @@ describe("Teste de criação de post", () => {
       (post) => String(post.id) === String(createdPostId)
     );
     assert.ok(profilePost, "O post criado não apareceu no perfil.");
+    assert.ok(
+      "author_profile_photo" in profilePost,
+      "O post do perfil deve incluir a foto de perfil do autor."
+    );
     assert.equal(
       Date.parse(profilePost.created_at),
       Date.parse(feedPost.created_at),

@@ -57,7 +57,7 @@ test("moderador pode marcar e desmarcar itens existentes do catálogo", async ({
   page,
 }) => {
   const updates = await openCatalog(page, { role: "moderator" });
-  const card = page.getByRole("button", { name: "Abrir item: Item do catálogo" });
+  const card = page.locator("#catalogList .catalog-card");
   const cardBadge = card.locator(".catalog-card-category");
 
   await expect(card).toBeVisible();
@@ -93,7 +93,7 @@ test("usuário comum vê tags existentes no catálogo sem poder alterá-las", as
   page,
 }) => {
   await openCatalog(page, { role: "user", category: "classic" });
-  const card = page.getByRole("button", { name: "Abrir item: Item do catálogo" });
+  const card = page.locator("#catalogList .catalog-card");
 
   await expect(card.locator(".catalog-card-category")).toHaveText(
     "😂 Clássicos",
@@ -210,8 +210,9 @@ async function openCategoryFilterPage(page) {
 
 test("filtra posts por categoria e permite voltar a todas", async ({ page }) => {
   const requestedCategories = await openCategoryFilterPage(page);
+  const menu = page.locator("#menuButton");
   const filters = page.locator("#postCategoryFilters");
-
+  await menu.click();
   await filters.locator('[data-category="brainrot"]').click();
 
   await expect(page.locator(".post")).toHaveCount(1);

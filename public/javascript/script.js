@@ -832,6 +832,13 @@ function createCatalogCard(post) {
   const card = document.createElement("article");
   card.className = "card catalog-card";
   card.dataset.postId = post.id;
+  card.setAttribute("aria-label", `Abrir item: ${post.content}`);
+  card.addEventListener("click", (event) => {
+    if (event.target.closest(".catalog-delete-button")) {
+      return;
+    }
+    openCatalogItem(post);
+  });
 
   const categoryBadge = createCategoryBadge(
     post,
@@ -869,7 +876,6 @@ function createCatalogCard(post) {
   description.className = "catalog-card-description";
   description.textContent = post.content;
   openButton.appendChild(description);
-  openButton.addEventListener("click", () => openCatalogItem(post));
   card.appendChild(openButton);
 
   if (isModeratorRole(loggedUser?.role)) {
@@ -1551,20 +1557,54 @@ function openCommentModal(postId, focusInput = false) {
     return;
   }
 
+  modal.dataset.feedScrollX = String(window.scrollX);
+  modal.dataset.feedScrollY = String(window.scrollY);
+
+  modal.classList.add("Modalactive");
   if (!modal.open) {
     modal.showModal();
   }
 
-  modal.classList.add("Modalactive");
   loadComments(postId, modal);
 
   if (focusInput) {
     const input = modal.querySelector('input[name="comment"]');
     if (input) {
-      input.focus();
+      input.focus({ preventScroll: true });
     }
   }
+
+  window.scrollTo({
+    left: Number(modal.dataset.feedScrollX),
+    top: Number(modal.dataset.feedScrollY),
+    behavior: "auto",
+  });
 }
+
+function restoreCommentModalScroll(modal) {
+  if (!modal?.dataset.feedScrollX || !modal.dataset.feedScrollY) {
+    return;
+  }
+
+  window.scrollTo({
+    left: Number(modal.dataset.feedScrollX),
+    top: Number(modal.dataset.feedScrollY),
+    behavior: "auto",
+  });
+}
+
+document.addEventListener(
+  "close",
+  (event) => {
+    const modal = event.target.closest?.(".comment-section");
+    if (!modal) {
+      return;
+    }
+    modal.classList.remove("Modalactive");
+    restoreCommentModalScroll(modal);
+  },
+  true,
+);
 
 async function loadComments(postId, modal) {
   const commentsList = modal.querySelector(".comments-list");
@@ -1658,7 +1698,6 @@ document.addEventListener("click", (event) => {
     const modal = closeCommentButton.closest(".comment-section");
     if (modal) {
       modal.close();
-      modal.classList.remove("Modalactive");
     }
   }
 });
@@ -1736,14 +1775,6 @@ document.addEventListener("submit", async (event) => {
       submitButton.disabled = false;
     }
   }
-});
-const commentButtons = document.querySelectorAll(".btn-openComments");
-const modalComments = document.querySelectorAll(".modal-comments");
-
-commentButtons.forEach((button, index) => {
-  button.addEventListener("click", () => {
-    modalComments[index].classList.add("active-comments");
-  });
 });
 // Script para editar BIO do perfil (profile.html)
 const editStatusButton = document.getElementById("editStatusButton");

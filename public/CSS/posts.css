@@ -407,6 +407,15 @@ body.posts-container .post-author-info .post-date {
   background: var(--surface-raised-color);
 }
 
+.comment-section[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 500px);
+  max-height: 80vh;
+  transform: none;
+}
+
 .comment-section {
   position: relative;
   border: 1px solid var(--border-color);

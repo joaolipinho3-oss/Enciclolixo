@@ -120,3 +120,66 @@ test("tag do post também aparece no perfil do autor", async ({ page }) => {
     "🧠 Brainrot",
   );
 });
+
+test("filtro de categoria atualiza os posts do perfil", async ({ page }) => {
+  const requestedCategories = [];
+  const posts = [
+    {
+      id: 1,
+      author: 7,
+      author_name: "Usuário de teste",
+      title: "Post trending",
+      content: "Conteúdo trending",
+      category: "trending",
+      media: [],
+    },
+    {
+      id: 2,
+      author: 7,
+      author_name: "Usuário de teste",
+      title: "Post classic",
+      content: "Conteúdo classic",
+      category: "classic",
+      media: [],
+    },
+  ];
+
+  await page.route("**/auth/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: 7,
+        username: "Usuário de teste",
+        email: "teste@enciclolixo.test",
+        role: "user",
+      }),
+    }),
+  );
+  await page.route("**/posts/me*", (route) => {
+    const category = new URL(route.request().url()).searchParams.get("category");
+    requestedCategories.push(category);
+    const filteredPosts = category
+      ? posts.filter((post) => post.category === category)
+      : posts;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(filteredPosts),
+    });
+  });
+
+  await page.goto("/profile.html");
+  await expect(page.locator("#postsList .post")).toHaveCount(2);
+  await page.locator("#menuButton").click();
+  await page
+    .locator('#postCategoryFilters [data-category="classic"]')
+    .click();
+
+  await expect(page.locator("#postsList .post")).toHaveCount(1);
+  await expect(page.locator("#postsList .post-title")).toHaveText("Post classic");
+  await expect(
+    page.locator('#postCategoryFilters [data-category="classic"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(requestedCategories).toEqual([null, "classic"]);
+});

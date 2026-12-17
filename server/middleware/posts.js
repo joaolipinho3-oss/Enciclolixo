@@ -156,6 +156,7 @@ routes.get("/me", protectRoute, async (req, res) => {
   try {
     const [postList] = await pool.execute(
       `SELECT posts.id, posts.author, users.username AS author_name,
+              users.profile_photo AS author_profile_photo,
               posts.title, posts.content, posts.created_at,
               posts.category,
               (SELECT COUNT(*) FROM post_likes
@@ -169,8 +170,14 @@ routes.get("/me", protectRoute, async (req, res) => {
        INNER JOIN users ON users.id = posts.author
        WHERE posts.author = ?
          AND posts.post_type = 'community'
+         AND (? IS NULL OR posts.category = ?)
        ORDER BY posts.created_at DESC`,
-      [req.user.id, req.user.id],
+      [
+        req.user.id,
+        req.user.id,
+        categoryFilter ?? null,
+        categoryFilter ?? null,
+      ],
     );
 
     if (postList.length === 0) {
